@@ -147,16 +147,24 @@ if (typeof module !== "undefined") module.exports = KSHL;
 
   /* مركز المباراة: متقفل افتراضي لحد الموافقة؛ بيتفتح بـ ?mc=1 (والرابط بيفتكر الاختيار) */
   function mcOn() { try { var q = /[?&#]mc=([01])/.exec(location.href); if (q) localStorage.setItem("ks_mc", q[1]); return localStorage.getItem("ks_mc") === "1"; } catch (e) { return false; } }
-  var mcQ = null;
+  var mcQ = null, mcFail = false;
   function loadMC(cb) {
-    if (window.KSMC) return cb();
+    if (window.KSMC) return cb(true);
+    if (mcFail) return cb(false);
     if (mcQ) { mcQ.push(cb); return; }
     mcQ = [cb];
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=3"; document.head.appendChild(l);
-    var s = document.createElement("script"); s.src = "mc.js?v=3";
-    s.onload = function () { var q = mcQ; mcQ = null; q.forEach(function (f) { f(); }); };
-    s.onerror = function () { mcQ = null; };
+    function done(ok) { var q = mcQ; mcQ = null; if (!ok) mcFail = true; q.forEach(function (f) { f(ok); }); }
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=4"; document.head.appendChild(l);
+    var s = document.createElement("script"); s.src = "mc.js?v=4";
+    s.onload = function () { done(!!window.KSMC); };
+    s.onerror = function () { done(false); };
     document.head.appendChild(s);
+  }
+  function mcCard(m) {
+    var keys = CHAN[m.comp] || [], hit = { sum: null, goals: null };
+    try { hit = KSHL.find(m, feed.items.filter(function (i) { return keys.indexOf(i.c) >= 0; }), rev()); } catch (e) {}
+    function v(h) { return h && CH[h.c] ? { url: "https://www.youtube.com/watch?v=" + h.i, label: CH[h.c][0] } : null; }
+    return window.KSMC.card(m, { compName: compName[m.comp] || "", time: hhmm(m.date), video: { sum: v(hit.sum), goals: v(hit.goals), search: search("ملخص مباراة " + m.home + " " + m.away) } });
   }
   function card(m) {
     var c = el("article", "pd-card");
@@ -184,23 +192,23 @@ if (typeof module !== "undefined") module.exports = KSHL;
       var ch = CH[k];
       links.appendChild(link("https://www.youtube.com/channel/" + ch[1] + "/search?query=" + encodeURIComponent(m.home + " " + m.away), "🔎 " + ch[0], "hl-btn alt"));
     });
-    if (mcOn()) {
-      function v(h) { return h && CH[h.c] ? { url: "https://www.youtube.com/watch?v=" + h.i, label: CH[h.c][0] } : null; }
-      function openMC() { loadMC(function () { window.KSMC.open(m, { compName: compName[m.comp] || "", video: { sum: v(hit.sum), goals: v(hit.goals), search: search("ملخص مباراة " + m.home + " " + m.away) } }); }); }
-      c.style.cursor = "pointer"; c.setAttribute("role", "button"); c.tabIndex = 0;
-      c.setAttribute("aria-label", "مركز المباراة: " + m.home + " ضد " + m.away);
-      c.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("a")) return; openMC(); });
-      c.addEventListener("keydown", function (ev) { if ((ev.key === "Enter" || ev.key === " ") && ev.target === c) { ev.preventDefault(); openMC(); } });
-    }
     c.appendChild(links);
     return c;
   }
 
+  var MC_DEFAULT = false;
+  var paintTok = 0;
   function paint(list, msg) {
+    paintTok++;
     listBox.innerHTML = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }
     if (!list.length) { listBox.appendChild(el("p", "pd-empty", off === 0 ? "لسه مفيش ماتشات خلصت النهارده." : "مفيش ماتشات خلصت في اليوم ده.")); return; }
-    list.forEach(function (m) { listBox.appendChild(card(m)); });
+    var tok = ++paintTok;
+    loadMC(function (ok) {
+      if (tok !== paintTok) return;
+      listBox.innerHTML = "";
+      list.forEach(function (m) { var n = null; if (ok && (MC_DEFAULT || mcOn())) { try { n = mcCard(m); } catch (e) { n = null; } } listBox.appendChild(n || card(m)); });
+    });
   }
 
   function build() {
