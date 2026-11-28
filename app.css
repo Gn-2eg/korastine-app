@@ -886,3 +886,13 @@ body.fav-open{overflow:hidden}
 
 /* polling re-render: no entrance animations, so nothing fades or jumps */
 .ks-quiet #featured .mb8-col>*,.ks-quiet #featured .mb8-vcr,.ks-quiet .league-blocks .lg-group,.ks-quiet .league-blocks .col{animation:none!important}
+
+/* flicker fix: no looping ambient layers on the banner, no live blur behind moving content (weak iPhone GPUs) */
+#featured.mbp .mb8::before,#featured.mbp .mb8-drift,#featured.mbp .mb8-sweep,#featured.mbp .mb8-flare,.bv-fx #featured.mbp .mb8-vc .mb8-n::before{animation:none!important}
+#featured.mbp .mb8-sweep,#featured.mbp .mb8-flare{display:none}
+#featured.mbp .mb8-drift{transform:none!important}
+.bv-fx #featured.mbp .mb8-vcr .mb8-logo{animation:none!important;will-change:auto}
+.bv-fx #featured.mbp .mb8-vc .mb8-n::before{opacity:.55}
+.topbar,header.top,.tabbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tabbar{background:rgba(8,14,20,.98)}
+.topbar{background:rgba(6,11,16,.97)}
