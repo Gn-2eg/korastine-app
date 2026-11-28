@@ -705,7 +705,7 @@ html.hl-j .mcard .lg-label{padding:8px 10px;gap:8px} html.hl-j .j-tile{width:40p
 #featured.mbp .mb8-logo{width:5.2cqw;height:5.2cqw;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 #featured.mbp .mb8-nm{font-size:2.85cqw;font-weight:800;color:#f7fbf8;text-shadow:0 1px 4px rgba(0,0,0,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:17cqw}
 #featured.mbp .mb8-n{font-family:var(--display);font-size:4.4cqw;font-weight:800;color:#fff;letter-spacing:.5px;text-shadow:0 0 10px rgba(53,224,125,.45),0 1px 3px rgba(0,0,0,.9);white-space:nowrap}
-#featured.mbp .mb8-min{position:absolute;z-index:3;left:27%;top:9%;font-size:2.5cqw;font-weight:800;color:#0b1a12;background:#35e07d;border-radius:999px;padding:.4cqw 1.8cqw;box-shadow:0 0 12px rgba(53,224,125,.6)}
+#featured.mbp .mb8-min{position:absolute;z-index:3;left:27%;top:9%;font-size:2.5cqw;font-weight:800;color:#fff;background:#e5233a;border-radius:999px;padding:.4cqw 1.8cqw;box-shadow:0 0 10px rgba(229,35,58,.65)}
 #featured.mbp .mb8 canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){
  #featured.mbp .mb8::before,#featured.mbp .mb8-pill.is-live .mb8-dot{animation:none}
@@ -864,8 +864,9 @@ body.fav-open{overflow:hidden}
 .bv-c #featured.mbp .mb8-vg:last-child{justify-self:start}
 .bv-c #featured.mbp .mb8-vcr{display:flex;flex:none;align-items:center;justify-content:center}
 .bv-c #featured.mbp .mb8-vcr .mb8-logo{width:13.5cqw;height:13.5cqw;object-fit:contain;display:block}
-.bv-c #featured.mbp .mb8-vc .mb8-n .mb8-min{left:50%;top:100%;transform:translateX(-50%);margin-top:.5cqw;white-space:nowrap;line-height:1.2;font-size:2.7cqw;color:#fff;background:#e5233a;box-shadow:0 0 10px rgba(229,35,58,.65),0 0 0 .3cqw rgba(0,0,0,.35)}
-.bv-c #featured.mbp .mb8-vc .mb8-n{font-size:7.2cqw;line-height:1;text-align:center}
+.bv-c #featured.mbp .mb8-vc .mb8-n .mb8-min,.bv-b #featured.mbp .mb8-vb .mb8-n .mb8-min{left:50%;top:100%;transform:translateX(-50%);margin-top:.5cqw;white-space:nowrap;line-height:1.2;font-size:2.7cqw;color:#fff;background:#e5233a;box-shadow:0 0 10px rgba(229,35,58,.65),0 0 0 .3cqw rgba(0,0,0,.35)}
+.bv-c #featured.mbp .mb8-vc .mb8-n{position:relative;font-size:7.2cqw;line-height:1;text-align:center}
+.bv-b #featured.mbp .mb8-vb .mb8-n{position:relative}
 .bv-c #featured.mbp .mb8-vc .mb8-nm{min-width:0;font-size:2.9cqw;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere}
 
 /* banner effects preview (only with ?bv=c&fx=1): transform/opacity only, paused offscreen via .mb8-paused */
