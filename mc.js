@@ -102,6 +102,56 @@ var KSMC = (function () {
     return { formation: r.formation, players: out };
   }
 
+  /* ===== كارت القايمة: نفس هيرو مركز المباراة + تابات؛ التفاصيل بتتحمّل لما الكارت يظهر/يتفتح بس ===== */
+  function hx2(s) { return /^[0-9a-f]{6}$/i.test(s || "") ? [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)] : null; }
+  function lum2(c) { return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
+  function pick2(t) { var a = hx2(t && t.color), b = hx2(t && t.alternateColor), L; if (a && (L = lum2(a)) > 0.07 && L < 0.85) return a; if (b && (L = lum2(b)) > 0.07 && L < 0.85) return b; return null; }
+  function mix2(c, k) { var bg = [17, 30, 40]; return "rgb(" + c.map(function (v, i) { return Math.round(v * k + bg[i] * (1 - k)); }).join(",") + ")"; }
+  function tintHero(hero, d) {
+    var cs = (d && d.header && d.header.competitions && d.header.competitions[0] && d.header.competitions[0].competitors) || [], t = {};
+    cs.forEach(function (c) { t[c.homeAway] = pick2(c.team); });
+    var hs = hero.style;
+    if (t.home) { hs.setProperty("--mc-hl", mix2(t.home, 0.62)); hs.setProperty("--mc-sl", "rgb(" + t.home.join(",") + ")"); }
+    if (t.away) {
+      var h = t.home, dist = h ? Math.abs(h[0] - t.away[0]) + Math.abs(h[1] - t.away[1]) + Math.abs(h[2] - t.away[2]) : 999;
+      if (dist > 90) { hs.setProperty("--mc-hr", mix2(t.away, 0.62)); hs.setProperty("--mc-sr", "rgb(" + t.away.join(",") + ")"); }
+    }
+  }
+  var spr = false, io = null;
+  function card(m, info) {
+    info = info || {};
+    if (!spr) { spr = true; var sp = el("div", "mc-spr"); sp.setAttribute("aria-hidden", "true"); sp.innerHTML = SPRITE; document.body.appendChild(sp); }
+    var w = el("article", "mc-root mc-lc");
+    var c = el("div", "mc-card");
+    var top = el("header", "mc-top"); var st = el("span", "mc-muted mc-inline"); st.appendChild(icon("check")); st.appendChild(document.createTextNode("انتهت" + (info.time ? " · " + info.time : ""))); top.appendChild(st); top.appendChild(el("span", "mc-league", info.compName || "")); c.appendChild(top);
+    var hs = isNaN(m.hs) ? "-" : m.hs, as = isNaN(m.as) ? "-" : m.as;
+    var hero = el("section", "mc-hero"); hero.setAttribute("aria-label", m.home + " " + hs + "، " + m.away + " " + as);
+    hero.appendChild(el("div", "mc-hero-brand", "KORASTINE HIGHLIGHTS"));
+    var grid = el("div", "mc-score-grid");
+    function club(name, logo) { var k = el("div", "mc-club"); var cr = el("div", "mc-crest"); cr.setAttribute("aria-hidden", "true"); if (logo) cr.appendChild(logoImg(logo)); k.appendChild(cr); k.appendChild(el("div", "mc-club-name", name)); return k; }
+    grid.appendChild(club(m.home, m.homeLogo));
+    var sc = el("div", "mc-score"); sc.appendChild(el("strong", null, hs + " : " + as)); sc.appendChild(el("span", "mc-ft", "FT")); grid.appendChild(sc);
+    grid.appendChild(club(m.away, m.awayLogo));
+    hero.appendChild(grid); hero.appendChild(el("div", "mc-hero-bottom", "MATCH CENTER")); hero.appendChild(el("div", "mc-team-stripe")); c.appendChild(hero);
+    var tl = el("div", "mc-tabs");
+    [["video", "play", "الملخص"], ["events", "events", "الأحداث"], ["stats", "stats", "الإحصائيات"], ["ratings", "star", "تقييم اللاعبين"]].forEach(function (t) {
+      var b = el("button", "mc-tab"); b.type = "button"; b.appendChild(icon(t[1])); b.appendChild(document.createTextNode(t[2]));
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); open(m, info, t[0]); }); tl.appendChild(b);
+    });
+    c.appendChild(tl);
+    hero.style.cursor = "pointer"; hero.setAttribute("role", "button"); hero.tabIndex = 0;
+    hero.setAttribute("aria-label", "مركز المباراة: " + m.home + " ضد " + m.away);
+    hero.addEventListener("click", function () { open(m, info, "video"); });
+    hero.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(m, info, "video"); } });
+    w.appendChild(c);
+    if (m.eid && typeof IntersectionObserver !== "undefined") {
+      if (!io) io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); var f = e.target._mcTint; if (f) f(); }); }, { rootMargin: "200px" });
+      w._mcTint = function () { getSummary(m, false).then(function (v) { tintHero(hero, v && v.data); }, function () {}); };
+      io.observe(w);
+    }
+    return w;
+  }
+
   /* ===== بناء الشاشة ===== */
   var ov = null, cur = null;
   function close() { if (!ov) return; ov.hidden = true; ov.innerHTML = ""; document.body.classList.remove("mc-lock"); cur = null; try { if (cur0 && cur0.focus) cur0.focus(); } catch (e) {} }
@@ -118,7 +168,7 @@ var KSMC = (function () {
     box.appendChild(s);
   }
 
-  function open(m, info) {
+  function open(m, info, startTab) {
     info = info || {};
     cur0 = document.activeElement;
     if (!ov) { ov = el("div", "mc-ov"); ov.hidden = true; document.body.appendChild(ov); }
@@ -312,7 +362,8 @@ var KSMC = (function () {
       needData(k, k === "events" ? paintEvents : k === "stats" ? paintStats : paintRatings);
     }
     ensure("video");
+    if (startTab && startTab !== "video") tabs.forEach(function (x) { if (x._k === startTab) activate(x); });
     bk.focus();
   }
-  return { open: open, close: close };
+  return { open: open, close: close, card: card };
 })();
