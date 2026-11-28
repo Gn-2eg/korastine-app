@@ -26,3 +26,9 @@ a.mc-video{text-decoration:none;color:inherit}
 .mc-video-more a{color:#70de8c}
 .mc-tab{overflow-wrap:normal;word-break:keep-all;-webkit-text-size-adjust:100%}
 @media(max-width:380px){.mc-tab{font-size:10.5px;padding:8px 0}.mc-team-button{font-size:11px;padding:7px 6px}}
+.mc-spr{position:absolute;width:0;height:0;overflow:hidden}
+.mc-lc{margin:0 0 14px}
+.mc-lc .mc-card{gap:10px}
+.mc-lc .mc-tab{min-height:56px;gap:5px}
+.mc-lc .mc-hero{-webkit-tap-highlight-color:transparent}
+.mc-lc .mc-hero:focus-visible{outline:2px solid #eac46d;outline-offset:2px}
