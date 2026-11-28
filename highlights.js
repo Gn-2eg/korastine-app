@@ -196,7 +196,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     return c;
   }
 
-  var MC_DEFAULT = false;
+  var MC_DEFAULT = true;
   var paintTok = 0;
   function paint(list, msg) {
     paintTok++;
@@ -220,7 +220,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
       strip.appendChild(b);
     });
     root.appendChild(strip);
-    root.appendChild(el("p", "pd-rule", "الماتشات اللي خلصت بس. الأخضر بيفتح فيديو الملخص مباشرة لما القناة الرسمية تنزّله (بيتربط لوحده من تحديثات القنوات). لو لسه منزلش، الزرار بيفتح بحث يوتيوب عن الماتش. زرار كل قناة بيدوّر جواها على الماتش. القنوات الرسمية بتنزّل الملخصات بعد الماتش، ومواعيدها بتختلف من دوري للتاني."));
+    root.appendChild(el("p", "pd-rule", "الماتشات اللي خلصت بس. دوس على أي ماتش تفتح مركز المباراة: الملخص (لو القناة الرسمية نزّلته، وإلا رابط بحث يوتيوب)، الأحداث، الإحصائيات والتشكيل. أي حاجة مش متاحة في المصدر بنقولها بدل ما نألف أرقام. القنوات الرسمية بتنزّل الملخصات بعد الماتش، ومواعيدها بتختلف من دوري للتاني."));
     listBox = el("div", "pd-list"); root.appendChild(listBox);
     paint([], "بنحمّل الماتشات…");
   }
