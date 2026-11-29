@@ -147,10 +147,17 @@ if (prev && prev.updatedAt && Date.now() - Date.parse(prev.updatedAt) < FRESH_MS
 
 const out = { leagues: {} };
 
+// موسم الدوري المصري: بيبدأ في أغسطس وينتهي في مايو، فالوسم الجديد يبدأ في النصف التاني من السنة
+const egySeason = (() => {
+  const d = new Date();
+  const y = d.getUTCFullYear();
+  return d.getUTCMonth() >= 6 ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`;
+})();
+
 // الدوري المصري الممتاز: Curva (ترتيب + هدافين)
 try {
   const st = await getJSON(CURVA + 'standings?league=233');
-  out.leagues['egy'] = { standings: slimStandings(st), scorers: [] };
+  out.leagues['egy'] = { season: egySeason, standings: slimStandings(st), scorers: [] };
   await sleep(1000);
   const ts = await getJSON(CURVA + 'topscorers?league=233');
   out.leagues['egy'].scorers = slimScorers(ts);
