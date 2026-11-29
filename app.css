@@ -1052,3 +1052,17 @@ html[data-theme="light"] .lk-b{background:#fff}
 html[data-theme="light"] .ks-cd{color:#8a5b06}
 html[data-theme="light"] .pd-comp{color:#8a5b06;text-shadow:none}
 html[data-theme="light"] .fav-star{color:#0e7d47}
+
+/* ---- v182: صف الفلاتر يتمرر أفقيًا على الموبايل بدل ما يتقطع أو يوسّع الصفحة ---- */
+.ks-notes{display:block;width:100%;max-width:100%}
+.ks-notes .note{width:100%;max-width:100%;text-align:center;margin:14px 0 0;padding-top:12px}
+@media (max-width:900px){
+  .filter-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;gap:6px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+    padding-bottom:2px;scroll-snap-type:x proximity}
+  .filter-row::-webkit-scrollbar{display:none}
+  .filter-row>*{flex:0 0 auto;scroll-snap-align:start}
+  .filter-row .fx-btn{min-width:140px;padding-inline:10px;gap:6px}
+  .filter-row .fav-btn{padding-inline:10px}
+  .filter-row .comp-filter{min-width:160px;max-width:58vw}
+}
