@@ -123,7 +123,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     var ac = new AbortController(), timeout = setTimeout(function(){ac.abort()}, 8000);
     return feedPending = fetch(FEED, { cache: "no-store", signal: ac.signal }).then(function (r) { if (!r.ok) throw new Error("feed " + r.status); return r.json(); }).then(function (j) {
       if(!j || !Array.isArray(j.items)) throw new Error("Invalid highlights feed");
-      feed = { at: Date.now(), items: j.items, ok: true, failed: j.failed || [] };
+      feed = { at: Date.now(), items: j.items.filter(function(item){return item&&typeof item.i==='string'&&/^[A-Za-z0-9_-]{11}$/.test(item.i);}), ok: true, failed: j.failed || [] };
       return feed;
     }).catch(function () { feedRetryAt=Date.now()+30000; return feed; }).finally(function(){clearTimeout(timeout);feedPending=null;});
   }
