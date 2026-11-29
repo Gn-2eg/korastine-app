@@ -1041,3 +1041,9 @@ html[data-theme="light"] .lk-b{background:#fff}
 #featured.mbp .mb8-min .mb8-mnum,#featured.mbp .mb8-min .mb8-mplus,#featured.mbp .mb8-min .mb8-map{display:inline-block;font:inherit;color:inherit;line-height:inherit}
 /* v176: banner crests stop growing on wide windows (was unbounded 13.5cqw) */
 .bv-c #featured.mbp .mb8-vcr .mb8-logo{width:min(11cqw,100px);height:min(11cqw,100px)}
+
+/* QA fixes: formation badge spacing in the lineup sheet */
+.lk-form b{display:inline-block;margin-inline-start:10px;padding:1px 10px;border-radius:999px;background:rgba(255,255,255,.09);font-size:15px;line-height:1.7;vertical-align:middle}
+[data-theme="light"] .lk-form b{background:rgba(12,32,22,.08)}
+/* QA fixes: keep the footer at the bottom on short pages */
+.shell{min-height:calc(100dvh - 170px)}
