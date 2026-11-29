@@ -1047,3 +1047,8 @@ html[data-theme="light"] .lk-b{background:#fff}
 [data-theme="light"] .lk-form b{background:rgba(12,32,22,.08)}
 /* QA fixes: keep the footer at the bottom on short pages */
 .shell{min-height:calc(100dvh - 170px)}
+
+/* v180 QA: light-mode contrast for countdown, comp label and star glyph */
+html[data-theme="light"] .ks-cd{color:#8a5b06}
+html[data-theme="light"] .pd-comp{color:#8a5b06;text-shadow:none}
+html[data-theme="light"] .fav-star{color:#0e7d47}
