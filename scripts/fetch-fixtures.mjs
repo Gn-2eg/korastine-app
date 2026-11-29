@@ -10,8 +10,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const prev = fs.existsSync('fixtures.json') ? JSON.parse(fs.readFileSync('fixtures.json', 'utf8')) : null;
 const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
 const hour = Number(parts.hour), minute = Number(parts.minute);
-// Overnight (00:00-08:00 Cairo): only every 30 minutes.
-if (hour < 8 && minute % 30 >= 5) { console.log('overnight, skipping 5-min run'); process.exit(0); }
+// Cadence is controlled by the workflow, not by the delayed job start time.
 // Near days (yesterday, today, tomorrow) every run. Far days only every 6 hours, or when there is no data yet.
 const farNow = !prev || (hour % 6 === 0 && minute < 5);
 const days = [];

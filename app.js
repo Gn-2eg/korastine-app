@@ -94,12 +94,22 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
       }
       if(!valid||(st!=="live"&&st!=="ft"))return;
       // First observed live/final result is a baseline, not a goal.
-      if(!p){prev[key]={h:m.hs,a:m.as,st:st,date:m.date};return;}
-      var upH=m.hs>p.h,upA=m.as>p.a;
-      // Keep high-water marks so refreshes/repeated or temporarily reverted scores do not replay an alert.
-      prev[key]={h:Math.max(p.h,m.hs),a:Math.max(p.a,m.as),st:st,date:m.date};
-      if(document.hidden||!(st==="live"||(st==="ft"&&p.st==="live"))||!(upH||upA))return;
+      var ids=Array.isArray(m.goalIds)?m.goalIds:null;
+      if(!p){prev[key]={h:m.hs,a:m.as,actualH:m.hs,actualA:m.as,ids:ids,seen:ids?ids.slice():[],st:st,date:m.date};return;}
+      var upH=m.hs>p.h,upA=m.as>p.a,seen=p.seen||[],oldIds=p.ids,removed=false;
+      // Compare only complete, score-consistent event lists. Otherwise retain the score high-water fallback.
+      if(ids&&oldIds){
+        var fresh=ids.filter(function(id){return seen.indexOf(id)<0;});
+        upH=fresh.some(function(id){return id.indexOf("h:")===0});
+        upA=fresh.some(function(id){return id.indexOf("a:")===0});
+        removed=oldIds.some(function(id){return ids.indexOf(id)<0})&&(m.hs<p.actualH||m.as<p.actualA);
+      }
+      if(ids)ids.forEach(function(id){if(seen.indexOf(id)<0)seen.push(id)});
+      prev[key]={h:Math.max(p.h,m.hs),a:Math.max(p.a,m.as),actualH:m.hs,actualA:m.as,ids:ids,seen:seen,st:st,date:m.date};
+      if(document.hidden||!(st==="live"||(st==="ft"&&p.st==="live")))return;
       var row=visible[key],side=upH?"h":"a",k=m.home+"|"+m.away;
+      if(removed&&alerts[k])notify("تم تعديل النتيجة: "+m.home+" "+m.hs+" - "+m.as+" "+m.away);
+      if(!(upH||upA))return;
       if(row)goal(row,side);
       else if(alerts[k])beep();
       if(alerts[k])notify(side==="h"?m.home+" "+m.hs+" - "+m.as+" "+m.away:m.away+" "+m.as+" - "+m.hs+" "+m.home);
