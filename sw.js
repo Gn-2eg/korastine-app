@@ -1,68 +1,81 @@
-/* كورهسطين app shell */
-const CACHE = "korastine-app-v72";
-const SHELL = ["./", "./index.html", "./app.css", "./app.js", "./live.js",
-  "./manifest.webmanifest", "./assets-brand.svg", "./favicon-v3-32.png",
-  "./app-192.png", "./app-256.png", "./app-512.png", "./favicon-v3-48.png", "./favicon-v3-192.png", "./apple-touch-icon-v2.png"];
+/* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
+const PREFIX = "korastine-app-";
+const CACHE = PREFIX + "v73";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./app.css?v=184",
+  "./live.js?v=142",
+  "./predict.js?v=128",
+  "./highlights.js?v=108",
+  "./lockers.js?v=96",
+  "./app.js?v=187",
+  "./mc.css?v=8",
+  "./mc.js?v=4",
+  "./manifest.webmanifest",
+  "./assets-brand.svg",
+  "./favicon-v3-32.png",
+  "./favicon-v3-48.png",
+  "./favicon-v3-192.png",
+  "./app-192.png",
+  "./app-256.png",
+  "./app-512.png",
+  "./pwa-maskable-512.png",
+  "./apple-touch-icon-v2.png"
+];
+const ROOT = new URL("./", self.location.href);
+const SHELL_URLS = new Set(SHELL.map(path => new URL(path, ROOT).href));
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE)
-    .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => null))))
+self.addEventListener("install", event => {
+  // addAll is atomic: a failed required download rejects installation.
+  event.waitUntil(caches.open(CACHE)
+    .then(cache => cache.addAll(SHELL.map(path => new Request(new URL(path, ROOT), { cache: "reload" }))))
     .then(() => self.skipWaiting()));
 });
-self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key))))
     .then(() => self.clients.claim()));
 });
 
-/* الملفات اللي بتتغير (html/js/css): من الشبكة الأول عشان أي نشر غلط ما يعلقش في المتصفح.
-   الصور واللوجوهات: من الكاش الأول عشان السرعة. */
-const NET_FIRST = /\.(?:html|webmanifest)$/i;
-/* ملفات js/css بالنسخة (?v=): من الكاش الأول وتتحدث في الخلفية، عشان الفتح يبقى أسرع. النسخة في الرابط بتمنع أي ملف قديم يعلق. */
-const VER = /\.(?:js|css)$/i;
-
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("/fixtures.json") || url.pathname.endsWith("/tv.json") || url.pathname.endsWith("/tables.json")) return;
-
-  if (VER.test(url.pathname) && /(?:^|[?&])v=/.test(url.search)) {
-    /* الشبكة الأول: كده الكاش القديم ما يقدرش يخلط نسخة قديمة من ملف مع نسخة جديدة من ملف تاني */
-    e.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => null);
-        }
-        return res;
-      }).catch(() => caches.match(req).then((hit) => hit || Response.error()))
-    );
-    return;
+async function fromNetwork(request, cache, useFallback) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      try { await cache.put(request, response.clone()); } catch (_) {}
+      return response;
+    }
+    if (useFallback && (response.status >= 500 || response.status === 429)) {
+      const hit = await cache.match(request);
+      if (hit) return hit;
+    }
+    return response;
+  } catch (_) {
+    return (useFallback && await cache.match(request)) || Response.error();
   }
+}
 
-  const netFirst = NET_FIRST.test(url.pathname) || url.pathname.endsWith("/");
-  if (netFirst) {
-    e.respondWith(
-      fetch(req, { cache: "no-cache" }).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => null);
-        }
-        return res;
-      }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === "navigate" ? caches.match("./index.html") : Response.error())))
-    );
-    return;
-  }
-
-  e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
-      if (res && res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => null);
-      }
-      return res;
-    }).catch(() => null))
-  );
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
+  if (/\/(?:fixtures|tv|tables)\.json$/.test(url.pathname)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    // Serve the installed HTML and its exact asset versions together.
+    if (request.mode === "navigate" && (url.pathname === ROOT.pathname || url.pathname === ROOT.pathname + "index.html")) {
+      return (await cache.match(new URL("./index.html", ROOT).href)) || Response.error();
+    }
+    if (SHELL_URLS.has(url.href)) {
+      return (await cache.match(request)) || fromNetwork(request, cache, true);
+    }
+    // An unknown JS/CSS version must never fall back to another version.
+    if (/\.(?:js|css)$/i.test(url.pathname)) {
+      try { return await fetch(request); } catch (_) { return Response.error(); }
+    }
+    const hit = await cache.match(request);
+    return hit || fromNetwork(request, cache, true);
+  })());
 });
