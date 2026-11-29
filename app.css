@@ -1066,3 +1066,13 @@ html[data-theme="light"] .fav-star{color:#0e7d47}
   .filter-row .fav-btn{padding-inline:10px}
   .filter-row .comp-filter{min-width:160px;max-width:58vw}
 }
+
+/* v183: نافذة جداول البطولات: بطول الشاشة على الموبايل + بحث بيصغّرها + من غير الكلام الصغير */
+#compSheet{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+#compSheet .fav-row[hidden]{display:none}
+#compSheet .fav-list{flex:1 1 auto;min-height:0}
+#compSheet .fav-in{flex:0 0 auto}
+@media (max-width:760px){
+  #compSheet .fav-panel{height:calc(100% - max(10px,env(safe-area-inset-top)) - 10px);max-height:none}
+  #compSheet.q .fav-panel{height:auto;max-height:calc(100% - max(10px,env(safe-area-inset-top)) - 10px)}
+}

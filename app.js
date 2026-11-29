@@ -275,8 +275,8 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
     h.appendChild(el("h3",null,"جداول البطولات"));
     var x=el("button","dash-x","✕");x.type="button";x.setAttribute("aria-label","قفل");x.addEventListener("click",close);h.appendChild(x);
     p.appendChild(h);
-    p.appendChild(el("p","fav-note","اختار بطولة تشوف ترتيبها وهدافينها في أي وقت."));
-    var list=el("div","fav-list");list.id="compList";
+    p.appendChild(el("p","fav-note","اختار بطولة تشوف ترتيبها وهدافينها في أي وقت."));var si=el("input","fav-in");si.type="search";si.id="compQ";si.placeholder="دوّر على بطولة";si.setAttribute("aria-label","دوّر على بطولة");si.autocomplete="off";si.enterKeyHint="search";p.appendChild(si);
+    var list=el("div","fav-list");list.id="compList";(function(){function nz(s){return String(s||"").replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase().trim()}si.addEventListener("input",function(){var q=nz(si.value),n=0;list.querySelectorAll(".fav-row").forEach(function(r){var m=!q||nz(r.dataset.q).indexOf(q)>=0;r.hidden=!m;if(m)n++});var em=list.querySelector(".fav-empty");if(!n){if(!em){em=el("div","fav-empty","مفيش بطولة بالاسم ده.");list.appendChild(em)}}else if(em)em.remove();ov.classList.toggle("q",!!q);list.scrollTop=0})})();
     p.appendChild(list);
     ov.appendChild(p);document.body.appendChild(ov);
     return ov;
@@ -292,14 +292,14 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
       var sp=el("span");
       sp.appendChild(el("b",null,c.name));
       var hasTable=!("src" in c)||"egy"===c.id||"caf.confed"===c.id;
-      sp.appendChild(el("i","comp-sub",hasTable?"ترتيب وهدافين":"ماتشات بس"));
+      b.dataset.q=c.name;
       b.appendChild(sp);
       b.addEventListener("click",function(){close();setTimeout(function(){try{window.KSDASH&&window.KSDASH(c.id)}catch(e){}},80)});
       list.appendChild(b);
     });
     list.setAttribute("data-done","1");
   }
-  function open(){var ov=sheet();build();ov.hidden=false;document.body.classList.add("fav-open");var l=ov.querySelector(".fav-list");if(l)l.scrollTop=0}
+  function open(){var ov=sheet();build();var qi=ov.querySelector("#compQ");if(qi&&qi.value){qi.value="";qi.dispatchEvent(new Event("input"))}ov.hidden=false;document.body.classList.add("fav-open");var l=ov.querySelector(".fav-list");if(l)l.scrollTop=0}
   function close(){var ov=document.getElementById("compSheet");if(ov)ov.hidden=true;document.body.classList.remove("fav-open")}
   function mount(){
     var fr=document.querySelector(".filter-row");if(!fr)return;
@@ -313,5 +313,5 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
   function boot(){mount();var host=document.getElementById("leagueBlocks");if(host&&window.MutationObserver){var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,200)}).observe(host,{childList:true,subtree:true})}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
   document.addEventListener("keydown",function(e){if("Escape"===e.key)close()});
-  window.KSCOMPS={open:open,close:close};
+  (function(){var vv=window.visualViewport;function set(){var s=document.documentElement.style;s.setProperty("--vvh",vv.height+"px");s.setProperty("--vvt",vv.offsetTop+"px")}if(vv){vv.addEventListener("resize",set);vv.addEventListener("scroll",set);set()}})();window.KSCOMPS={open:open,close:close};
 })();
