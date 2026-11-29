@@ -1,0 +1,48 @@
+import { chromium, webkit, devices } from "playwright";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import assert from "node:assert/strict";
+const root=process.cwd(), prefix="/korastine-app/";
+const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".webmanifest":"application/manifest+json"};
+const server=createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404);res.end();return}let p=resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!p.startsWith(root+sep))throw Error("path");if((await stat(p)).isDirectory())p=resolve(p,"index.html");res.writeHead(200,{"Content-Type":mime[extname(p)]||"application/octet-stream","Cache-Control":"no-store"});res.end(await readFile(p));}catch{res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(8765,"127.0.0.1",r));
+const url="http://127.0.0.1:8765"+prefix;
+const date=new Date();date.setHours(12,0,0,0);
+const events=[{id:"qa-live",date:date.toISOString(),status:{type:{state:"in",name:"STATUS_IN_PROGRESS",shortDetail:"45+1'"},displayClock:"45+1'"},competitions:[{competitors:[{homeAway:"home",team:{id:"1",displayName:"Arsenal"},score:"1"},{homeAway:"away",team:{id:"2",displayName:"Chelsea"},score:"0"}],details:[{id:"qa-goal-1",scoringPlay:true,team:{id:"1"}}]}]},{id:"qa-final",date:date.toISOString(),status:{type:{state:"post",name:"STATUS_FULL_TIME",shortDetail:"FT"}},competitions:[{competitors:[{homeAway:"home",team:{id:"3",displayName:"Liverpool"},score:"2"},{homeAway:"away",team:{id:"4",displayName:"Everton"},score:"0"}],details:[]}]}];
+try {
+for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],["webkit",webkit,devices["iPhone 13"]]]){
+  const browser=await engine.launch({headless:true});
+  try{
+    const context=await browser.newContext({...opts,timezoneId:"Africa/Cairo",serviceWorkers:"block"});
+    const page=await context.newPage(),errors=[],violations=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.addInitScript(()=>{window.__qaCsp=[];document.addEventListener("securitypolicyviolation",e=>window.__qaCsp.push({directive:e.effectiveDirective,blocked:e.blockedURI}));});
+    await page.route("**/*",async route=>{const u=new URL(route.request().url());if(u.hostname==="127.0.0.1")return route.continue();if(u.pathname.includes("/scoreboard"))return route.fulfill({json:{events:u.pathname.includes("/eng.1/")?events:[],leagues:[]}});if(u.pathname.includes("/summary"))return route.fulfill({json:{header:{competitions:[{competitors:[{homeAway:"home",team:{id:"3"},score:"2"},{homeAway:"away",team:{id:"4"},score:"0"}]}]},keyEvents:[],boxscore:{teams:[]}}});if(route.request().resourceType()==="image"||route.request().resourceType()==="font"||route.request().resourceType()==="stylesheet")return route.abort();return route.fulfill({json:{matches:[],items:[],leagues:{}}});});
+    await page.goto(url,{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>window.KS_LIVE&&window.KSGoalUpdate&&document.documentElement.classList.contains("cssready"));
+    await page.locator(".match-row.is-live .ks-live-minute").first().waitFor({timeout:30000});
+    assert.match(await page.locator(".ks-live-clock").first().innerText(),/45\+1/);
+    for(const section of ["predict","lockers","highlights","scores"]){
+      await page.locator('nav.tabbar [data-nav="'+section+'"]').click();
+      await page.locator("#view-"+section).waitFor({state:"visible"});
+      await page.waitForTimeout(300);
+      const dims=await page.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));
+      assert.ok(dims.w<=dims.v+2,name+" overflow "+section+" "+JSON.stringify(dims));
+    }
+    await page.locator("#themeBtn").click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+    await page.locator("#themeBtn").click();
+    const normal=await page.evaluate(()=>window.__qaCsp);
+    assert.equal(normal.length,0,name+" normal CSP violations "+JSON.stringify(normal));
+    // Harmless injected script in this disposable local page must be blocked by CSP.
+    await page.evaluate(()=>{window.__qaInjected=false;const s=document.createElement("script");s.textContent="window.__qaInjected=true";document.body.appendChild(s);});
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(()=>window.__qaInjected),false);
+    assert.ok((await page.evaluate(()=>window.__qaCsp)).some(x=>x.directive.startsWith("script-src")));
+    assert.deepEqual(errors,[],name+" uncaught exceptions");
+    console.log("BROWSER PASS",name,"mobile navigation, live minute, theme, no horizontal overflow, CSP inline blocked");
+    await context.close();
+  }finally{await browser.close()}
+}
+}finally{server.close()}
