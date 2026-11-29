@@ -1,8 +1,8 @@
 /* كورهسطين app shell */
-const CACHE = "korastine-app-v69";
+const CACHE = "korastine-app-v70";
 const SHELL = ["./", "./index.html", "./app.css", "./app.js", "./live.js",
-  "./manifest.webmanifest", "./assets-brand.svg", "./favicon.png",
-  "./app-192.png", "./app-256.png", "./app-512.png", "./favicon.svg", "./favicon-48.png", "./apple-touch-icon.png"];
+  "./manifest.webmanifest", "./assets-brand.svg", "./favicon-v2-32.png",
+  "./app-192.png", "./app-256.png", "./app-512.png", "./favicon-v2-48.png", "./favicon-v2-192.png", "./apple-touch-icon-v2.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE)
