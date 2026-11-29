@@ -64,6 +64,7 @@
     var stable = stableKey(m), old = legacyKey(m);
     if (stable && S.preds[stable]) return stable;
     if (S.preds[old]) return old;
+    if (stable) { var aliases = Object.keys(S.preds).filter(function(k){return S.preds[k].matchKey===stable;}); if (aliases.length===1) return aliases[0]; }
     return stable || old;
   }
   function sign(h, a) { return h > a ? "1" : h < a ? "2" : "X"; }
@@ -89,7 +90,10 @@
     var changed = false;
     list.forEach(function (m) {
       var k = mkey(m), p = S.preds[k];
-      if (!p || p.res || m.status !== "ft" || !validScore(m.hs) || !validScore(m.as)) return;
+      if (!p || p.res) return;
+      var sid = stableKey(m);
+      if (sid && !p.matchKey) { var linked = Object.assign({},p,{matchKey:sid}); if(saveRecord(k,linked))p=linked; }
+      if (m.status !== "ft" || !validScore(m.hs) || !validScore(m.as)) return;
       var next = Object.assign({}, p, { date: m.date, res: grade(p, m.hs, m.as) });
       if (saveRecord(k, next)) changed = true;
     });
@@ -316,7 +320,7 @@
       var one = st.h != null && st.a != null;
       var h = one ? Math.max(0, Math.min(20, Math.floor(st.h))) : null;
       var a = one ? Math.max(0, Math.min(20, Math.floor(st.a))) : null;
-      var n = { o: one ? sign(h, a) : st.o, h: h, a: a, t: Date.now(), date: m.date, comp: m.comp, home: m.home, away: m.away };
+      var n = { o: one ? sign(h, a) : st.o, h: h, a: a, t: Date.now(), date: m.date, comp: m.comp, home: m.home, away: m.away, matchKey: stableKey(m) };
       if (!saveRecord(k, n)) { window.alert("تعذر حفظ التوقع على الجهاز. حاول مرة أخرى."); return; }
       delete editing[k]; paintProfile(); paintBoard(); paintList();
     });
