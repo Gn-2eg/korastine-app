@@ -74,7 +74,8 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
     var g=document.createElement("span");g.className="ks-goal-word";g.textContent="GOAL";
     w.appendChild(g);
     beep();
-    setTimeout(function(){row.classList.remove("ks-goal-h","ks-goal-a");if(g.parentNode)g.parentNode.removeChild(g)},4200);
+    clearTimeout(row._ksGoalTimer);
+    row._ksGoalTimer=setTimeout(function(){row.classList.remove("ks-goal-h","ks-goal-a");if(g.parentNode)g.parentNode.removeChild(g);row._ksGoalTimer=null},4200);
   }
   function notify(txt){
     if(!("Notification" in window)||Notification.permission!=="granted")return;

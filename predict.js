@@ -114,17 +114,21 @@
   }
 
   /* توقعات قديمة لسه ما اتحسبتش: نجيب نتايج يومها */
+  var settleAttempt = Object.create(null);
   function settleOld() {
-    var today = L.dkey(new Date()), days = {};
+    var today = L.dkey(new Date()), days = Object.create(null), selected=L.dkey(dayDate(off));
     Object.keys(S.preds).forEach(function (k) {
       var p = S.preds[k];
       if (!p.date || (p.res && Date.now() - p.date > 7 * 86400000)) return;
       var dk = L.dkey(new Date(p.date));
-      if (dk < today || Date.now() - p.date > 3 * 3600000) days[dk] = p.date;
+      if(dk!==selected&&(dk<today||Date.now()-p.date>3*3600000)){
+        var day=days[dk]||(days[dk]={date:p.date,pending:false});
+        if(!p.res)day.pending=true;
+      }
     });
-    Object.keys(days).sort(function(a,b){return days[b]-days[a];}).slice(0, 6).forEach(function (dk) {
-      if (dk === L.dkey(dayDate(off))) return;
-      var d = new Date(days[dk]); d.setHours(12, 0, 0, 0);
+    Object.keys(days).sort(function(a,b){return (settleAttempt[a]||0)-(settleAttempt[b]||0)||Number(days[b].pending)-Number(days[a].pending)||days[a].date-days[b].date;}).slice(0, 6).forEach(function (dk) {
+      settleAttempt[dk]=Date.now();
+      var d = new Date(days[dk].date); d.setHours(12, 0, 0, 0);
       L.loadDay(d, false).then(function (r) { settle(r.matches); paintProfile(); }).catch(function () {});
     });
   }
