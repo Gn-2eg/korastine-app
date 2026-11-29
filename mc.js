@@ -38,9 +38,10 @@ var KSMC = (function () {
     ((comp && comp.competitors) || []).forEach(function (c) { out[c.homeAway] = { id: c.team && c.team.id, score: num(c.score) }; });
     return out;
   }
+  function eventTime(e) { var raw = String(e.clock && e.clock.displayValue || ""); var nums = raw.match(/\d+/g) || []; var minute = (+nums[0] || 0) + (/\+/.test(raw) ? (+nums[1] || 0) : 0); var type = String(e.type && e.type.text || "").toLowerCase(); if (type === "halftime") return 19999; var period = Number(e.period && e.period.number || e.period); if (!Number.isInteger(period) || period < 1) period = (+nums[0] || 0) <= 45 ? 1 : (+nums[0] || 0) <= 90 || (minute < 105 && !/\+/.test(raw)) ? 2 : (+nums[0] || 0) <= 105 ? 3 : 4; return period * 10000 + minute; }
   function parseEvents(d, m) {
     var ks = d.keyEvents || [], sd = sides(d), rows = [], h = 0, a = 0, ok = true, hasGoal = false;
-    ks.forEach(function (e) {
+    ks.map(function(e,i){return {e:e,i:i,t:eventTime(e)};}).sort(function(a,b){return a.t-b.t||b.i-a.i;}).forEach(function (item) { var e=item.e;
       var t = ((e.type && e.type.text) || "").toLowerCase(), team = e.team && e.team.id, side = team && sd.home && team === sd.home.id ? "home" : team && sd.away && team === sd.away.id ? "away" : null;
       var pn = (e.participants || []).map(function (p) { return p.athlete && (p.athlete.displayName || p.athlete.shortName); }).filter(Boolean);
       var min = (e.clock && e.clock.displayValue) || "";
@@ -153,10 +154,30 @@ var KSMC = (function () {
   }
 
   /* ===== بناء الشاشة ===== */
-  var ov = null, cur = null;
-  function close() { if (!ov) return; ov.hidden = true; ov.innerHTML = ""; document.body.classList.remove("mc-lock"); cur = null; try { if (cur0 && cur0.focus) cur0.focus(); } catch (e) {} }
-  var cur0 = null;
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ov && !ov.hidden) close(); });
+  var ov = null, cur = null, isolated = [], cur0 = null;
+  function isolateBackground() {
+    Array.prototype.forEach.call(document.body.children, function(node) {
+      if (node === ov || node.hasAttribute("inert")) return;
+      node.setAttribute("inert", ""); isolated.push(node);
+    });
+  }
+  function close() {
+    if (!ov || ov.hidden) return;
+    ov.hidden = true; ov.innerHTML = ""; document.body.classList.remove("mc-lock"); cur = null;
+    isolated.forEach(function(node){node.removeAttribute("inert");}); isolated = [];
+    try { if (cur0 && cur0.isConnected && cur0.focus) cur0.focus(); } catch (e) {}
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!ov || ov.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); close(); return; }
+    if (e.key !== "Tab") return;
+    var items = Array.prototype.filter.call(ov.querySelectorAll('button,a[href],input,select,textarea,[tabindex]'),function(node){return !node.disabled && node.tabIndex >= 0 && node.getClientRects().length;});
+    if (!items.length) { e.preventDefault(); ov.focus(); return; }
+    var i = items.indexOf(document.activeElement);
+    if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === items.length - 1)) {
+      e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0].focus();
+    }
+  });
 
   function logoImg(src, cls) { var i = el("img"); i.src = src || ""; i.alt = ""; i.decoding = "async"; i.addEventListener("error", function () { if (i.parentNode) i.parentNode.removeChild(i); }); return i; }
 
@@ -170,7 +191,7 @@ var KSMC = (function () {
 
   function open(m, info, startTab) {
     info = info || {};
-    cur0 = document.activeElement;
+    if (!ov || ov.hidden) cur0 = document.activeElement;
     if (!ov) { ov = el("div", "mc-ov"); ov.hidden = true; document.body.appendChild(ov); }
     ov.innerHTML = SPRITE;
     var root = el("div", "mc-root");
@@ -198,7 +219,8 @@ var KSMC = (function () {
     card.appendChild(tl); TABS.forEach(function (t) { card.appendChild(panels[t[0]]); });
     root.appendChild(card);
     ov.appendChild(root);
-    ov.hidden = false; document.body.classList.add("mc-lock"); ov.scrollTop = 0;
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "مركز المباراة"); ov.tabIndex = -1;
+    ov.hidden = false; isolateBackground(); document.body.classList.add("mc-lock"); ov.scrollTop = 0;
     cur = m;
 
     function activate(tab, focus) {

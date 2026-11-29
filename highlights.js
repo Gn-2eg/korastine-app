@@ -155,7 +155,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     mcQ = [cb];
     function done(ok) { var q = mcQ; mcQ = null; if (!ok) mcFail = true; q.forEach(function (f) { f(ok); }); }
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=8"; document.head.appendChild(l);
-    var s = document.createElement("script"); s.src = "mc.js?v=4";
+    var s = document.createElement("script"); s.src = "mc.js?v=5";
     s.onload = function () { done(!!window.KSMC); };
     s.onerror = function () { done(false); };
     document.head.appendChild(s);

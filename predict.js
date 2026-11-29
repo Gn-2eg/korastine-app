@@ -54,7 +54,18 @@
 
   var off = 0, matches = [], status = "", editing = {}, loadId = 0, lastKey = "";
   function dayDate(o) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d; }
-  function mkey(m) { return m.comp + "|" + m.home + "|" + m.away + "|" + L.dkey(new Date(m.date)); }
+  function legacyKey(m) { return m.comp + "|" + m.home + "|" + m.away + "|" + L.dkey(new Date(m.date)); }
+  function stableKey(m) {
+    var source = m.source || (m.eid != null ? "espn" : "");
+    var id = m.sourceId != null ? m.sourceId : m.eid;
+    return source && id != null && String(id) !== "" ? "id|" + m.comp + "|" + source + "|" + id : null;
+  }
+  function mkey(m) {
+    var stable = stableKey(m), old = legacyKey(m);
+    if (stable && S.preds[stable]) return stable;
+    if (S.preds[old]) return old;
+    return stable || old;
+  }
   function sign(h, a) { return h > a ? "1" : h < a ? "2" : "X"; }
   function hhmm(ts) { try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
   function small(src) {
@@ -79,7 +90,7 @@
     list.forEach(function (m) {
       var k = mkey(m), p = S.preds[k];
       if (!p || p.res || m.status !== "ft" || !validScore(m.hs) || !validScore(m.as)) return;
-      var next = Object.assign({}, p, { res: grade(p, m.hs, m.as) });
+      var next = Object.assign({}, p, { date: m.date, res: grade(p, m.hs, m.as) });
       if (saveRecord(k, next)) changed = true;
     });
     if (changed) { paintProfile(); paintBoard(); }
@@ -190,7 +201,7 @@
     head.appendChild(el("span", "pdc-comp", compName[m.comp] || ""));
     var tm = el("span", "pdc-time");
     tm.appendChild(el("i", "pdc-clock"));
-    tm.appendChild(el("span", null, m.status === "live" ? "مباشر" : m.status === "ft" ? "انتهت" : m.status === "pp" ? "مؤجلة" : hhmm(m.date)));
+    tm.appendChild(el("span", null, m.status === "live" ? "مباشر" : m.status === "ft" ? "انتهت" : L.statusLabel(m.status) || hhmm(m.date)));
     head.appendChild(tm);
     c.appendChild(head);
 
@@ -207,7 +218,7 @@
       rb.appendChild(t2(m.home, m.homeLogo)); rb.appendChild(midc); rb.appendChild(t2(m.away, m.awayLogo, "away"));
       c.appendChild(rb);
       var foot = el("div", "pdc-foot");
-      if (m.status === "pp") foot.appendChild(el("span", "pd-muted", "الماتش مؤجل، مفيش توقعات."));
+      if (L.statusLabel(m.status)) { if (p) foot.appendChild(el("span", null, "توقعك: " + pickText(p, m))); foot.appendChild(el("span", "pd-muted", L.statusLabel(m.status) + "، مفيش توقعات جديدة.")); }
       else if (!p) foot.appendChild(el("span", "pd-muted", "ما توقعتش الماتش ده."));
       else {
         foot.appendChild(el("span", null, "توقعك: " + pickText(p, m)));
@@ -319,7 +330,7 @@
     var keep = window.pageYOffset;
     listBox.innerHTML = "";
     if (status) { listBox.appendChild(el("p", "pd-empty", status)); return; }
-    var list = matches.filter(function (m) { return m.status !== "pp" || S.preds[mkey(m)]; });
+    var list = matches.filter(function (m) { return !L.statusLabel(m.status) || S.preds[mkey(m)]; });
     if (!list.length) { listBox.appendChild(el("p", "pd-empty", "مفيش ماتشات في اليوم ده.")); return; }
     list.forEach(function (m) { listBox.appendChild(card(m)); });
     window.scrollTo(0, keep);
