@@ -1,5 +1,5 @@
 /* كورهسطين app shell */
-const CACHE = "korastine-app-v71";
+const CACHE = "korastine-app-v72";
 const SHELL = ["./", "./index.html", "./app.css", "./app.js", "./live.js",
   "./manifest.webmanifest", "./assets-brand.svg", "./favicon-v3-32.png",
   "./app-192.png", "./app-256.png", "./app-512.png", "./favicon-v3-48.png", "./favicon-v3-192.png", "./apple-touch-icon-v2.png"];
@@ -29,18 +29,15 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.endsWith("/fixtures.json") || url.pathname.endsWith("/tv.json") || url.pathname.endsWith("/tables.json")) return;
 
   if (VER.test(url.pathname) && /(?:^|[?&])v=/.test(url.search)) {
+    /* الشبكة الأول: كده الكاش القديم ما يقدرش يخلط نسخة قديمة من ملف مع نسخة جديدة من ملف تاني */
     e.respondWith(
-      caches.match(req).then((hit) => {
-        const net = fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => null);
-          }
-          return res;
-        });
-        if (hit) { net.catch(() => null); return hit; }
-        return net.catch(() => Response.error());
-      })
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => null);
+        }
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || Response.error()))
     );
     return;
   }
