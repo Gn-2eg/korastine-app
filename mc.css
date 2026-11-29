@@ -59,3 +59,9 @@ html[data-theme="light"] .mc-state{color:#5a6f65}
 html[data-theme="light"] .mc-state strong{color:#0c1a13}
 html[data-theme="light"] .mc-video-more{color:#5a6f65}
 html[data-theme="light"] .mc-video-more a{color:#0e7d47}
+
+/* v6: مركز الماتش على الشاشات الكبيرة */
+@media (min-width:761px){
+  .mc-ov{padding:28px 24px 44px}
+  .mc-root{max-width:1080px;margin:0 auto}
+}
