@@ -90,10 +90,13 @@
     var changed = false;
     list.forEach(function (m) {
       var k = mkey(m), p = S.preds[k];
-      if (!p || p.res) return;
+      if (!p) return;
       var sid = stableKey(m);
       if (sid && !p.matchKey) { var linked = Object.assign({},p,{matchKey:sid}); if(saveRecord(k,linked))p=linked; }
       if (m.status !== "ft" || !validScore(m.hs) || !validScore(m.as)) return;
+      // Recompute from the current final score, rather than adding another reward.
+      // Existing score semantics are preserved; shootout rules are unchanged.
+      if (p.res && p.res.hs === m.hs && p.res.as === m.as) return;
       var next = Object.assign({}, p, { date: m.date, res: grade(p, m.hs, m.as) });
       if (saveRecord(k, next)) changed = true;
     });
@@ -113,11 +116,11 @@
     var today = L.dkey(new Date()), days = {};
     Object.keys(S.preds).forEach(function (k) {
       var p = S.preds[k];
-      if (p.res || !p.date) return;
+      if (!p.date || (p.res && Date.now() - p.date > 7 * 86400000)) return;
       var dk = L.dkey(new Date(p.date));
       if (dk < today || Date.now() - p.date > 3 * 3600000) days[dk] = p.date;
     });
-    Object.keys(days).slice(0, 6).forEach(function (dk) {
+    Object.keys(days).sort(function(a,b){return days[b]-days[a];}).slice(0, 6).forEach(function (dk) {
       if (dk === L.dkey(dayDate(off))) return;
       var d = new Date(days[dk]); d.setHours(12, 0, 0, 0);
       L.loadDay(d, false).then(function (r) { settle(r.matches); paintProfile(); }).catch(function () {});
