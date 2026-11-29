@@ -834,7 +834,7 @@ body.fav-open{overflow:hidden}
 #featured.mbp .mb8-score .mb8-tm:last-child{justify-content:flex-start}
 #featured.mbp .mb8-nm{max-width:none;white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:normal;word-break:normal;line-height:1.12;text-align:center;font-size:2.5cqw;min-width:0}
 #featured.mbp .mb8-n{text-align:center}
-.fav-row span:nth-child(2){display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}
+.fav-row .fav-nm{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}.fav-row .fav-ph{width:26px;height:26px;flex:0 0 auto;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);display:block}html[data-theme="light"] .fav-row .fav-ph{background:rgba(9,32,22,.06);border-color:rgba(9,32,22,.14)}
 .fav-en{font-size:.72rem;font-weight:600;color:#8fa5b4;direction:ltr}
 
 /* v139: crests in the cleared ball area, names get the full row */
