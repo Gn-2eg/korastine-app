@@ -9,11 +9,45 @@
   function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  var S = (function () {
-    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.preds) return s; } catch (e) {}
-    return { name: "", preds: {} };
-  })();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  // Keep the original v1 data intact; write each changed record to its own key.
+  var RECORD = KEY + ":record:", NAME = KEY + ":name";
+  function validScore(v) { return typeof v === "number" && Number.isInteger(v) && v >= 0; }
+  function validPrediction(p) {
+    return p && typeof p === "object" && ["1", "2", "X"].indexOf(p.o) >= 0 &&
+      Number.isFinite(p.date) && typeof p.comp === "string" && typeof p.home === "string" && typeof p.away === "string" &&
+      ((p.h == null && p.a == null) || (validScore(p.h) && validScore(p.a) && p.h <= 20 && p.a <= 20));
+  }
+  function cleanRecord(p) {
+    if (!validPrediction(p)) return null;
+    if (p.res != null && (!validScore(p.res.hs) || !validScore(p.res.as) ||
+      [0, 1, 3].indexOf(p.res.pts) < 0 || typeof p.res.ok !== "boolean" || typeof p.res.exact !== "boolean")) {
+      p = Object.assign({}, p); delete p.res;
+    }
+    return p;
+  }
+  function readState() {
+    var s = { name: "", preds: Object.create(null) };
+    try {
+      var old = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (old && typeof old.name === "string") s.name = old.name;
+      if (old && old.preds && typeof old.preds === "object") Object.keys(old.preds).forEach(function(k) {
+        var p = cleanRecord(old.preds[k]); if (p) s.preds[k] = p;
+      });
+      var name = localStorage.getItem(NAME); if (name !== null) s.name = name;
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i); if (!key || key.indexOf(RECORD) !== 0) continue;
+        try { var p = cleanRecord(JSON.parse(localStorage.getItem(key))); if (p) s.preds[key.slice(RECORD.length)] = p; } catch (_) {}
+      }
+    } catch (_) {}
+    return s;
+  }
+  var S = readState();
+  function saveName(name) {
+    try { localStorage.setItem(NAME, name); S = readState(); return true; } catch (_) { return false; }
+  }
+  function saveRecord(k, p) {
+    try { localStorage.setItem(RECORD + k, JSON.stringify(p)); S = readState(); return true; } catch (_) { return false; }
+  }
 
   var compName = {};
   L.COMPS.forEach(function (c) { compName[c.id] = c.name; });
@@ -40,13 +74,15 @@
     return { hs: hs, as: as, ok: ok, exact: exact, pts: exact ? PTS_EXACT : ok ? PTS_RESULT : 0 };
   }
   function settle(list) {
+    S = readState();
     var changed = false;
     list.forEach(function (m) {
-      var p = S.preds[mkey(m)];
-      if (!p || p.res || m.status !== "ft" || isNaN(m.hs) || isNaN(m.as)) return;
-      p.res = grade(p, m.hs, m.as); changed = true;
+      var k = mkey(m), p = S.preds[k];
+      if (!p || p.res || m.status !== "ft" || !validScore(m.hs) || !validScore(m.as)) return;
+      var next = Object.assign({}, p, { res: grade(p, m.hs, m.as) });
+      if (saveRecord(k, next)) changed = true;
     });
-    if (changed) save();
+    if (changed) { paintProfile(); paintBoard(); }
   }
   function stats() {
     var t = { pts: 0, n: 0, done: 0, ok: 0, exact: 0 };
@@ -99,7 +135,7 @@
     box.appendChild(el("p", null, "اكتب اسم مستعار (من غير تسجيل دخول) وابدأ توقع نتايج ماتشات النهاردة وبكرة. النقط بتتحسب لوحدها لما الماتش يخلص."));
     var inp = el("input", "pd-name"); inp.type = "text"; inp.maxLength = 16; inp.placeholder = "اسمك المستعار"; inp.setAttribute("aria-label", "الاسم المستعار");
     var go = el("button", "pd-btn", "ابدأ"); go.type = "button";
-    function ok() { var v = inp.value.trim().replace(/\s+/g, " "); if (v.length < 2) { inp.focus(); return; } S.name = v; save(); build(); refresh(false); }
+    function ok() { var v = inp.value.trim().replace(/\s+/g, " "); if (v.length < 2) { inp.focus(); return; } if (!saveName(v)) { window.alert("تعذر حفظ الاسم على الجهاز."); return; } build(); refresh(false); }
     go.addEventListener("click", ok);
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") ok(); });
     box.appendChild(inp); box.appendChild(go);
@@ -115,7 +151,7 @@
     var ren = el("button", "pd-link", "غيّر الاسم"); ren.type = "button";
     ren.addEventListener("click", function () {
       var v = (window.prompt("الاسم المستعار الجديد", S.name) || "").trim().replace(/\s+/g, " ").slice(0, 16);
-      if (v.length >= 2) { S.name = v; save(); paintProfile(); paintBoard(); }
+      if (v.length >= 2) { if (!saveName(v)) { window.alert("تعذر حفظ الاسم على الجهاز."); return; } paintProfile(); paintBoard(); }
     });
     top.appendChild(ren);
     profileBox.appendChild(top);
@@ -166,7 +202,7 @@
         t.appendChild(box); t.appendChild(el("div", "pdc-name", name)); return t;
       }
       var midc = el("div", "pdc-mid");
-      var hasScore = !isNaN(m.hs) && !isNaN(m.as);
+      var hasScore = validScore(m.hs) && validScore(m.as);
       midc.appendChild(el("div", "pdc-vs", hasScore ? ar(m.hs) + " - " + ar(m.as) : "VS"));
       rb.appendChild(t2(m.home, m.homeLogo)); rb.appendChild(midc); rb.appendChild(t2(m.away, m.awayLogo, "away"));
       c.appendChild(rb);
@@ -225,12 +261,12 @@
     slab.appendChild(el("i", "pdc-target"));
     slab.appendChild(el("span", null, "توقع النتيجة الدقيقة"));
     srow.appendChild(slab);
-    var steps = el("div", "pdc-steps");
+    var steps = el("div", "pdc-steps"), scoreLabels = {};
     function stepper(code, val, name) {
       var g = el("div", "pdc-step");
       var mi = el("button", "pdc-sbtn", "−"); mi.type = "button";
       mi.setAttribute("aria-label", "أنقص " + name);
-      var v = el("b", "pdc-val", val == null ? "–" : ar(val));
+      var v = el("b", "pdc-val", val == null ? "–" : ar(val)); scoreLabels[code] = v;
       var pl = el("button", "pdc-sbtn", "+"); pl.type = "button";
       pl.setAttribute("aria-label", "زوّد " + name);
       function set(d) {
@@ -260,6 +296,8 @@
       draw.classList.toggle("on", st.o === "X");
       homeT.lab.textContent = st.o === "1" ? "اختيارك ✓" : "فوز";
       awayT.lab.textContent = st.o === "2" ? "اختيارك ✓" : "فوز";
+      scoreLabels.h.textContent = st.h == null ? "–" : ar(st.h);
+      scoreLabels.a.textContent = st.a == null ? "–" : ar(st.a);
       sv.disabled = !st.o;
     }
     sv.addEventListener("click", function () {
@@ -268,7 +306,8 @@
       var h = one ? Math.max(0, Math.min(20, Math.floor(st.h))) : null;
       var a = one ? Math.max(0, Math.min(20, Math.floor(st.a))) : null;
       var n = { o: one ? sign(h, a) : st.o, h: h, a: a, t: Date.now(), date: m.date, comp: m.comp, home: m.home, away: m.away };
-      S.preds[k] = n; delete editing[k]; save(); paintProfile(); paintList();
+      if (!saveRecord(k, n)) { window.alert("تعذر حفظ التوقع على الجهاز. حاول مرة أخرى."); return; }
+      delete editing[k]; paintProfile(); paintBoard(); paintList();
     });
     mark();
     c.appendChild(sv);
@@ -302,8 +341,13 @@
   }
 
   function active() { return location.hash === "#/predict" && !document.hidden; }
-  function show() { build(); matches = []; lastKey = ""; refresh(false); settleOld(); }
+  function show() { S = readState(); build(); matches = []; lastKey = ""; refresh(false); settleOld(); }
   window.addEventListener("hashchange", function () { if (location.hash === "#/predict") show(); });
+  window.addEventListener("storage", function(e) {
+    if (e.key === null || e.key === KEY || e.key === NAME || (e.key && e.key.indexOf(RECORD) === 0)) {
+      S = readState(); paintProfile(); paintBoard(); lastKey = "";
+    }
+  });
   setInterval(function () { if (active() && S.name) refresh(true); }, 30000);
   if (location.hash === "#/predict") show(); else build();
 })();
