@@ -1035,3 +1035,9 @@ html[data-theme="light"] .lk-b{background:#fff}
 .dash-body::-webkit-scrollbar{width:6px;height:6px}
 .dash-body::-webkit-scrollbar-thumb{background:rgba(53,224,125,.45);border-radius:99px}
 .dash-body::-webkit-scrollbar-track{background:transparent}
+
+/* v176: minute badge built from ordered spans so RTL never flips "45+5" */
+#featured.mbp .mb8-min{display:inline-flex;flex-direction:row;align-items:baseline;gap:0;direction:ltr;unicode-bidi:isolate}
+#featured.mbp .mb8-min .mb8-mnum,#featured.mbp .mb8-min .mb8-mplus,#featured.mbp .mb8-min .mb8-map{display:inline-block;font:inherit;color:inherit;line-height:inherit}
+/* v176: banner crests stop growing on wide windows (was unbounded 13.5cqw) */
+.bv-c #featured.mbp .mb8-vcr .mb8-logo{width:min(13.5cqw,118px);height:min(13.5cqw,118px)}
