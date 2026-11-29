@@ -146,7 +146,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
   function hhmm(ts) { try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
 
-  var off = 0, listBox = null, loadId = 0;
+  var off = 0, listBox = null, loadId = 0, renderedSig = null, renderedCount = 0;
   function dayDate(o) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d; }
 
   /* مركز المباراة: متقفل افتراضي لحد الموافقة؛ بيتفتح بـ ?mc=1 (والرابط بيفتكر الاختيار) */
@@ -230,6 +230,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
 
   function build() {
+    renderedSig=null;renderedCount=0;
     root.innerHTML = "";
     var strip = el("div", "pd-days");
     [["إمبارح", -1], ["النهارده", 0]].forEach(function (d) {
@@ -244,17 +245,17 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
 
   function refresh() {
-    var my = ++loadId, day=dayDate(off), hasCards=false, lastSig=null;
+    var my = ++loadId, day=dayDate(off);
     function render(r){
       if(my!==loadId||!r||!Array.isArray(r.matches))return;
       var fin=r.matches.filter(function(m){return m.status==="ft"&&Number.isInteger(m.hs)&&m.hs>=0&&Number.isInteger(m.as)&&m.as>=0}).sort(function(a,b){return b.date-a.date});
       var sig=JSON.stringify(fin.map(function(m){return [m.comp,m.eid,m.home,m.away,m.hs,m.as,m.ph,m.pa,m.date,m.homeLogo,m.awayLogo]}));
-      if(!fin.length&&r.errors){
-        if(!hasCards)paint([],"بعض المصادر مش متاحة دلوقتي. جرّب تاني.");
+      if(r.errors&&(!fin.length||fin.length<renderedCount)){
+        if(!renderedCount)paint([],"بعض المصادر مش متاحة دلوقتي. جرّب تاني.");
         return;
       }
-      if(sig===lastSig)return;
-      hasCards=fin.length>0;lastSig=sig;paint(fin);
+      if(sig===renderedSig)return;
+      renderedCount=fin.length;renderedSig=sig;paint(fin);
     }
     // Start independent work concurrently; the video feed never blocks fixtures.
     loadMC(function(){});
@@ -263,7 +264,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
       if(my!==loadId)return;
       mcInfos.forEach(function(x){x.info.video=videoFor(x.m);});
     });
-    L.loadDay(day,false).then(render).catch(function(){if(my===loadId&&!hasCards)paint([],"مقدرتش أجيب الماتشات. جرّب تاني.");});
+    L.loadDay(day,false).then(render).catch(function(){if(my===loadId&&!renderedCount)paint([],"مقدرتش أجيب الماتشات. جرّب تاني.");});
   }
   function show() { build(); refresh(); }
   window.addEventListener("hashchange", function () { if (location.hash === "#/highlights") show(); });

@@ -33,6 +33,8 @@
       if (old && old.preds && typeof old.preds === "object") Object.keys(old.preds).forEach(function(k) {
         var p = cleanRecord(old.preds[k]); if (p) s.preds[k] = p;
       });
+    } catch (_) {} // A corrupt legacy record must not hide independent records.
+    try {
       var name = localStorage.getItem(NAME); if (name !== null) s.name = name;
       for (var i = 0; i < localStorage.length; i++) {
         var key = localStorage.key(i); if (!key || key.indexOf(RECORD) !== 0) continue;
