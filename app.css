@@ -985,3 +985,12 @@ html[data-theme="light"] #predictRoot .pdc-foot{color:#3d534a}
 html[data-theme="light"] #predictRoot .pdc-sbtn{border-color:rgba(9,32,22,.18);color:#0c1a13}
 html[data-theme="light"] #predictRoot .pdc-val{color:#0c1a13}
 html[data-theme="light"] #predictRoot .pdc-btn{background:linear-gradient(180deg,#4cdc92,#2ecb76);color:#04120a}
+/* v167: كروت الماتش في الوضع الفاتح — طبقة بيضاء فوق تدرّج ألوان الفريق (يحافظ على لون كل فريق) */
+html[data-theme="light"] .mcard{position:relative;isolation:isolate}
+html[data-theme="light"] .mcard::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.88);z-index:0;pointer-events:none}
+html[data-theme="light"] .mcard>*{position:relative;z-index:1}
+html[data-theme="light"].cd-1 .more-btn.pill{background:#f1f6f3!important;border-color:#c3d2ca;color:var(--text)}
+html[data-theme="light"] .mcard .team .nm,
+html[data-theme="light"] .mcard .team b{color:#0c1a13}
+html[data-theme="light"] .mcard .vs,
+html[data-theme="light"] .mcard .time{color:#5a6f65}
