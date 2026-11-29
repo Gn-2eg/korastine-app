@@ -8,7 +8,8 @@ const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".
 const server=createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix)){res.writeHead(404);res.end();return}let p=resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!p.startsWith(root+sep))throw Error("path");if((await stat(p)).isDirectory())p=resolve(p,"index.html");res.writeHead(200,{"Content-Type":mime[extname(p)]||"application/octet-stream","Cache-Control":"no-store"});res.end(await readFile(p));}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(8765,"127.0.0.1",r));
 const url="http://127.0.0.1:8765"+prefix;
-const date=new Date();date.setHours(12,0,0,0);
+// The mock browser and fixture use the same instant, independent of runner TZ and midnight.
+const date=new Date("2026-11-29T10:00:00.000Z");
 const events=[{id:"qa-live",date:date.toISOString(),status:{type:{state:"in",name:"STATUS_IN_PROGRESS",shortDetail:"45+1'"},displayClock:"45+1'"},competitions:[{competitors:[{homeAway:"home",team:{id:"1",displayName:"Arsenal"},score:"1"},{homeAway:"away",team:{id:"2",displayName:"Chelsea"},score:"0"}],details:[{id:"qa-goal-1",scoringPlay:true,team:{id:"1"}}]}]},{id:"qa-final",date:date.toISOString(),status:{type:{state:"post",name:"STATUS_FULL_TIME",shortDetail:"FT"}},competitions:[{competitors:[{homeAway:"home",team:{id:"3",displayName:"Liverpool"},score:"2"},{homeAway:"away",team:{id:"4",displayName:"Everton"},score:"0"}],details:[]}]}];
 try {
 for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],["webkit",webkit,devices["iPhone 13"]]]){
@@ -17,11 +18,13 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     const context=await browser.newContext({...opts,timezoneId:"Africa/Cairo",serviceWorkers:"block"});
     const page=await context.newPage(),errors=[],violations=[];
     page.on("pageerror",e=>errors.push(e.message));
+    await page.clock.setFixedTime(date);
     await page.addInitScript(()=>{window.__qaCsp=[];document.addEventListener("securitypolicyviolation",e=>window.__qaCsp.push({directive:e.effectiveDirective,blocked:e.blockedURI}));});
     await page.route("**/*",async route=>{const u=new URL(route.request().url());if(u.hostname==="127.0.0.1")return route.continue();if(u.pathname.includes("/scoreboard"))return route.fulfill({json:{events:u.pathname.includes("/eng.1/")?events:[],leagues:[]}});if(u.pathname.includes("/summary"))return route.fulfill({json:{header:{competitions:[{competitors:[{homeAway:"home",team:{id:"3"},score:"2"},{homeAway:"away",team:{id:"4"},score:"0"}]}]},keyEvents:[],boxscore:{teams:[]}}});if(route.request().resourceType()==="image"||route.request().resourceType()==="font"||route.request().resourceType()==="stylesheet")return route.abort();return route.fulfill({json:{matches:[],items:[],leagues:{}}});});
     await page.goto(url,{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>window.KS_LIVE&&window.KSGoalUpdate&&document.documentElement.classList.contains("cssready"));
-    await page.locator(".match-row.is-live .ks-live-minute").first().waitFor({timeout:30000});
+    try { await page.locator(".match-row.is-live .ks-live-minute").first().waitFor({timeout:30000}); }
+    catch(e){console.log("LIVE DIAGNOSTICS",name,await page.evaluate(()=>({date:new Date().toString(),status:document.querySelector("#dataStatus")?.textContent,rows:document.querySelectorAll(".match-row").length,live:document.querySelectorAll(".match-row.is-live").length,day:document.querySelector("#dayStrip")?.textContent})),errors);throw e;}
     const clock=page.locator(".match-row.is-live .ks-live-clock").first();
     assert.equal(await clock.locator(".ks-live-main").textContent(),"45");
     assert.equal(await clock.locator(".ks-live-extra").textContent(),"+1′");
