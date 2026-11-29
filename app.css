@@ -1031,3 +1031,7 @@ html[data-theme="light"] .lk-b{background:#fff}
 .fav-list::-webkit-scrollbar{width:6px;height:6px}
 .fav-list::-webkit-scrollbar-thumb{background:rgba(53,224,125,.45);border-radius:99px}
 .fav-list::-webkit-scrollbar-track{background:transparent}
+.dash-body{scrollbar-width:thin;scrollbar-color:rgba(53,224,125,.5) transparent}
+.dash-body::-webkit-scrollbar{width:6px;height:6px}
+.dash-body::-webkit-scrollbar-thumb{background:rgba(53,224,125,.45);border-radius:99px}
+.dash-body::-webkit-scrollbar-track{background:transparent}
