@@ -896,3 +896,8 @@ body.fav-open{overflow:hidden}
 .topbar,header.top,.tabbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .tabbar{background:rgba(8,14,20,.98)}
 .topbar{background:rgba(6,11,16,.97)}
+/* v166: banner team names never break a word in half — fit by shrinking the font instead */
+.bv-c #featured.mbp .mb8-vc .mb8-nm,#featured.mbp .mb8-vc .mb8-nm{overflow-wrap:normal;word-break:keep-all;hyphens:none;white-space:normal;min-width:0;line-height:1.15;text-align:center}
+.bv-c #featured.mbp .mb8-vc .mb8-vg{gap:.7cqw}
+/* v166: minute badge sits clear of the score, never tucked under the digits */
+.bv-c #featured.mbp .mb8-vc .mb8-n .mb8-min{top:100%;margin-top:1.3cqw;z-index:4;line-height:1.15}
