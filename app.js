@@ -89,7 +89,7 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
       var key=keyOf(m),p=prev[key],st=m.status;
       var valid=Number.isInteger(m.hs)&&m.hs>=0&&Number.isInteger(m.as)&&m.as>=0;
       if(st==="upcoming"){
-        if(!p)prev[key]={h:0,a:0,st:st,date:m.date};
+        if(!p)prev[key]={h:0,a:0,actualH:0,actualA:0,ids:[],seen:[],st:st,date:m.date};
         return;
       }
       if(!valid||(st!=="live"&&st!=="ft"))return;
@@ -117,7 +117,35 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
     var cutoff=Date.now()-14*86400000;
     Object.keys(prev).forEach(function(k){if(prev[k].date<cutoff)delete prev[k];});
   }
-  window.KSGoalUpdate=check;
+  // Keep the scoreboard responsive: detail lookups run only for active, changed or unverified matches.
+  var goalWork=Object.create(null);
+  function updateGoals(matches,keyOf){
+    (matches||[]).forEach(function(m){
+      if(!m||!Number.isFinite(m.date))return;
+      var key=keyOf(m),p=prev[key],old=goalWork[key],sig=[m.status,m.hs,m.as].join("|"),now=Date.now();
+      if(m.status!=="live"&&!(m.status==="ft"&&p&&p.st==="live")){
+        if(old)delete goalWork[key];check([m],keyOf);return;
+      }
+      if(!Number.isInteger(m.hs)||!Number.isInteger(m.as)||m.hs<0||m.as<0)return;
+      if(old&&old.sig===sig&&old.pending)return;
+      if(Array.isArray(m.goalIds)){if(old)delete goalWork[key];check([m],keyOf);return;}
+      if(!window.KS_LIVE||!window.KS_LIVE.goalDetails||m.source!=="espn"){check([m],keyOf);return;}
+      if(old&&old.sig===sig&&now-old.at<15000)return;
+      if(p&&p.actualH===m.hs&&p.actualA===m.as&&p.ids&&p.st===m.status)return;
+      var work={sig:sig,at:now,date:m.date,pending:true};goalWork[key]=work;
+      var copy=Object.assign({},m);
+      window.KS_LIVE.goalDetails(copy).then(function(ids){
+        if(goalWork[key]!==work)return;
+        work.pending=false;copy.goalIds=ids;check([copy],keyOf);
+      }).catch(function(){
+        if(goalWork[key]!==work)return;
+        work.pending=false;check([copy],keyOf);
+      });
+    });
+    var cutoff=Date.now()-14*86400000;
+    Object.keys(goalWork).forEach(function(k){if(goalWork[k].date<cutoff)delete goalWork[k]});
+  }
+  window.KSGoalUpdate=updateGoals;
   function tick(){
     var now=Date.now();
     rows().forEach(function(r){
