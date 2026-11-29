@@ -1110,3 +1110,13 @@ html[data-theme="light"] .fav-star{color:#0e7d47}
 /* Refresh-safe: anchor the minute badge to the score even before the layout variant initializes. */
 #featured.mbp .mb8-score .mb8-n{position:relative}
 #featured.mbp .mb8-score .mb8-n .mb8-min{left:50%;top:100%;transform:translateX(-50%);margin-top:1.3cqw;white-space:nowrap;line-height:1.15;z-index:4}
+
+/* Compact live status, same 26px height as the former pill; no card/layout changes. */
+.match-row .minute.ks-live-minute,.mcard .match-row .minute.ks-live-minute{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:26px;min-height:26px;box-sizing:border-box;border:0;padding:0;background:none;white-space:nowrap;line-height:1}
+.match-row .ks-live-label{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;font-size:10px;line-height:10px;font-weight:700}
+.match-row .ks-live-dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.match-row .ks-live-clock{display:inline-flex;align-items:baseline;justify-content:center;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-weight:800;line-height:16px;font-size:17px;letter-spacing:0}
+.match-row .ks-live-clock[hidden]{display:none}
+.match-row .ks-live-extra{position:relative;top:-3px;font-size:10px;line-height:1;color:#eac455;vertical-align:baseline}
+.match-row .ks-live-break{color:#eac455}
+html[data-theme="light"] .match-row .ks-live-extra,html[data-theme="light"] .match-row .ks-live-break{color:#956400}
