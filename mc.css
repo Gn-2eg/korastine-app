@@ -66,9 +66,7 @@ html[data-theme="light"] .mc-video-more a{color:#0e7d47}
   .mc-root{max-width:1080px;margin:0 auto}
 }
 
-/* v7 QA: light-mode contrast for hero labels and stat names */
-html[data-theme="light"] .mc-hero-brand{color:#41604f}
-html[data-theme="light"] .mc-ft{color:#2c4f42;background:#0c1a1314}
-html[data-theme="light"] .mc-hero-bottom{color:#41604f}
-html[data-theme="light"] .mc-stat-label span{color:#2c4f42}
-html[data-theme="light"] .mc-crest{background:#0c1a1312;color:#2c4f42}
+/* v8 QA: possession donut text contrast in light mode */
+html[data-theme="light"] .mc-possession text:first-of-type{fill:#2c4f42}
+html[data-theme="light"] .mc-possession text:nth-of-type(2){fill:#0e9a56}
+html[data-theme="light"] .mc-possession text:nth-of-type(3){fill:#2f6bd8}
