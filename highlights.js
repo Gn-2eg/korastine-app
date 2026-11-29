@@ -159,7 +159,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     mcQ = [cb];
     function done(ok) { var q = mcQ; mcQ = null; if (!ok) mcFail = true; q.forEach(function (f) { f(ok); }); }
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=8";
-    var s = document.createElement("script"); s.src = "mc.js?v=6";
+    var s = document.createElement("script"); s.src = "mc.js?v=7";
     var cssOK=false, jsOK=false, finished=false;
     var timer=setTimeout(function(){finish(false)},8000);
     function finish(ok){if(finished)return;finished=true;clearTimeout(timer);done(ok);}
@@ -216,6 +216,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
   function paint(list, msg) {
     paintTok++;
     mcInfos=[];
+    if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(listBox);
     listBox.innerHTML = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }
     if (!list.length) { listBox.appendChild(el("p", "pd-empty", off === 0 ? "لسه مفيش ماتشات خلصت النهارده." : "مفيش ماتشات خلصت في اليوم ده.")); return; }
@@ -224,6 +225,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     if(!window.KSMC)list.forEach(function(m){listBox.appendChild(card(m));});
     loadMC(function (ok) {
       if (tok !== paintTok) return;
+      if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(listBox);
       listBox.innerHTML = "";
       list.forEach(function (m) { var n = null; if (ok && (MC_DEFAULT || mcOn())) { try { n = mcCard(m); } catch (e) { n = null; } } listBox.appendChild(n || card(m)); });
     });
@@ -231,6 +233,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
 
   function build() {
     renderedSig=null;renderedCount=0;
+    if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(root);
     root.innerHTML = "";
     var strip = el("div", "pd-days");
     [["إمبارح", -1], ["النهارده", 0]].forEach(function (d) {
