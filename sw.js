@@ -1,13 +1,13 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "v81";
+const CACHE = PREFIX + "v82";
 const SHELL = [
   "./",
   "./index.html",
   "./app.css?v=185",
-  "./live.js?v=147",
+  "./live.js?v=148",
   "./predict.js?v=132",
-  "./highlights.js?v=110",
+  "./highlights.js?v=111",
   "./lockers.js?v=96",
   "./app.js?v=192",
   "./mc.css?v=8",
