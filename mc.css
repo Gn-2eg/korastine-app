@@ -32,3 +32,30 @@ a.mc-video{text-decoration:none;color:inherit}
 .mc-lc .mc-tab{min-height:56px;gap:5px}
 .mc-lc .mc-hero{-webkit-tap-highlight-color:transparent}
 .mc-lc .mc-hero:focus-visible{outline:2px solid #eac46d;outline-offset:2px}
+
+/* v5: الوضع الفاتح — مركز الماتش */
+html[data-theme="light"] .mc-root{color:#0c1a13;--mc-card:#fff;--mc-muted:#5a6f65;--mc-green:#0e9a56;--mc-blue:#2f6bd8;--mc-gold:#a9770f;--mc-line:#d3e0d8;--mc-panel:#f2f7f4}
+html[data-theme="light"] .mc-ov{background:#f2f6f3}
+html[data-theme="light"] .mc-hero{background:linear-gradient(105deg,#eaf3ed,#f7fbf8)}
+html[data-theme="light"] .mc-tab{background:#fff;border-color:#d3e0d8}
+html[data-theme="light"] .mc-tab[aria-selected="true"]{color:#0e7d47;background:#dcf3e4}
+html[data-theme="light"] .mc-video{background:#f4f8f5}
+html[data-theme="light"] .mc-notice{background:#fdf3d8;color:#8a5b06}
+html[data-theme="light"] .mc-period{background:#e9f0ec}
+html[data-theme="light"] .mc-minute{background:#e9f0ec;color:#0c1a13}
+html[data-theme="light"] .mc-motm{background:#eaf5ee}
+html[data-theme="light"] .mc-avatar{background:#dce9e2}
+html[data-theme="light"] .mc-rating-big{background:#2ecb76;color:#04120a}
+html[data-theme="light"] .mc-team-button{background:#f2f7f4;border-color:#d3e0d8}
+html[data-theme="light"] .mc-team-button[data-side="home"][aria-pressed="true"]{background:#dcf3e4;color:#0e7d47}
+html[data-theme="light"] .mc-team-button[data-side="away"][aria-pressed="true"]{background:#e2ecfb;color:#2f6bd8}
+html[data-theme="light"] .mc-pitch{background:#2f8f52}
+html[data-theme="light"] .mc-back{background:#fff;border-color:#d3e0d8!important;color:#0c1a13}
+html[data-theme="light"] .mc-retry{background:#dcf3e4;color:#0e7d47}
+html[data-theme="light"] .mc-skel i{background:linear-gradient(90deg,#e6ece9,#f4f8f5,#e6ece9);background-size:200% 100%}
+html[data-theme="light"] .mc-note{color:#8a5b06;background:#fdf3d8}
+html[data-theme="light"] .mc-pname{stroke:#eef4f0}
+html[data-theme="light"] .mc-state{color:#5a6f65}
+html[data-theme="light"] .mc-state strong{color:#0c1a13}
+html[data-theme="light"] .mc-video-more{color:#5a6f65}
+html[data-theme="light"] .mc-video-more a{color:#0e7d47}
