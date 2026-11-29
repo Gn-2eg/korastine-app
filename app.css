@@ -1014,13 +1014,12 @@ html[data-theme="light"] .lk-b{background:#fff}
 @media (min-width:761px){
   .fav-ov{align-items:center;padding:24px}
   .fav-panel{width:min(680px,92vw);max-width:680px;height:auto;max-height:min(80dvh,760px);margin-top:0}
-  .fav-list{flex:1 1 auto;min-height:0;padding-bottom:16px;overscroll-behavior:contain}
+  .fav-list{flex:1 1 auto;min-height:0;padding-bottom:16px;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent)}
   .fx-ov{align-items:center;padding:24px}
   .fx-panel{max-width:640px;max-height:min(84dvh,820px);border-radius:20px}
   .dash-ov{align-items:center;padding:24px}
   .dash{max-width:880px;max-height:min(90dvh,900px)}
   .lk-room{max-width:760px}
   .lk-pitch{height:min(560px,58dvh)}
-  .day-strip{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
   .pd-board,.pd-card{max-width:920px;margin-inline:auto}
 }
