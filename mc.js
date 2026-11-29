@@ -131,7 +131,7 @@ var KSMC = (function () {
     var grid = el("div", "mc-score-grid");
     function club(name, logo) { var k = el("div", "mc-club"); var cr = el("div", "mc-crest"); cr.setAttribute("aria-hidden", "true"); if (logo) cr.appendChild(logoImg(logo)); k.appendChild(cr); k.appendChild(el("div", "mc-club-name", name)); return k; }
     grid.appendChild(club(m.home, m.homeLogo));
-    var sc = el("div", "mc-score"); sc.appendChild(el("strong", null, hs + " : " + as)); sc.appendChild(el("span", "mc-ft", "FT")); grid.appendChild(sc);
+    var sc = el("div", "mc-score"); sc.appendChild(el("strong", null, hs + " : " + as)); sc.appendChild(el("span", "mc-ft", "FT")); var pk = el("span", "mc-ft", window.KS_LIVE.penaltyLabel(m)); pk.hidden = !pk.textContent; sc.appendChild(pk); grid.appendChild(sc);
     grid.appendChild(club(m.away, m.awayLogo));
     hero.appendChild(grid); hero.appendChild(el("div", "mc-hero-bottom", "MATCH CENTER")); hero.appendChild(el("div", "mc-team-stripe")); c.appendChild(hero);
     var tl = el("div", "mc-tabs");
@@ -204,7 +204,7 @@ var KSMC = (function () {
     var grid = el("div", "mc-score-grid");
     function club(name, logo) { var c = el("div", "mc-club"); var cr = el("div", "mc-crest"); cr.setAttribute("aria-hidden", "true"); if (logo) cr.appendChild(logoImg(logo)); c.appendChild(cr); c.appendChild(el("div", "mc-club-name", name)); return c; }
     grid.appendChild(club(m.home, m.homeLogo));
-    var sc = el("div", "mc-score"); sc.appendChild(el("strong", null, hs + " : " + as)); sc.appendChild(el("span", "mc-ft", "FT")); grid.appendChild(sc);
+    var sc = el("div", "mc-score"); sc.appendChild(el("strong", null, hs + " : " + as)); sc.appendChild(el("span", "mc-ft", "FT")); var pk = el("span", "mc-ft", window.KS_LIVE.penaltyLabel(m)); pk.hidden = !pk.textContent; sc.appendChild(pk); grid.appendChild(sc);
     grid.appendChild(club(m.away, m.awayLogo));
     hero.appendChild(grid); hero.appendChild(el("div", "mc-hero-bottom", "MATCH CENTER")); hero.appendChild(el("div", "mc-team-stripe")); card.appendChild(hero);
 
@@ -283,7 +283,7 @@ var KSMC = (function () {
     function load() {
       if (data) return Promise.resolve(data);
       if (pending) return pending;
-      pending = getSummary(m, false).then(function (v) { data = v; pending = null; try { tint(v && v.data); } catch (e) {} return v; }, function (e) { pending = null; throw e; });
+      pending = getSummary(m, false).then(function (v) { data = v; pending = null; try { tint(v && v.data); var cs = v && v.data && v.data.header && v.data.header.competitions && v.data.header.competitions[0] && v.data.header.competitions[0].competitors || []; var ht = cs.find(function(c){return c.homeAway==="home";}), at = cs.find(function(c){return c.homeAway==="away";}); function ps(c){var x=c&&c.shootoutScore;return typeof x==="number"||typeof x==="string"&&/^\d+$/.test(x.trim())?Number(x):NaN;} var ph=ps(ht),pa=ps(at); if(Number.isInteger(ph)&&Number.isInteger(pa)&&ph>=0&&pa>=0&&ph!==pa){m.ph=ph;m.pa=pa;pk.textContent=window.KS_LIVE.penaltyLabel(m);pk.hidden=!pk.textContent;} } catch (e) {} return v; }, function (e) { pending = null; throw e; });
       return pending;
     }
 
@@ -292,7 +292,7 @@ var KSMC = (function () {
       if (!ev.rows.length) { state(box, "na", "مفيش أحداث متسجلة للماتش ده في المصدر."); return; }
       var sec = el("div", "mc-section");
       var th = el("div", "mc-team-head"); th.appendChild(el("span", "mc-green", m.home)); th.appendChild(el("span", "mc-muted", "الأحداث")); th.appendChild(el("span", "mc-blue", m.away)); sec.appendChild(th);
-      var pe = el("div", "mc-period"); pe.appendChild(document.createTextNode("نهاية المباراة")); if (!isNaN(ev.hs) && !isNaN(ev.as)) { pe.appendChild(document.createTextNode(" · ")); pe.appendChild(el("bdi", null, ev.hs + "–" + ev.as)); } sec.appendChild(pe);
+      var pe = el("div", "mc-period"); pe.appendChild(document.createTextNode("نهاية المباراة")); if (!isNaN(ev.hs) && !isNaN(ev.as)) { pe.appendChild(document.createTextNode(" · ")); pe.appendChild(el("bdi", null, ev.hs + "–" + ev.as)); } sec.appendChild(pe); var penalty = window.KS_LIVE.penaltyLabel(m); if (penalty) sec.appendChild(el("div","mc-period",penalty));
       ev.rows.slice().reverse().forEach(function (r) {
         if (r.k === "ht") { var h = el("div", "mc-period"); h.appendChild(document.createTextNode("نهاية الشوط الأول")); if (ev.tally) { h.appendChild(document.createTextNode(" · ")); h.appendChild(el("bdi", null, r.h + "–" + r.a)); } sec.appendChild(h); return; }
         var row = el("div", "mc-event");
