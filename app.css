@@ -1076,3 +1076,33 @@ html[data-theme="light"] .fav-star{color:#0e7d47}
   #compSheet .fav-panel{height:calc(100% - max(10px,env(safe-area-inset-top)) - 10px);max-height:none}
   #compSheet.q .fav-panel{height:auto;max-height:calc(100% - max(10px,env(safe-area-inset-top)) - 10px)}
 }
+
+/* v184: سايدبار الديسكتوب: أيقونات بس، وبيتفتح على الهوفر (أو الفوكس بالكيبورد) فوق المحتوى من غير ما يزحزحه */
+@media (min-width:901px){
+  .shell{grid-template-columns:78px minmax(0,1fr)}
+  .sidebar{width:78px;justify-self:start;z-index:45;overflow:hidden;padding:16px 12px;align-items:stretch;gap:14px;transition:width .22s ease,box-shadow .22s ease,background-color .22s ease}
+  .side-nav{width:100%;gap:6px}
+  .side-nav a{justify-content:flex-start;padding:12px 14px;border-radius:14px;white-space:nowrap;overflow:hidden}
+  .side-nav a .ico{flex:0 0 auto;width:23px;height:23px;stroke-width:1.8}
+  .side-nav a .nav-label{display:inline;opacity:0;transition:opacity .16s ease}
+  .side-nav a[aria-current="page"]{box-shadow:none;border-color:rgba(53,224,125,.35)}
+  .rail-title{display:block;white-space:nowrap;visibility:hidden;opacity:0;transition:opacity .16s ease}
+  .league-rail{display:flex;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;visibility:hidden;opacity:0;transition:opacity .16s ease;scrollbar-width:thin;overscroll-behavior:contain}
+  .league-rail li a{white-space:nowrap}
+  .sidebar:hover{width:268px}
+  .sidebar:hover .nav-label{opacity:1}
+  .sidebar:hover .rail-title,.sidebar:hover .league-rail{visibility:visible;opacity:1;transition-delay:.06s}
+  .sidebar:hover .side-nav a[aria-current="page"]{box-shadow:inset -3px 0 0 var(--green)}
+  html:not([data-theme="light"]) .sidebar:hover{background:#09111a;box-shadow:-16px 0 36px rgba(0,0,0,.5)}
+  html[data-theme="light"] .sidebar:hover{box-shadow:-12px 0 30px rgba(10,40,25,.18)}
+  .sidebar:has(:focus-visible){width:268px}
+  .sidebar:has(:focus-visible) .nav-label{opacity:1}
+  .sidebar:has(:focus-visible) .rail-title,.sidebar:has(:focus-visible) .league-rail{visibility:visible;opacity:1;transition-delay:.06s}
+  .sidebar:has(:focus-visible) .side-nav a[aria-current="page"]{box-shadow:inset -3px 0 0 var(--green)}
+  html:not([data-theme="light"]) .sidebar:has(:focus-visible){background:#09111a;box-shadow:-16px 0 36px rgba(0,0,0,.5)}
+  html[data-theme="light"] .sidebar:has(:focus-visible){box-shadow:-12px 0 30px rgba(10,40,25,.18)}
+  .side-nav a:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+}
+@media (min-width:901px) and (prefers-reduced-motion:reduce){
+  .sidebar,.side-nav a .nav-label,.rail-title,.league-rail{transition:none}
+}
