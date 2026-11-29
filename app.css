@@ -1106,3 +1106,7 @@ html[data-theme="light"] .fav-star{color:#0e7d47}
 @media (min-width:901px) and (prefers-reduced-motion:reduce){
   .sidebar,.side-nav a .nav-label,.rail-title,.league-rail{transition:none}
 }
+
+/* Refresh-safe: anchor the minute badge to the score even before the layout variant initializes. */
+#featured.mbp .mb8-score .mb8-n{position:relative}
+#featured.mbp .mb8-score .mb8-n .mb8-min{left:50%;top:100%;transform:translateX(-50%);margin-top:1.3cqw;white-space:nowrap;line-height:1.15;z-index:4}
