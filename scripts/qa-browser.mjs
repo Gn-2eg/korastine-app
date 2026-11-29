@@ -22,7 +22,13 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     await page.goto(url,{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>window.KS_LIVE&&window.KSGoalUpdate&&document.documentElement.classList.contains("cssready"));
     await page.locator(".match-row.is-live .ks-live-minute").first().waitFor({timeout:30000});
-    assert.match(await page.locator(".ks-live-clock").first().innerText(),/45\+1/);
+    const clock=page.locator(".match-row.is-live .ks-live-clock").first();
+    assert.equal(await clock.locator(".ks-live-main").textContent(),"45");
+    assert.equal(await clock.locator(".ks-live-extra").textContent(),"+1′");
+    assert.equal(await clock.getAttribute("dir"),"ltr");
+    const mainBox=await clock.locator(".ks-live-main").boundingBox(), extraBox=await clock.locator(".ks-live-extra").boundingBox();
+    assert.ok(mainBox&&extraBox&&extraBox.x>=mainBox.x+mainBox.width-2,"added time must appear to the right of the minute");
+    assert.ok(Math.abs(extraBox.y-mainBox.y)<20,"added time should not wrap to a new line");
     for(const section of ["predict","lockers","highlights","scores"]){
       await page.locator('nav.tabbar [data-nav="'+section+'"]').click();
       await page.locator("#view-"+section).waitFor({state:"visible"});
