@@ -1040,4 +1040,4 @@ html[data-theme="light"] .lk-b{background:#fff}
 #featured.mbp .mb8-min{display:inline-flex;flex-direction:row;align-items:baseline;gap:0;direction:ltr;unicode-bidi:isolate}
 #featured.mbp .mb8-min .mb8-mnum,#featured.mbp .mb8-min .mb8-mplus,#featured.mbp .mb8-min .mb8-map{display:inline-block;font:inherit;color:inherit;line-height:inherit}
 /* v176: banner crests stop growing on wide windows (was unbounded 13.5cqw) */
-.bv-c #featured.mbp .mb8-vcr .mb8-logo{width:min(13.5cqw,118px);height:min(13.5cqw,118px)}
+.bv-c #featured.mbp .mb8-vcr .mb8-logo{width:min(11cqw,100px);height:min(11cqw,100px)}
