@@ -17,7 +17,7 @@ if("8"===mb){
   m8.appendChild(c8);
   if(x2){var cr8=O("div","mb8-crests");cr8.appendChild(x2);m8.appendChild(cr8)};
   if(live){var mp8=String(a.minute||"").match(/\d+/g)||[],mn8=parseInt(mp8[0],10);if(mn8>0){var mt8=D(mn8)+(/\+/.test(String(a.minute))&&mp8[1]?"+"+D(parseInt(mp8[1],10)):"")+"'",ms8=O("span","mb8-min",mt8);ms8.setAttribute("dir","ltr");m8.appendChild(ms8)}}
-  if(window.KSBV){try{window.KSBV(m8,c8,x1,x2,a,live,known)}catch(_b){}}
+  if(window.KSBV){try{window.KSBV(m8,c8,x1,x2,a,live,known)}catch(_b){try{var _cr=m8.querySelector(".mb8-crests");_cr&&(_cr.style.display="none");var _mn=m8.querySelector(".mb8-min");_mn&&_mn.parentNode&&_mn.parentNode.removeChild(_mn)}catch(_c){}}}
   m8.insertBefore(O("div","mb8-drift"),m8.firstChild);
   m8.appendChild(O("div","mb8-sweep"));m8.appendChild(O("div","mb8-flare"));
   try{var vis8=!0;var upd8=function(){m8.classList.toggle("mb8-paused",document.hidden||!vis8)};
