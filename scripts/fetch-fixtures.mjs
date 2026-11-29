@@ -60,7 +60,7 @@ for (const o of days) {
   }
   await sleep(700);
 }
-if (ok === 0) { console.log('nothing fetched, keeping the old file'); process.exit(0); }
+if (ok === 0) { console.error('nothing fetched, keeping the old file'); process.exit(1); }
 const matches = [...out.values()].sort((a, b) => a.date - b.date || a.id - b.id);
 if (prev && JSON.stringify(prev.matches) === JSON.stringify(matches)) { console.log('no change'); process.exit(0); }
 fs.writeFileSync('fixtures.json', JSON.stringify({ source: 'curvaegypt.com', updatedAt: new Date().toISOString(), matches }));
