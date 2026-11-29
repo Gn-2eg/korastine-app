@@ -6,17 +6,17 @@ if("8"===mb){
   var m8=O("div","mb-in mb8");
   var c8=O("div","mb8-col");
   var p8=O("span","mb8-pill"+(live?" is-live":""));
-  p8.appendChild(O("i","mb8-dot"));p8.appendChild(O("span",null,live?"مباشر حلوقتي":(a.__fav?"ماتش فريقك المفضل":"ماتش اليوم")));
+  p8.appendChild(O("i","mb8-dot"));p8.appendChild(O("span",null,live?"مباشر دلوقتي":(a.__fav?"ماتش فريقك المفضل":"ماتش اليوم")));
   c8.appendChild(p8);
   c8.appendChild(O("span","mb8-lg",lg?lg+" · "+H(a.date):H(a.date)));
   var r8=O("div","mb8-score");
-  var w1=O("span","mb8-tm"),x1=A(a.homeLogo,"mb8-logo");x1&&w1.appendChild(x1);w1.appendChild(O("span","mb8-nm",a.home));
-  var w2=O("span","mb8-tm"),x2=A(a.awayLogo,"mb8-logo");w2.appendChild(O("span","mb8-nm",a.away));
+  var w1=O("span","mb8-tm"),x1=A(a.homeLogo,"mb8-logo");x1&&w1.appendChild(x1);w1.appendChild(O("span","mb8-nm",ar2(a.home)));
+  var w2=O("span","mb8-tm"),x2=A(a.awayLogo,"mb8-logo");w2.appendChild(O("span","mb8-nm",ar2(a.away)));
   r8.appendChild(w1);r8.appendChild(O("b","mb8-n",live||known?String(a.hs)+" : "+String(a.as):"– : –"));r8.appendChild(w2);
   c8.appendChild(r8);
   m8.appendChild(c8);
   if(x2){var cr8=O("div","mb8-crests");cr8.appendChild(x2);m8.appendChild(cr8)};
-  if(live){var mp8=String(a.minute||"").match(/\d+/g)||[],mn8=parseInt(mp8[0],10);if(mn8>0){var mt8=D(mn8)+(/\+/.test(String(a.minute))&&mp8[1]?"+"+D(parseInt(mp8[1],10)):"")+"'",ms8=O("span","mb8-min",mt8);ms8.setAttribute("dir","ltr");m8.appendChild(ms8)}}
+  if(live){var mp8=String(a.minute||"").match(/\d+/g)||[],mn8=parseInt(mp8[0],10);if(mn8>0){var ms8=O("span","mb8-min");ms8.setAttribute("dir","ltr");ms8.appendChild(O("span","mb8-mnum",D(mn8)));if(/\+/.test(String(a.minute))&&mp8[1]){ms8.appendChild(O("span","mb8-mplus","+"));ms8.appendChild(O("span","mb8-mnum",D(parseInt(mp8[1],10))))}ms8.appendChild(O("span","mb8-map","'"));m8.appendChild(ms8)}}
   if(window.KSBV){try{window.KSBV(m8,c8,x1,x2,a,live,known)}catch(_b){try{var _cr=m8.querySelector(".mb8-crests");_cr&&(_cr.style.display="none");var _mn=m8.querySelector(".mb8-min");_mn&&_mn.parentNode&&_mn.parentNode.removeChild(_mn)}catch(_c){}}}
   m8.insertBefore(O("div","mb8-drift"),m8.firstChild);
   m8.appendChild(O("div","mb8-sweep"));m8.appendChild(O("div","mb8-flare"));
