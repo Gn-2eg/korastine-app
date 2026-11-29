@@ -1027,3 +1027,7 @@ html[data-theme="light"] .lk-b{background:#fff}
 .fav-row .comp-sub{font-style:normal;font-size:11px;font-weight:600;color:#9fb3a8;margin-top:2px}
 [data-theme="light"] .fav-row .comp-sub{color:#5c6f65}
 .fav-row b{font-size:14px;font-weight:800}
+.fav-list{scrollbar-width:thin;scrollbar-color:rgba(53,224,125,.5) transparent}
+.fav-list::-webkit-scrollbar{width:6px;height:6px}
+.fav-list::-webkit-scrollbar-thumb{background:rgba(53,224,125,.45);border-radius:99px}
+.fav-list::-webkit-scrollbar-track{background:transparent}
