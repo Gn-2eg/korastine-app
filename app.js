@@ -285,7 +285,7 @@ function Q(){var e=location.hash.replace("#/","")||"scores";"analysis"===e&&(e="
       if(lg){var im=el("img");im.src=lg;im.alt="";im.loading="lazy";b.appendChild(im)}
       var sp=el("span");
       sp.appendChild(el("b",null,c.name));
-      var hasTable=!("src" in c);
+      var hasTable=!("src" in c)||"egy"===c.id||"caf.confed"===c.id;
       sp.appendChild(el("i","comp-sub",hasTable?"ترتيب وهدافين":"ماتشات بس"));
       b.appendChild(sp);
       b.addEventListener("click",function(){close();setTimeout(function(){try{window.KSDASH&&window.KSDASH(c.id)}catch(e){}},80)});
