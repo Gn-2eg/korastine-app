@@ -1,0 +1,9 @@
+import fs from "node:fs";import assert from "node:assert/strict";
+const raw=fs.readFileSync("live.js","utf8"),idx=JSON.parse(fs.readFileSync("logos/mirror-index.json","utf8")),w={},L=new Function("window","localStorage",raw+";return window.KS_LIVE")(w,{getItem:()=>null,setItem:()=>{}});
+const board=JSON.parse(fs.readFileSync("scoreboards/20261204.json","utf8")).boards["ksa.1"];
+const club=board.events.flatMap(e=>e.competitions.flatMap(c=>c.competitors.map(t=>t.team))).find(t=>t.id==="2276");assert.ok(club);
+for(const comp of ["ksa.1","ksa.kings.cup","afc.champions"]){const c=L.logoCandidates({comp,homeId:club.id,homeRaw:club.displayName,homeLogo:club.logo},"home");assert.equal(c[0],club.logo);assert.ok(fs.existsSync(idx.urls[c[0]]));assert.ok(!c.some(v=>v.includes("/13.png")));}
+assert.equal(L.logoCandidates({comp:"egy",homeRaw:"Al Ittihad"},"home")[0],"https://semedia.filgoal.com/Photos/Team/Medium/13.png");
+for(const comp of ["egy","egycup","caf.champions","caf.confed"])for(const name of ["Al Ahly","Al Ahly FC","Al Ahly Cairo","الأهلي"]){assert.equal(L.logoCandidates({comp,homeRaw:name,homeLogo:"old.png"},"home")[0],"logos/alahly-v3.png");}
+assert.ok(fs.existsSync("logos/alahly-v3.png"));assert.equal(L.teamIn("egy","Masr"),"زد");assert.equal(L.teamIn("egy","Future FC"),"مودرن سبورت");
+let checked=0;for(const f of fs.readdirSync("scoreboards").filter(x=>/^\d{8}\.json$/.test(x))){for(const [comp,b] of Object.entries(JSON.parse(fs.readFileSync("scoreboards/"+f,"utf8")).boards)){for(const e of b.events)for(const c of e.competitions)for(const x of c.competitors){const t=x.team;if(!t?.id)continue;const v=L.logoCandidates({comp,homeId:t.id,homeRaw:t.displayName,homeLogo:t.logo},"home");if(["2276","8346"].includes(t.id)&&["ksa.1","ksa.kings.cup","afc.champions"].includes(comp)){assert.equal(v[0],"https://a.espncdn.com/i/teamlogos/soccer/500/"+t.id+".png");checked++}}}}console.log("TEAM IDENTITY QA PASS",checked);
