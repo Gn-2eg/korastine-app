@@ -158,8 +158,8 @@ if (typeof module !== "undefined") module.exports = KSHL;
     if (mcQ) { mcQ.push(cb); return; }
     mcQ = [cb];
     function done(ok) { var q = mcQ; mcQ = null; if (!ok) mcFail = true; q.forEach(function (f) { f(ok); }); }
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=9";
-    var s = document.createElement("script"); s.src = "mc.js?v=11";
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=10";
+    var s = document.createElement("script"); s.src = "mc.js?v=12";
     var cssOK=false, jsOK=false, finished=false;
     var timer=setTimeout(function(){finish(false)},8000);
     function finish(ok){if(finished)return;finished=true;clearTimeout(timer);done(ok);}
