@@ -13,6 +13,10 @@ assert.equal(favLogo("Al Ittihad","https://media.api-sports.io/football/teams/15
 for(const t of JSON.parse(fs.readFileSync("scripts/approved-logo-manifest.json","utf8"))){assert.equal(favLogo(t.team,old,t.comp,t.espn_id),t.path);assert(fs.existsSync(t.path))}
 assert(app.includes('var LS="ks_favs"'));
 assert(app.includes('var LSA="ks_allteams4"'));
-assert(fs.readFileSync("index.html","utf8").includes("app.js?v=209"));
-assert(fs.readFileSync("sw.js","utf8").includes("app.js?v=209"));
+assert(fs.readFileSync("index.html","utf8").includes("app.js?v=210"));
+assert(fs.readFileSync("sw.js","utf8").includes("app.js?v=210"));
 console.log("PASS: legacy Ahly, Saudi/Egyptian identity, all 42 approved logos and cache versions");
+
+assert.equal(window.KS_LIVE.compLogo("egy"),"lg/egy-ora.svg");
+assert(fs.existsSync(window.KS_LIVE.compLogo("egy")));
+assert(fs.readFileSync("sw.js","utf8").includes("./lg/egy-ora.svg"));
