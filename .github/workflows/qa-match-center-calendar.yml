@@ -1,7 +1,7 @@
 name: Match center and calendar regression
 on:
   push:
-    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30']
+    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','ui/navigation-reorganization']
 permissions:
   contents: read
 jobs:
