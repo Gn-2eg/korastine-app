@@ -70,8 +70,8 @@ export async function enrich(reportPath="h2h-before.json"){
    mode="direct";key="direct:"+anchor.id;url="https://www.fotmob.com/api/data/matchDetails?matchId="+anchor.id;
   }
   try{
-   let p=cache.get(key);if(!p){if(outcome.requests>=max){outcome.limited++;return}outcome.requests++;p=read(url).then(d=>mode==="espn"?parseEspn(d,m,now):parseDirect(d,anchor,now));cache.set(key,p);await pause(100)}
-   const parsed=await p;
+   let p=cache.get(key);if(!p){if(outcome.requests>=max){outcome.limited++;return}outcome.requests++;p=read(url).then(d=>({ok:true,data:mode==="espn"?parseEspn(d,m,now):parseDirect(d,anchor,now)})).catch(e=>({ok:false,error:e.message}));cache.set(key,p);await pause(100)}
+   const result=await p;if(!result.ok)throw Error(result.error);const parsed=result.data;
    const rows=parsed.matches.filter(r=>pair(r[2],r[3])===pair(h,a)&&r[1]<Math.min(m.date,now)).slice(0,5);
    if(old&&old.matches.length>rows.length){outcome.cached++;return}
    group.entries[m.key]={source:m.source,date:m.date,home:m.home,away:m.away,homeId:h,awayId:a,anchor:mode==="espn"?id(m.eid):anchor.id,at:now,matches:rows,labels:parsed.labels};
