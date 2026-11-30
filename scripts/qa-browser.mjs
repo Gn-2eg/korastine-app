@@ -17,7 +17,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
   try{
     const context=await browser.newContext({...opts,timezoneId:"Africa/Cairo",serviceWorkers:"block"});
     const page=await context.newPage(),errors=[],violations=[];
-    page.on("pageerror",e=>errors.push(e.message));
+    page.on("pageerror",e=>errors.push(e.stack||e.message));
     await page.clock.setFixedTime(date);
     await page.addInitScript(()=>{window.__qaCsp=[];document.addEventListener("securitypolicyviolation",e=>window.__qaCsp.push({directive:e.effectiveDirective,blocked:e.blockedURI}));});
     await page.route("**/*",async route=>{const u=new URL(route.request().url());if(u.hostname==="127.0.0.1")return route.continue();if(u.pathname.includes("/scoreboard"))return route.fulfill({json:{events:u.pathname.includes("/eng.1/")?events:[],leagues:[]}});if(u.pathname.includes("/summary"))return route.fulfill({json:{header:{competitions:[{competitors:[{homeAway:"home",team:{id:"3"},score:"2"},{homeAway:"away",team:{id:"4"},score:"0"}]}]},keyEvents:[],boxscore:{teams:[]}}});if(route.request().resourceType()==="image"||route.request().resourceType()==="font"||route.request().resourceType()==="stylesheet")return route.abort();return route.fulfill({json:{matches:[],items:[],leagues:{}}});});
@@ -45,12 +45,34 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"0");
     await page.waitForTimeout(500);
     assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"0");
-    for(const section of ["predict","lockers","highlights","scores"]){
+    for(const section of (await page.locator('nav.tabbar [data-nav="leagues"]').count() ? ["predict","highlights","leagues","more","scores"] : ["predict","lockers","highlights","scores"])){
       await page.locator('nav.tabbar [data-nav="'+section+'"]').click();
       await page.locator("#view-"+section).waitFor({state:"visible"});
       await page.waitForTimeout(300);
       const dims=await page.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));
       assert.ok(dims.w<=dims.v+2,name+" overflow "+section+" "+JSON.stringify(dims));
+    }
+    if(await page.locator('nav.tabbar [data-nav="leagues"]').count()){
+      const row=page.locator(".match-wrap").first();
+      await row.locator(".more-btn").click();
+      await row.locator(".mc-tab").first().waitFor({timeout:12000});
+      assert.deepEqual(await row.locator(".mc-tab").allTextContents(),["التشكيلة","الأحداث","الإحصائيات","تقييم اللاعبين"]);
+      assert.equal(await row.locator(".mc-score").count(),0,"no repeated score in match card");
+      await row.locator(".mc-tab").first().click();
+      await page.locator(".mc-ov").waitFor({state:"visible"});
+      assert.equal(await page.locator(".mc-ov .mc-tab").count(),4);
+      await page.locator(".mc-ov #mc-tab-stats").click();
+      assert.equal(await page.locator(".mc-ov #mc-tab-stats").getAttribute("aria-selected"),"true");
+      await page.locator(".mc-ov .mc-back").click();
+      await page.locator(".mc-ov").waitFor({state:"hidden"});
+      await page.locator('nav.tabbar [data-nav="highlights"]').click();
+      await page.locator("#hlRoot .hl-links").first().waitFor({timeout:15000});
+      assert.equal(await page.locator("#hlRoot .mc-root").count(),0,"highlights-only page");
+      await page.locator('nav.tabbar [data-nav="leagues"]').click();
+      await page.locator("#leaguesRoot .fx-row").first().click();
+      await page.locator("#ksDash").waitFor({state:"visible"});
+      await page.locator("#ksDash .dash-x").click();
+      await page.locator('nav.tabbar [data-nav="scores"]').click();
     }
     await page.locator("#themeBtn").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");

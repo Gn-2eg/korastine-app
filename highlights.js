@@ -146,7 +146,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
   function hhmm(ts) { try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
 
-  var off = 0, listBox = null, loadId = 0, renderedSig = null, renderedCount = 0;
+  var off = 0, listBox = null, loadId = 0, renderedSig = null, renderedCount = 0, renderedMatches = [], feedStamp = 0;
   function dayDate(o) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d; }
 
   /* مركز المباراة: متقفل افتراضي لحد الموافقة؛ بيتفتح بـ ?mc=1 (والرابط بيفتكر الاختيار) */
@@ -159,7 +159,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     mcQ = [cb];
     function done(ok) { var q = mcQ; mcQ = null; if (!ok) mcFail = true; q.forEach(function (f) { f(ok); }); }
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=9";
-    var s = document.createElement("script"); s.src = "mc.js?v=8";
+    var s = document.createElement("script"); s.src = "mc.js?v=10";
     var cssOK=false, jsOK=false, finished=false;
     var timer=setTimeout(function(){finish(false)},8000);
     function finish(ok){if(finished)return;finished=true;clearTimeout(timer);done(ok);}
@@ -170,6 +170,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     s.onerror=function(){finish(false);};
     document.head.appendChild(l);document.head.appendChild(s);
   }
+  window.KSLoadMatchCenter = loadMC;
   function videoFor(m) {
     var keys = CHAN[m.comp] || [], hit = { sum: null, goals: null };
     try { hit = KSHL.find(m, feed.items.filter(function (i) { return keys.indexOf(i.c) >= 0; }), rev()); } catch (e) {}
@@ -211,28 +212,15 @@ if (typeof module !== "undefined") module.exports = KSHL;
     return c;
   }
 
-  var MC_DEFAULT = true;
-  var paintTok = 0;
   function paint(list, msg) {
-    paintTok++;
-    mcInfos=[];
-    if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(listBox);
-    listBox.innerHTML = "";
+    listBox.textContent = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }
     if (!list.length) { listBox.appendChild(el("p", "pd-empty", off === 0 ? "لسه مفيش ماتشات خلصت النهارده." : "مفيش ماتشات خلصت في اليوم ده.")); return; }
-    var tok = ++paintTok;
-    // Render basic match cards immediately, then upgrade when the match-center bundle is ready.
-    if(!window.KSMC)list.forEach(function(m){listBox.appendChild(card(m));});
-    loadMC(function (ok) {
-      if (tok !== paintTok) return;
-      if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(listBox);
-      listBox.innerHTML = "";
-      list.forEach(function (m) { var n = null; if (ok && (MC_DEFAULT || mcOn())) { try { n = mcCard(m); } catch (e) { n = null; } } listBox.appendChild(n || card(m)); });
-    });
+    list.forEach(function(m){listBox.appendChild(card(m));});
   }
 
   function build() {
-    renderedSig=null;renderedCount=0;
+    renderedSig=null;renderedCount=0;renderedMatches=[];feedStamp=feed.at;
     if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(root);
     root.innerHTML = "";
     var strip = el("div", "pd-days");
@@ -242,7 +230,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
       strip.appendChild(b);
     });
     root.appendChild(strip);
-    root.appendChild(el("p", "pd-rule", "الماتشات اللي خلصت بس. دوس على أي ماتش تفتح مركز المباراة: الملخص (لو القناة الرسمية نزّلته، وإلا رابط بحث يوتيوب)، الأحداث، الإحصائيات والتشكيل. أي حاجة مش متاحة في المصدر بنقولها بدل ما نألف أرقام. القنوات الرسمية بتنزّل الملخصات بعد الماتش، ومواعيدها بتختلف من دوري للتاني."));
+    root.appendChild(el("p", "pd-rule", "ملخصات وأهداف الماتشات اللي خلصت، من القنوات الرسمية عند توفرها، أو رابط بحث يوتيوب. مواعيد نشر الفيديوهات بتختلف من دوري للتاني."));
     listBox = el("div", "pd-list"); root.appendChild(listBox);
     paint([], "بنحمّل الماتشات…");
   }
@@ -258,14 +246,13 @@ if (typeof module !== "undefined") module.exports = KSHL;
         return;
       }
       if(sig===renderedSig)return;
-      renderedCount=fin.length;renderedSig=sig;paint(fin);
+      renderedCount=fin.length;renderedSig=sig;renderedMatches=fin;feedStamp=feed.at;paint(fin);
     }
     // Start independent work concurrently; the video feed never blocks fixtures.
-    loadMC(function(){});
     var cached=L.peekDay&&L.peekDay(day);if(cached)render(cached);
     loadFeed().then(function(){
       if(my!==loadId)return;
-      mcInfos.forEach(function(x){x.info.video=videoFor(x.m);});
+      if (feed.at !== feedStamp && renderedMatches.length) { feedStamp=feed.at; paint(renderedMatches); }
     });
     L.loadDay(day,false).then(render).catch(function(){if(my===loadId&&!renderedCount)paint([],"مقدرتش أجيب الماتشات. جرّب تاني.");});
   }
