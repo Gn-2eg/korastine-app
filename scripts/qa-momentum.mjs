@@ -1,0 +1,17 @@
+import fs from "node:fs";import assert from "node:assert/strict";import {normalizeMomentum} from "./fetch-momentum.mjs";
+const now=Date.now(),date=now-7200000,anchor={id:"10",h:"1",a:"2",date,leagues:["519"]};
+const raw={general:{matchId:"10",matchTimeUTC:new Date(date).toISOString(),leagueId:519,homeTeam:{id:1,name:"A"},awayTeam:{id:2,name:"B"}},header:{teams:[{id:1},{id:2}],status:{started:true,finished:true}},content:{momentum:{main:{data:[{minute:0,value:0},{minute:1,value:50},{minute:3,value:-20}]}}}};
+const snap=normalizeMomentum(raw,anchor,now);assert.deepEqual(snap.points,[[0,0],[1,50],[3,-20]]);
+assert.throws(()=>normalizeMomentum(raw,{...anchor,a:"3"},now));assert.throws(()=>normalizeMomentum({...raw,content:{}},anchor,now));
+const source=fs.readFileSync("mc.js","utf8");
+const functions=source.slice(source.indexOf("  function momentumKey("),source.indexOf("  function getNativeMomentum("));
+const identity=source.slice(source.indexOf("  function idOf("),source.indexOf("  function sides("));
+const api=new Function("h2hTeamKey",identity+functions+"return {momentumNative,momentumEvents}")((c,n)=>String(n).toLowerCase());
+const m={comp:"egy",date,status:"ft",home:"A",away:"B",fotmobId:"10",providerHomeId:"1",providerAwayId:"2",eid:"50",homeId:"3",awayId:"4"};
+assert.equal(api.momentumNative({version:1,competition:"egy",matches:[snap]},m).points.length,3);
+assert.equal(api.momentumNative({version:1,competition:"egy",matches:[snap]},{...m,away:"C"}),null);
+const d={header:{id:"50",competitions:[{status:{type:{completed:true}},competitors:[{homeAway:"home",team:{id:"3",displayName:"A"}},{homeAway:"away",team:{id:"4",displayName:"B"}}]}]},commentary:[]};
+const event=(id,type,team,minute,period=1)=>({play:{id,type:{type},team:{displayName:team},clock:{displayValue:minute+"'"},period:{number:period}}});
+d.commentary=[event("1","shot-on-target","A",3),event("1","shot-on-target","A",3),event("2","corner-awarded","B",4),event("3","foul","B",13),event("4","shot-off-target","other",21),event("5","own-goal","B",22)];
+const out=api.momentumEvents(d,m);assert.equal(out.count,2);assert.deepEqual(out.bins.find(b=>b[0]===0),[0,1,1]);assert.ok(!out.bins.some(b=>b[0]===5));assert.equal(api.momentumEvents(d,{...m,eid:"wrong"}),null);assert.equal(api.momentumEvents({...d,commentary:[]},m),null);
+console.log("MOMENTUM QA PASS");
