@@ -16,10 +16,24 @@ export function normalize(v,key,now=Date.now(),requestedSeason=null){
  return {source:"FotMob",providerId:m.id,competition:key,season:d.selectedSeason,at:now,ratings,stats,history,availableSeasons:available,hasTotw:v.overview?.hasTotw===true};
 }
 async function read(m,season){const url=new URL("https://www.fotmob.com/api/data/leagues");url.searchParams.set("id",String(m.id));if(season)url.searchParams.set("season",season);const response=await fetch(url,{headers:{accept:"application/json"},signal:AbortSignal.timeout(12000),redirect:"error"});if(!response.ok)throw Error("HTTP "+response.status);if(!(response.headers.get("content-type")||"").includes("json"))throw Error("not JSON");return response.json()}
+export function fullRatings(deep,raw,baseline){
+ const teams=new Map((raw.fixtures?.fixtureInfo?.teams||[]).map(t=>[String(t.id),str(t.name)]));
+ const rows=Array.isArray(deep?.statsData)?deep.statsData:[],seen=new Set(),out=[];
+ for(const r of rows){const val=r?.statValue?.value;if(r?.type!=="players"||r.statValue?.name!=="rating"||!Number.isSafeInteger(r.id)||r.id<=0||seen.has(r.id)||!str(r.name)||!Number.isFinite(val)||val<0||val>10||!Number.isInteger(r.rank)||r.rank<1||!teams.has(String(r.teamId)))continue;seen.add(r.id);out.push({id:r.id,name:str(r.name),team:teams.get(String(r.teamId)),value:val,rank:r.rank})}
+ out.sort((a,b)=>a.rank-b.rank);
+ if(out.length<=baseline.length||!baseline.length||!baseline.every(p=>out.some(r=>r.id===p.id&&Math.abs(r.value-p.value)<=0.015)))return baseline;
+ return out.slice(0,50);
+}
+async function enrichRatings(data,raw,m){
+ const link=raw.stats?.seasonStatLinks?.find(s=>s.Name===data.season&&s.TemplateId===m.id);
+ if(!data.ratings.length||!Number.isSafeInteger(link?.TournamentId))return data;
+ try{const u=new URL("https://www.fotmob.com/api/data/leagueseasondeepstats");u.searchParams.set("id",String(m.id));u.searchParams.set("season",String(link.TournamentId));u.searchParams.set("type","players");u.searchParams.set("stat","rating");const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(12000),redirect:"error"});if(!r.ok)throw Error("HTTP "+r.status);data.ratings=fullRatings(await r.json(),raw,data.ratings);console.log("RATINGS_COUNT",data.competition,data.ratings.length)}catch(e){console.log("RATINGS_FALLBACK",data.competition,e.message)}
+ return data;
+}
 async function main(){
  const dir="provider-data";await fs.mkdir(dir,{recursive:true});let ok=0;
  for(const [key,m] of Object.entries(mapping)){try{
- const data=normalize(await read(m),key);const dest=dir+"/"+key+".json";let prior;try{prior=JSON.parse(await fs.readFile(dest,"utf8"))}catch{}
+ const raw=await read(m);const data=await enrichRatings(normalize(raw,key),raw,m);const dest=dir+"/"+key+".json";let prior;try{prior=JSON.parse(await fs.readFile(dest,"utf8"))}catch{}
  const availableIndex=data.availableSeasons.indexOf(data.season);const past=availableIndex>=0?data.availableSeasons.slice(availableIndex+1,availableIndex+3):[];data.past=[];for(const previous of past){
   const cached=[...(Array.isArray(prior?.past)?prior.past:[]),prior?.previous].find(s=>s?.season===previous&&s.competition===key&&s.providerId===m.id);if(cached&&Array.isArray(cached.ratings)&&Array.isArray(cached.stats)&&cached.stats.length>=Math.min(5,data.stats.length))data.past.push(cached);
   else try{const hist=normalize(await read(m,previous),key,Date.now(),previous);data.past.push({source:hist.source,providerId:hist.providerId,competition:key,season:hist.season,at:hist.at,ratings:hist.ratings,stats:hist.stats});}catch(e){console.log("HISTORY_SKIP",key,e.message)}
