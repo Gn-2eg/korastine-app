@@ -529,3 +529,33 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
   document.addEventListener("keydown",function(e){if("Escape"===e.key)close()});
   (function(){var vv=window.visualViewport;function set(){var s=document.documentElement.style;s.setProperty("--vvh",vv.height+"px");s.setProperty("--vvt",vv.offsetTop+"px")}if(vv){vv.addEventListener("resize",set);vv.addEventListener("scroll",set);set()}})();window.KSCOMPS={open:open,close:close};
 })();
+
+/* Theme contrast: inspect each local competition asset once, never team crests. */
+(function(){
+  var root=new URL("./",document.baseURI),dir=new URL("lg/",root).href,known=new Set(),cache=new Map(),seen=new WeakMap();
+  var live=window.KS_LIVE;
+  if(live&&live.compLogo)(live.COMPS||[]).forEach(function(cp){try{var path=live.compLogo(cp.id);if(path)known.add(new URL(path,root).href)}catch(_){}});
+  function classification(im){
+    var cv=document.createElement("canvas");cv.width=64;cv.height=64;
+    var ctx=cv.getContext("2d",{willReadFrequently:true});if(!ctx)return "";
+    ctx.drawImage(im,0,0,64,64);
+    var p=ctx.getImageData(0,0,64,64).data,solid=0,white=0,transparent=0;
+    for(var i=0;i<p.length;i+=4){if(p[i+3]<32){transparent++;continue}if(p[i+3]<180)continue;solid++;var lo=Math.min(p[i],p[i+1],p[i+2]),hi=Math.max(p[i],p[i+1],p[i+2]);if(lo>=220&&hi-lo<=22)white++}
+    return transparent>=64&&solid>=12&&white/solid>=.96?"mono":"";
+  }
+  function inspect(im){
+    if(!im||im.tagName!=="IMG")return;
+    var src=im.currentSrc||im.src;if(!src)return;
+    if(seen.get(im)===src)return;
+    if(!src.startsWith(dir)&&!known.has(src)){im.removeAttribute("data-ks-league-contrast");seen.delete(im);return}
+    if(!im.complete||!im.naturalWidth)return;
+    seen.set(im,src);
+    var result=cache.get(src);
+    if(result===undefined){try{result=new URL(src).origin===root.origin?classification(im):""}catch(_){result=""}cache.set(src,result)}
+    if(result)im.setAttribute("data-ks-league-contrast",result);else im.removeAttribute("data-ks-league-contrast");
+  }
+  function scan(node){if(node.nodeType!==1)return;inspect(node);if(node.querySelectorAll)node.querySelectorAll("img").forEach(inspect)}
+  document.addEventListener("load",function(e){inspect(e.target)},true);
+  new MutationObserver(function(changes){changes.forEach(function(change){if(change.type==="attributes"){var im=change.target;im.removeAttribute("data-ks-league-contrast");seen.delete(im);inspect(im)}else change.addedNodes.forEach(scan)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src","srcset"]});
+  scan(document.documentElement);
+})();
