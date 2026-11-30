@@ -77,3 +77,6 @@ html[data-theme="light"] .mc-ft{color:#2c4f42;background:#0c1a1314}
 html[data-theme="light"] .mc-hero-bottom{color:#41604f}
 html[data-theme="light"] .mc-stat-label span{color:#2c4f42}
 html[data-theme="light"] .mc-crest{background:#0c1a1312;color:#2c4f42}
+
+/* Match Center 2.0: individual statistics inside existing tab. */
+.mc-player-center{display:grid;gap:8px;margin-top:14px;min-width:0}.mc-player-center h3{font-size:15px;margin:0;color:var(--mc-gold)}.mc-player-detail{border:1px solid var(--mc-line);border-radius:12px;background:var(--mc-panel);padding:10px;min-width:0}.mc-player-summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}.mc-player-summary strong{flex:1;overflow-wrap:anywhere;font-size:13px}.mc-player-summary:focus-visible{outline:2px solid var(--mc-gold);outline-offset:3px}.mc-player-no{flex:none;color:var(--mc-green);font-weight:800}.mc-player-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.mc-player-stats div{display:grid;gap:3px;border:1px solid var(--mc-line);border-radius:8px;padding:7px;text-align:center}.mc-player-stats strong{color:var(--mc-green);font-size:16px}.mc-player-stats span{font-size:11px;color:var(--mc-muted);overflow-wrap:anywhere}
