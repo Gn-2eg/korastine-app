@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {teamRows,teamHistory,mergeRows,translateRows} from "./recover-h2h.mjs";
+const now=Date.now(),date=now-86400000;
+const f={id:456,home:{id:10,score:2},away:{id:20,score:1},tournament:{leagueId:151,name:"Cup"},status:{utcTime:new Date(date).toISOString(),finished:true,started:true,scoreStr:"2 - 1"}};
+const team={details:{id:10,type:"team"},fixtures:{allFixtures:{fixtures:[f,{...f,id:457,away:{id:30,score:1}},{...f,id:458,status:{...f.status,finished:false}},{...f,id:459,status:{...f.status,scoreStr:"9 - 1"}}]}}};
+assert.throws(()=>teamRows(team,"20").filter(x=>false));
+const r=teamHistory(teamRows(team,"10"),"10","20",now);
+assert.deepEqual(r.matches,[["456",date,"10","20",2,1,"ext.151"]]);
+assert.deepEqual(translateRows(r.matches,"10","20","100","200"),[["456",date,"100","200",2,1,"ext.151"]]);
+assert.throws(()=>translateRows(r.matches,"11","20","100","200"));
+assert.deepEqual(mergeRows([...r.matches,["456",date,"10","20",3,1,"ext.151"]],"10","20",now),[]);
+assert.equal(teamHistory([f],"10","20",date).matches.length,0);console.log("H2H RESIDUAL QA PASS");

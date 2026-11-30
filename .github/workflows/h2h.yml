@@ -1,8 +1,8 @@
 name: Verified head-to-head history
 on:
   push:
-    branches: ['qa/h2h-complete-2026-11-30']
-    paths: ['scripts/fetch-h2h.mjs','scripts/qa-h2h.mjs','scripts/h2h-archive.mjs','scripts/audit-h2h.mjs','scripts/enrich-h2h.mjs','scripts/qa-h2h-enrichment.mjs','.github/workflows/h2h.yml']
+    branches: ['qa/h2h-v130-residual-2026-11-30']
+    paths: ['scripts/fetch-h2h.mjs','scripts/qa-h2h.mjs','scripts/h2h-archive.mjs','scripts/audit-h2h.mjs','scripts/enrich-h2h.mjs','scripts/qa-h2h-enrichment.mjs','scripts/recover-h2h.mjs','scripts/qa-h2h-residual.mjs','.github/workflows/h2h.yml']
   schedule:
     - cron: '48 4 * * *'
   workflow_dispatch:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/h2h-complete-2026-11-30'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/h2h-v130-residual-2026-11-30'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -24,6 +24,7 @@ jobs:
           node-version: 22
       - run: node scripts/qa-h2h.mjs
       - run: node scripts/qa-h2h-enrichment.mjs
+      - run: node scripts/qa-h2h-residual.mjs
       - name: Audit baseline
         run: node scripts/audit-h2h.mjs h2h-before.json
       - run: node scripts/fetch-h2h.mjs
@@ -34,6 +35,10 @@ jobs:
         env:
           KS_H2H_REQUEST_LIMIT: '1000'
         run: node scripts/enrich-h2h.mjs h2h-targets.json
+      - name: Identify remaining missing histories
+        run: node scripts/audit-h2h.mjs h2h-residual-targets.json
+      - name: Resolve residual pairs from team archives and alternate event anchors
+        run: node scripts/recover-h2h.mjs h2h-residual-targets.json
       - name: Audit all 37 competitions and 61 days
         run: node scripts/audit-h2h.mjs h2h-after.json
       - name: Prevent coverage regressions
@@ -52,7 +57,7 @@ jobs:
           path: h2h-*.json
           retention-days: 14
       - name: Verify historical data against reported Egyptian fixture
-        if: github.ref == 'refs/heads/qa/h2h-complete-2026-11-30'
+        if: github.ref == 'refs/heads/qa/h2h-v130-residual-2026-11-30'
         env:
           KS_REAL_H2H: '1'
         run: node scripts/qa-h2h.mjs
