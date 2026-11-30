@@ -69,6 +69,12 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       await page.locator("#hlRoot .hl-links").first().waitFor({timeout:15000});
       assert.equal(await page.locator("#hlRoot .mc-root").count(),0,"highlights-only page");
       await page.locator('nav.tabbar [data-nav="leagues"]').click();
+      if(await page.locator("#leaguesRoot .league-category").count()){
+        assert.deepEqual(await page.locator("#leaguesRoot .league-category > h3").allTextContents(),["الدوريات المحلية","البطولات القارية للأندية","الكؤوس المحلية","بطولات المنتخبات","التصفيات الدولية","المباريات الودية"]);
+        const actual=await page.locator("#leaguesRoot .fx-row").evaluateAll(nodes=>nodes.map(n=>n.dataset.comp));
+        assert.deepEqual(actual,["egy","eng.1","esp.1","ita.1","ger.1","fra.1","ksa.1","uae","usa.1","uefa.champions","caf.champions","caf.confed","uefa.europa","uefa.europa.conf","afc.champions","caf.supercup","egycup","egysuper","egycap","egylc","eng.fa","esp.copa_del_rey","ita.coppa_italia","eng.league_cup","ksa.kings.cup","fifa.world","caf.nations","uefa.euro","arab.cup","conmebol.america","afc.asian.cup","uefa.nations","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","fifa.friendly"]);
+        assert.equal(new Set(actual).size,actual.length);
+      }
       await page.locator("#leaguesRoot .fx-row").first().click();
       await page.locator("#ksDash").waitFor({state:"visible"});
       await page.locator("#ksDash .dash-x").click();
