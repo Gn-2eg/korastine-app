@@ -1,0 +1,42 @@
+name: Build same-origin team logo library
+on:
+  push:
+    branches: ['qa/local-team-logos-2026-11-30']
+    paths: ['scripts/fetch-team-logos.mjs','.github/workflows/team-logos.yml']
+  schedule:
+    - cron: '19 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: team-logos-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  logos:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/local-team-logos-2026-11-30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch and verify actual logos
+        run: node scripts/fetch-team-logos.mjs
+      - name: Verify mirror and logo selection
+        run: |
+          node scripts/qa-day-consistency.mjs
+          node -e 'const fs=require("fs"),m=require("./logos/mirror-index.json");for(const p of m.files)if(!fs.existsSync(p))throw Error(p);console.log("LOGO FILES PASS",m.files.length)'
+      - name: Commit logo assets only
+        run: |
+          git config user.name "korastine-bot"
+          git config user.email "korastine-bot@users.noreply.github.com"
+          git add logos/mirror/ logos/mirror-index.json scripts/logo-coverage.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh verified team logo library"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_NAME}" = main ]; then
+            curl --fail-with-body -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds"
+          fi
