@@ -1,7 +1,7 @@
 name: Refresh same-origin scoreboards
 on:
   push:
-    branches: ['qa/server-scoreboards-2026-11-30']
+    branches: ['qa/full-calendar-coverage-2026-11-30']
     paths: ['scripts/fetch-scoreboards.mjs','.github/workflows/scoreboards.yml']
   schedule:
     - cron: '7,37 * * * *'
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/server-scoreboards-2026-11-30'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/full-calendar-coverage-2026-11-30'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,6 +26,8 @@ jobs:
         env:
           KS_INITIAL: ${{ github.event_name == 'push' && '1' || '0' }}
         run: node scripts/fetch-scoreboards.mjs
+      - name: Verify full calendar coverage with direct ESPN blocked
+        run: node scripts/qa-full-calendar.mjs
       - name: Commit data only
         run: |
           git config user.name "korastine-bot"
