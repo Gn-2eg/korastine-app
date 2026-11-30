@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/build-seo-preview.mjs'
+      - 'scripts/seo-identity-aliases.json'
+      - 'scripts/qa-seo-browser.mjs'
       - '.github/workflows/qa-seo-preview.yml'
       - '.github/workflows/seo-refresh.yml'
       - 'index.html'
@@ -12,6 +14,8 @@ on:
     branches: ['seo/advanced-visibility-2026-11-30']
     paths:
       - 'scripts/build-seo-preview.mjs'
+      - 'scripts/seo-identity-aliases.json'
+      - 'scripts/qa-seo-browser.mjs'
       - '.github/workflows/qa-seo-preview.yml'
       - '.github/workflows/seo-refresh.yml'
       - 'index.html'
@@ -21,7 +25,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,6 +40,11 @@ jobs:
           test -f scores/index.html
           test -f sitemap.xml
           git diff --exit-code -- live.js app.js predict.js mc.js
+      - name: Test rendered pages with JavaScript disabled
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/qa-seo-browser.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: korastine-seo-preview
