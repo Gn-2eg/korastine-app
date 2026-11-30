@@ -13,8 +13,16 @@ assert.equal(favLogo("Al Ittihad","https://media.api-sports.io/football/teams/15
 for(const t of JSON.parse(fs.readFileSync("scripts/approved-logo-manifest.json","utf8"))){assert.equal(favLogo(t.team,old,t.comp,t.espn_id),t.path);assert(fs.existsSync(t.path))}
 assert(app.includes('var LS="ks_favs"'));
 assert(app.includes('var LSA="ks_allteams4"'));
-assert(fs.readFileSync("index.html","utf8").includes("app.js?v=222"));
-assert(fs.readFileSync("sw.js","utf8").includes("app.js?v=222"));
+const html=fs.readFileSync("index.html","utf8"), sw=fs.readFileSync("sw.js","utf8");
+for(const [asset,min] of [["app.js",222],["live.js",165]]){
+  const pattern=new RegExp(asset.replace(".","\\.")+"\\?v=(\\d+)","g");
+  const versions=[...html.matchAll(pattern)].map(m=>Number(m[1]));
+  const cached=[...sw.matchAll(pattern)].map(m=>Number(m[1]));
+  assert.equal(versions.length,1,asset+" must have one HTML version");
+  assert.equal(cached.length,1,asset+" must have one SW version");
+  assert(versions[0]>=min,asset+" version regressed");
+  assert.equal(versions[0],cached[0],asset+" HTML/SW version mismatch");
+}
 console.log("PASS: legacy Ahly, Saudi/Egyptian identity, all 42 approved logos and cache versions");
 
 assert.equal(window.KS_LIVE.compLogo("egy"),"lg/egy-ora.svg");
