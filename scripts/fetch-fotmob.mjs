@@ -30,6 +30,23 @@ async function enrichRatings(data,raw,m){
  try{const u=new URL("https://www.fotmob.com/api/data/leagueseasondeepstats");u.searchParams.set("id",String(m.id));u.searchParams.set("season",String(link.TournamentId));u.searchParams.set("type","players");u.searchParams.set("stat","rating");const r=await fetch(u,{headers:{accept:"application/json"},signal:AbortSignal.timeout(12000),redirect:"error"});if(!r.ok)throw Error("HTTP "+r.status);data.ratings=fullRatings(await r.json(),raw,data.ratings);console.log("RATINGS_COUNT",data.competition,data.ratings.length)}catch(e){console.log("RATINGS_FALLBACK",data.competition,e.message)}
  return data;
 }
+export function normalizeTotw(players,raw,round){
+ if(!Array.isArray(players)||players.length!==11||typeof round!=="string"||!round.trim())throw Error("incomplete team");
+ const fixtures=new Map((raw.fixtures?.allMatches||[]).filter(m=>m?.status?.finished===true&&[m.round,m.roundName].some(r=>String(r)===round)).map(m=>[String(m.id),m]));
+ const teams=new Map((raw.fixtures?.fixtureInfo?.teams||[]).map(t=>[String(t.id),str(t.name)]));
+ const seen=new Set(),out=[];
+ for(const p of players){const match=fixtures.get(String(p?.matchId)),id=p?.id,teamId=String(p?.teamId),rating=Number(p?.rating?.num),name=str(p?.name?.fullName);if(!match||![match.home?.id,match.away?.id].some(v=>String(v)===teamId)||!teams.has(teamId)||!Number.isSafeInteger(id)||id<=0||seen.has(id)||!name||typeof p.rating?.num!=="string"||!p.rating.num.trim()||!Number.isFinite(rating)||rating<=0||rating>10)throw Error("team identity or rating invalid");seen.add(id);out.push({id,name,team:teams.get(teamId),rating})}
+ return {round,players:out};
+}
+async function addTotw(data,raw,m,prior){
+ if(!data.hasTotw)return;
+ try{const q="leagueId="+m.id+"&season="+encodeURIComponent(data.season);
+ const fetchJson=async path=>{const r=await fetch("https://www.fotmob.com/api/data/"+path,{headers:{accept:"application/json"},signal:AbortSignal.timeout(12000),redirect:"error"});if(!r.ok||!(r.headers.get("content-type")||"").includes("json"))throw Error("HTTP "+r.status);return r.json()};
+ const rounds=await fetchJson("team-of-the-week/rounds?"+q);const last=rounds?.last;if(last?.isCompleted!==true||typeof last.roundId!=="string"||!Array.isArray(rounds.rounds)||!rounds.rounds.some(r=>r.roundId===last.roundId&&r.isCompleted===true))throw Error("no completed round");
+ if(prior?.season===data.season&&prior?.totw?.round===last.roundId&&prior.totw.players?.length===11){data.totw=prior.totw;return}
+ data.totw={...normalizeTotw(await fetchJson("team-of-the-week/team?"+q+"&roundId="+encodeURIComponent(last.roundId)),raw,last.roundId),at:Date.now()};console.log("TOTW_VALIDATED",data.competition,data.totw.round,data.totw.players.length);
+ }catch(e){console.log("TOTW_SKIP",data.competition,e.message);if(prior?.season===data.season&&prior?.totw?.players?.length===11)data.totw=prior.totw}
+}
 async function main(){
  const dir="provider-data";await fs.mkdir(dir,{recursive:true});let ok=0;
  for(const [key,m] of Object.entries(mapping)){try{
@@ -39,6 +56,7 @@ async function main(){
   else try{const hist=normalize(await read(m,previous),key,Date.now(),previous);data.past.push({source:hist.source,providerId:hist.providerId,competition:key,season:hist.season,at:hist.at,ratings:hist.ratings,stats:hist.stats});}catch(e){console.log("HISTORY_SKIP",key,e.message)}
  }
  if(data.past.length)data.previous=data.past[0];
+ await addTotw(data,raw,m,prior);
  const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify(data)+"\n");await fs.rename(tmp,dest);
  console.log("FOTMOB_VALIDATED",key,data.season,"ratings",data.ratings.length,"stats",data.stats.length,"history",data.history.length,"previous",data.previous?.season||"unavailable");ok++;
  }catch(e){console.log("FOTMOB_SKIP",key,e.message)}}
