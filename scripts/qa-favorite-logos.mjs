@@ -15,13 +15,9 @@ assert(app.includes('var LS="ks_favs"'));
 assert(app.includes('var LSA="ks_allteams4"'));
 const html=fs.readFileSync("index.html","utf8"), sw=fs.readFileSync("sw.js","utf8");
 for(const [asset,min] of [["app.js",222],["live.js",165]]){
-  const pattern=new RegExp(asset.replace(".","\\.")+"\\?v=(\\d+)","g");
-  const versions=[...html.matchAll(pattern)].map(m=>Number(m[1]));
-  const cached=[...sw.matchAll(pattern)].map(m=>Number(m[1]));
-  assert.equal(versions.length,1,asset+" must have one HTML version");
-  assert.equal(cached.length,1,asset+" must have one SW version");
-  assert(versions[0]>=min,asset+" version regressed");
-  assert.equal(versions[0],cached[0],asset+" HTML/SW version mismatch");
+ const pattern=new RegExp(asset.replace(".","\\.")+"\\?v=(\\d+)","g");
+ const versions=[...html.matchAll(pattern)].map(m=>Number(m[1])), cached=[...sw.matchAll(pattern)].map(m=>Number(m[1]));
+ assert.equal(versions.length,1);assert.equal(cached.length,1);assert(versions[0]>=min);assert.equal(versions[0],cached[0]);
 }
 console.log("PASS: legacy Ahly, Saudi/Egyptian identity, all 42 approved logos and cache versions");
 

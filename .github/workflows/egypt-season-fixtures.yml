@@ -1,0 +1,44 @@
+name: Regional season fixtures
+on:
+  push:
+    branches: ['qa/egypt-fixture-coverage-2026-11-30','qa/data-guardian-2026-11-30']
+    paths: ['scripts/fetch-egypt-fixtures.mjs','scripts/qa-egypt-fixtures.mjs','live.js','.github/workflows/egypt-season-fixtures.yml']
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: egypt-season-fixtures-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/egypt-fixture-coverage-2026-11-30' || github.ref == 'refs/heads/qa/data-guardian-2026-11-30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check live.js
+      - run: node scripts/fetch-egypt-fixtures.mjs
+      - name: Verify reported December dates before release
+        if: github.ref == 'refs/heads/qa/egypt-fixture-coverage-2026-11-30'
+        run: node scripts/qa-egypt-fixtures.mjs
+      - name: Validate regional fixture coverage
+        if: github.ref == 'refs/heads/qa/data-guardian-2026-11-30'
+        run: node scripts/qa-regional-fixtures.mjs
+      - name: Save independently validated season fixtures
+        run: |
+          git config user.name "korastine-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add egypt-fixtures.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh Egyptian season fixture supplement"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_NAME}" = main ]; then
+            curl --fail-with-body -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds"
+          fi
