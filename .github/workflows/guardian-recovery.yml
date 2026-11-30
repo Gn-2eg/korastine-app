@@ -22,6 +22,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/qa-fixture-safety.mjs
+      - run: node scripts/qa-recovery-publication.mjs
       - run: node scripts/qa-approved-logos.mjs
       - name: Exercise actual targeted source recovery in disposable checkout
         if: github.ref == 'refs/heads/qa/guardian-safe-recovery-2026-11-30'
@@ -68,12 +69,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -s guardian-result/guardian-recovery.patch ]; then echo "No repair needed"; exit 0; fi
-          node -e 'const r=require("./guardian-result/guardian-report.json"); if(r.issues.length||r.independentSources!==39)throw Error("Incomplete independent verification")'
+          node scripts/validate-recovery-publication.mjs report guardian-result/guardian-report.json
           git fetch origin main
           if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then echo "::warning::Newer production commit; skipping stale recovery"; exit 0; fi
           git apply --check guardian-result/guardian-recovery.patch
           git apply --index guardian-result/guardian-recovery.patch
-          node -e 'const files=require("node:child_process").execFileSync("git",["diff","--cached","--name-only","-z"]).toString().split(String.fromCharCode(0)).filter(Boolean);if(!files.length||files.some(f=>f!=="egypt-fixtures.json"&&!(f.startsWith("scoreboards/")&&/^[0-9]{8}[.]json$/.test(f.slice(12)))))throw Error("Unexpected repair file")'
+          node scripts/validate-recovery-publication.mjs staged
           git config user.name "korastine-bot"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "Restore independently verified missing fixtures"

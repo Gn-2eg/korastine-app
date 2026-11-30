@@ -65,7 +65,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       assert.equal(await page.locator(".mc-ov #mc-tab-stats").getAttribute("aria-selected"),"true");
       await page.locator(".mc-ov .mc-back").click();
       await page.locator(".mc-ov").waitFor({state:"hidden"});
-      await page.evaluate(d=>window.KSMC.open({comp:"eng.1",status:"ft",date:d,home:"Liverpool",away:"Everton",hs:2,as:0,eid:"qa-final"},{},"ratings"),date.getTime());await page.locator("#mc-panel-ratings").getByText("QA Match Rating",{exact:true}).waitFor();assert.equal(await page.locator("#mc-panel-ratings").getByText("8.4",{exact:true}).count(),1);await page.locator(".mc-ov .mc-back").click();
+      await page.evaluate(d=>window.KSMC.open({comp:"eng.1",status:"ft",date:d,home:"Liverpool",away:"Everton",hs:2,as:0,eid:"qa-final"},{},"ratings"),date.getTime());await page.locator("#mc-panel-ratings").getByText("QA Match Rating",{exact:true}).waitFor();assert.ok(!/fotmob/i.test(await page.locator("#mc-panel-ratings").innerText()));assert.equal(await page.locator("#mc-panel-ratings").getByText("8.4",{exact:true}).count(),1);await page.locator(".mc-ov .mc-back").click();
       await page.locator('nav.tabbar [data-nav="highlights"]').click();
       await page.locator("#hlRoot .hl-links").first().waitFor({timeout:15000});
       assert.equal(await page.locator("#hlRoot .mc-root").count(),0,"highlights-only page");
@@ -82,7 +82,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
         assert.equal(await page.locator("#ksDash .dash-comp-tabs .dash-tab").count(),9);
         for(const tab of ["matches","highlights","teams","stats","scorers","assists","ratings","history","table"]){await page.locator("#ksDash [data-comp-tab="+tab+"]").click();assert.equal(await page.locator("#ksDash [data-comp-tab="+tab+"]").getAttribute("aria-pressed"),"true");assert.ok(await page.locator("#ksDash .dash-body").count());const dim=await page.locator("#ksDash .dash").evaluate(e=>({w:e.scrollWidth,v:e.clientWidth}));assert.ok(dim.w<=dim.v+2,"competition center overflow "+tab);}
       }
-      if(await page.locator("#ksDash [data-comp-tab=ratings]").count()){await page.locator("#ksDash [data-comp-tab=ratings]").click();await page.locator("#ksDash .dash-provider").getByText("7.82",{exact:true}).waitFor();await page.locator("#ksDash [data-comp-tab=history]").click();await page.locator("#ksDash .dash-provider").getByText("QA Champion",{exact:true}).waitFor();}
+      if(await page.locator("#ksDash [data-comp-tab=ratings]").count()){await page.locator("#ksDash [data-comp-tab=ratings]").click();await page.locator("#ksDash .dash-provider").getByText("7.82",{exact:true}).waitFor();assert.ok(!/fotmob/i.test(await page.locator("#ksDash .dash-provider").innerText()));await page.locator("#ksDash [data-comp-tab=history]").click();await page.locator("#ksDash .dash-provider").getByText("QA Champion",{exact:true}).waitFor();}
       await page.locator("#ksDash .dash-x").click();
       await page.locator("#leaguesRoot [data-comp=\"uefa.nations\"]").click();await page.locator("#ksDash [data-comp-tab=ratings]").click();await page.getByText("QA Division D",{exact:false}).waitFor();assert.equal(await page.locator("#ksDash .dash-provider-division").count(),4);await page.locator("#ksDash .dash-x").click();
       await page.locator('nav.tabbar [data-nav="scores"]').click();
@@ -128,6 +128,18 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     await page.evaluate(d=>window.KSMC.open({comp:"eng.1",status:"ft",date:d,home:"Liverpool",away:"Everton",hs:2,as:0,eid:"qa-final"},{}, "h2h"),date.getTime());
     await page.locator("#mc-panel-h2h .mc-h2h-result").first().waitFor();assert.equal(await page.locator("#mc-panel-h2h .mc-h2h-result").count(),2);assert.deepEqual(await page.locator("#mc-panel-h2h .mc-h2h-summary strong").allTextContents(),["١","١","٠"]);assert.equal(await page.locator("#mc-tab-h2h").getAttribute("aria-selected"),"true");
     assert.equal(await page.locator("#mc-panel-h2h .mc-h2h-score").first().textContent(),"1 – 2");const h2hDims=await page.evaluate(()=>({w:document.querySelector(".mc-ov").scrollWidth,v:innerWidth}));assert.ok(h2hDims.w<=h2hDims.v+2);await page.locator(".mc-ov .mc-back").click();console.log("H2H BROWSER PASS",name);
+    if(process.env.KS_QA_H2H_REAL==="1"){
+      await page.locator('#dayStrip [data-offset="1"]').evaluate(b=>b.click());
+      const realRow=page.locator('.match-wrap').filter({has:page.locator('.match-row[data-comp="tur.1"]')}).filter({hasText:/طرابزون|Trabzonspor/}).first();
+      await realRow.waitFor({timeout:40000});
+      await realRow.locator(".more-btn").click();
+      await realRow.locator(".mc-tab").first().waitFor({timeout:12000});
+      await realRow.locator(".mc-tab").first().click();
+      await page.locator("#mc-tab-h2h").click();
+      await page.locator("#mc-panel-h2h .mc-h2h-result").first().waitFor({timeout:15000});
+      assert.equal(await page.locator("#mc-panel-h2h .mc-h2h-result").count(),4);
+      await page.locator(".mc-ov .mc-back").click();console.log("TRABZON REAL CARD H2H PASS",name);
+    }
     const normal=await page.evaluate(()=>window.__qaCsp);
     assert.equal(normal.length,0,name+" normal CSP violations "+JSON.stringify(normal));
     // Harmless injected script in this disposable local page must be blocked by CSP.
