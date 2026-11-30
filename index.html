@@ -56,7 +56,18 @@
         "url": "https://korastine.de5.net/favicon-v3-192.png",
         "width": 192,
         "height": 192
+      },
+      "founder": {
+        "@id": "https://korastine.de5.net/about/#founder"
       }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://korastine.de5.net/about/#founder",
+      "name": "جورج نبيل",
+      "alternateName": "George Nabil",
+      "url": "https://korastine.de5.net/about/",
+      "jobTitle": "مؤسس منصة كورهسطين"
     }
   ]
 }
@@ -85,6 +96,10 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 .page-foot.ks-credit .ks-credit-est::before,.page-foot.ks-credit .ks-credit-est::after{content:"";width:35px;height:1px;background:currentColor;opacity:.55}
 .page-foot.ks-credit .ks-credit-owner{color:var(--ks-credit-gold);font-size:13px;font-weight:600;line-height:1.6;max-width:100%;overflow-wrap:anywhere}
 .page-foot.ks-credit .ks-credit-rights{font-size:10px;color:var(--muted);line-height:1.5}
+.page-foot.ks-credit .ks-credit-owner,.page-foot.ks-credit .ks-credit-rights{width:100%;min-width:0;flex-shrink:0;text-align:center}
+#view-more .ks-about-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none;font-size:14px;font-weight:700}
+#view-more .ks-about-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#view-more .ks-about-link span:last-child{font-size:22px;line-height:1;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -159,6 +174,7 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
     </section>
     <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
       <div class="section-head"><h2 id="moreTitle">المزيد</h2></div><div id="moreRoot"></div>
+      <a class="ks-about-link" href="about/"><span>عن كورهسطين ومؤسسها</span><span aria-hidden="true">‹</span></a>
     </section>
   </main>
 </div>

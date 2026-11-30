@@ -14,3 +14,5 @@ assert.equal(check([match],[{...match,hs:0}]).findings[0].kind,"final-score-diff
 assert.equal(check([match],[{...match,status:"upcoming"}]).findings[0].kind,"finished-vs-upcoming");
 assert.equal(auditIdentity([match],[{...match,home:"ARS",homeRaw:"Arsenal"}]).matched,1);
 console.log("GUARDIAN IDENTITY QA PASS");
+
+const milan={...match,comp:"ita.1",home:"Cagliari",away:"Milan"};assert.equal(check([milan],[{...milan,away:"AC Milan"}]).matched,1);assert.equal(check([{...milan,comp:"caf.confed"}],[{...milan,comp:"caf.confed",away:"AC Milan"}]).matched,0);assert.equal(check([{...milan,away:"Inter"}],[{...milan,away:"AC Milan"}]).matched,0);const pending={...match,comp:"caf.confed",away:"TBC"};assert.equal(check([pending],[{...pending,away:"TBD Away"}]).findings[0].kind,"unresolved-opponent");console.log("SCOPED IDENTITY REGISTRY QA PASS");

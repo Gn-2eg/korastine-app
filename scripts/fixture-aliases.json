@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "scope": "competition-specific reviewed fixture naming differences; not a display-name or logo override",
+  "groups": {
+    "esp.1": [
+      [
+        "Deportivo Alavés",
+        "Alavés"
+      ],
+      [
+        "Deportivo A Coruña",
+        "Deportivo"
+      ]
+    ],
+    "esp.copa_del_rey": [
+      [
+        "Antequera",
+        "Antequera CF"
+      ],
+      [
+        "Reus",
+        "Reus FC Reddis"
+      ],
+      [
+        "SD Huesca",
+        "Huesca"
+      ],
+      [
+        "Cartagena",
+        "FC Cartagena"
+      ],
+      [
+        "RS Gimnástica",
+        "Gimnástica Torrelavega"
+      ],
+      [
+        "Deportivo Alavés",
+        "Alavés"
+      ],
+      [
+        "AD Ceuta FC",
+        "Ceuta"
+      ],
+      [
+        "Deportivo A Coruña",
+        "Deportivo"
+      ],
+      [
+        "CD Mirandés",
+        "Mirandés"
+      ],
+      [
+        "Sabadell",
+        "CD Sabadell"
+      ],
+      [
+        "Zamora",
+        "Zamora CF"
+      ],
+      [
+        "Arosa SC",
+        "Arosa"
+      ],
+      [
+        "CD Atlético Paso",
+        "Atlético Paso"
+      ],
+      [
+        "CD Coria",
+        "Coria"
+      ],
+      [
+        "Real Jaén",
+        "Real Jaen CF"
+      ],
+      [
+        "Burgos CF",
+        "Burgos"
+      ],
+      [
+        "SD Amorebieta",
+        "Amorebieta"
+      ]
+    ],
+    "ita.1": [
+      [
+        "Milan",
+        "AC Milan"
+      ],
+      [
+        "Inter",
+        "Internazionale"
+      ]
+    ],
+    "ita.coppa_italia": [
+      [
+        "Inter",
+        "Internazionale"
+      ]
+    ],
+    "fra.1": [
+      [
+        "Auxerre",
+        "AJ Auxerre"
+      ],
+      [
+        "Le Havre",
+        "Le Havre AC"
+      ],
+      [
+        "Rennes",
+        "Stade Rennais"
+      ]
+    ],
+    "ger.1": [
+      [
+        "Bayern München",
+        "Bayern Munich"
+      ],
+      [
+        "Paderborn",
+        "SC Paderborn 07"
+      ],
+      [
+        "Augsburg",
+        "FC Augsburg"
+      ],
+      [
+        "1. FC Köln",
+        "FC Cologne"
+      ],
+      [
+        "Union Berlin",
+        "1. FC Union Berlin"
+      ],
+      [
+        "Hamburger SV",
+        "Hamburg SV"
+      ]
+    ],
+    "ksa.1": [
+      [
+        "Al Nassr FC",
+        "Al Nassr"
+      ],
+      [
+        "Al-Fayha",
+        "Al Fayha"
+      ],
+      [
+        "Al Fateh FC",
+        "Al Fateh"
+      ]
+    ],
+    "caf.champions": [
+      [
+        "RS Berkane",
+        "RSB Berkane"
+      ],
+      [
+        "MAS Fès",
+        "Maghreb As De Fès"
+      ],
+      [
+        "Colombe",
+        "Colombe Sportiv Du Dja Et Lobo"
+      ],
+      [
+        "Horoya AC",
+        "Horoya"
+      ],
+      [
+        "Wiliete Benguela",
+        "Wiliete SC"
+      ],
+      [
+        "Petro Atlético",
+        "Petro de Luanda"
+      ],
+      [
+        "Espérance",
+        "Esperance Sportive de Tunis"
+      ]
+    ],
+    "caf.confed": [
+      [
+        "AS Douanes",
+        "Douanes"
+      ],
+      [
+        "Maniema Union",
+        "AS Maniema Union"
+      ],
+      [
+        "Primeiro de Agosto",
+        "CD Primeiro de Agosto"
+      ],
+      [
+        "FAR Rabat",
+        "AS FAR"
+      ],
+      [
+        "Black Bulls Maputo",
+        "Associação Black Bulls"
+      ],
+      [
+        "AS Réal Bamako",
+        "Réal Bamako"
+      ],
+      [
+        "CS Sfaxien",
+        "Club Sportif Sfaxien"
+      ]
+    ],
+    "afc.champions": [
+      [
+        "Shanghai Port",
+        "Shanghai Port FC"
+      ],
+      [
+        "Kyoto Sanga FC",
+        "Kyoto Sanga"
+      ],
+      [
+        "Jeonbuk Hyundai Motors FC",
+        "Jeonbuk Hyundai Motors"
+      ],
+      [
+        "Pakhtakor Tashkent",
+        "Pakhtakor"
+      ],
+      [
+        "Esteghlal",
+        "Esteghlal FC"
+      ],
+      [
+        "Neftchi Fargona",
+        "Neftchi Fergana"
+      ]
+    ],
+    "eng.fa": [
+      [
+        "Dover",
+        "Dover Athletic"
+      ],
+      [
+        "Salisbury",
+        "Salisbury FC"
+      ]
+    ],
+    "usa.1": [
+      [
+        "St. Louis City",
+        "St. Louis CITY SC"
+      ],
+      [
+        "Los Angeles FC",
+        "LAFC"
+      ]
+    ],
+    "egylc": [
+      [
+        "National Bank",
+        "National Bank of Egypt"
+      ],
+      [
+        "Al Sharkeyah-ENPPI",
+        "Enppi"
+      ],
+      [
+        "Petrojet-Suez",
+        "Petrojet"
+      ],
+      [
+        "Abo Qir Semad",
+        "Abu Qair Semad"
+      ],
+      [
+        "ZED FC",
+        "Masr"
+      ],
+      [
+        "Wadi Degla FC",
+        "Wadi Degla"
+      ],
+      [
+        "Ghazl Al Mahalla",
+        "Ghazl El Mehalla"
+      ]
+    ]
+  }
+}
