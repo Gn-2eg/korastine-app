@@ -25,7 +25,7 @@ try{
    await context.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
    const page=await context.newPage();
    assert.equal((await page.goto(origin+"/")).status(),200);
-   assert.equal(await page.locator('footer a[href="about/"]').count(),1);
+   assert.equal(await page.locator('#view-more a[href="about/"]').count(),1);
    const homeSchema=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
    const org=homeSchema["@graph"].find(x=>x["@type"]==="Organization");
    const person=homeSchema["@graph"].find(x=>x["@id"]===org.founder["@id"]);
@@ -36,7 +36,9 @@ try{
    await page.goto(origin+"/");
    const schedule=page.locator('#ksSeoSchedule[href="scores/"]');
    assert.ok(await schedule.isVisible(),"schedule link not visible");
-   await schedule.click();
+   assert.equal(await page.locator("#view-scores #ksSeoSchedule").count(),0);
+   assert.equal(await schedule.getAttribute("href"),"scores/");
+   await page.goto(new URL(await schedule.getAttribute("href"),page.url()).href);
    console.log("SEO_HOME_LINK_PASS",viewport.width);
    assert.match(page.url(),/\/scores\/$/);
    assert.ok(await page.locator("h1").isVisible());
@@ -50,6 +52,19 @@ try{
    const dimensions=await page.locator("body").boundingBox();
    assert.ok(dimensions.width<=viewport.width,"horizontal overflow");
    await context.close();
+   const active=await browser.newContext({viewport,serviceWorkers:"block"});
+   await active.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
+   const ui=await active.newPage();
+   await ui.goto(origin+"/",{waitUntil:"domcontentloaded"});
+   const archive=ui.locator("#ksSeoSchedule");
+   assert.ok(!(await archive.isVisible()),"archive visible on scores home");
+   await ui.locator('[data-nav="more"]:visible').first().click();
+   await archive.waitFor({state:"visible"});
+   assert.match(ui.url(),/#\/more$/);
+   await archive.click();
+   assert.match(ui.url(),/\/scores\/$/);
+   console.log("ARCHIVE_MORE_PASS",viewport.width);
+   await active.close();
  }
  console.log("SEO_BROWSER_PASS mobile and desktop with JavaScript disabled");
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
