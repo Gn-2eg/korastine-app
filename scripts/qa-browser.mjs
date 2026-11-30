@@ -17,7 +17,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
   try{
     const context=await browser.newContext({...opts,timezoneId:"Africa/Cairo",serviceWorkers:"block"});
     const page=await context.newPage(),errors=[],violations=[];
-    page.on("pageerror",e=>errors.push(e.message));
+    page.on("pageerror",e=>errors.push(e.stack||e.message));
     await page.clock.setFixedTime(date);
     await page.addInitScript(()=>{window.__qaCsp=[];document.addEventListener("securitypolicyviolation",e=>window.__qaCsp.push({directive:e.effectiveDirective,blocked:e.blockedURI}));});
     await page.route("**/*",async route=>{const u=new URL(route.request().url());if(u.hostname==="127.0.0.1")return route.continue();if(u.pathname.includes("/scoreboard"))return route.fulfill({json:{events:u.pathname.includes("/eng.1/")?events:[],leagues:[]}});if(u.pathname.includes("/summary"))return route.fulfill({json:{header:{competitions:[{competitors:[{homeAway:"home",team:{id:"3"},score:"2"},{homeAway:"away",team:{id:"4"},score:"0"}]}]},keyEvents:[],boxscore:{teams:[]}}});if(route.request().resourceType()==="image"||route.request().resourceType()==="font"||route.request().resourceType()==="stylesheet")return route.abort();return route.fulfill({json:{matches:[],items:[],leagues:{}}});});
