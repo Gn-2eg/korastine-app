@@ -1,21 +1,22 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "v116-ratings-publish";
+const CACHE = PREFIX + "v117-favorite-ora-logos";
 const SHELL = [
   "./",
   "./index.html",
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
   "./app.css?v=187",
-  "./live.js?v=164",
+  "./live.js?v=165",
   "./predict.js?v=134",
   "./highlights.js?v=119",
   "./lockers.js?v=99",
-  "./app.js?v=220",
+  "./app.js?v=221",
   "./mc.css?v=9",
   "./mc.js?v=11",
   "./manifest.webmanifest",
   "./logos/as-roma.png",
+  "./lg/egy-ora.svg",
   "./assets-brand.svg",
   "./favicon-v3-32.png",
   "./favicon-v3-48.png",
