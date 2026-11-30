@@ -1,7 +1,7 @@
 name: Match center and calendar regression
 on:
   push:
-    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','qa/server-scoreboards-2026-11-30','qa/full-calendar-coverage-2026-11-30','ui/navigation-reorganization','ui/competition-order','qa/egypt-lineup-2026-11-30','qa/team-identity-integration-2026-11-30','qa/approved-42-logos-2026-11-30','ui/competition-center','qa/favorite-ora-v117-2026-11-30','qa/theme-league-logos-v118-2026-11-30','qa/egypt-fixture-coverage-2026-11-30','qa/search-identity-2026-11-30','qa/data-guardian-2026-11-30','qa/h2h-v123-2026-11-30']
+    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','qa/server-scoreboards-2026-11-30','qa/full-calendar-coverage-2026-11-30','ui/navigation-reorganization','ui/competition-order','qa/egypt-lineup-2026-11-30','qa/team-identity-integration-2026-11-30','qa/approved-42-logos-2026-11-30','ui/competition-center','qa/favorite-ora-v117-2026-11-30','qa/theme-league-logos-v118-2026-11-30','qa/egypt-fixture-coverage-2026-11-30','qa/search-identity-2026-11-30','qa/data-guardian-2026-11-30','qa/h2h-v123-2026-11-30','ui/neutral-data-labels-2026-11-30']
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,7 @@ jobs:
           node scripts/qa-team-identity.mjs
           node scripts/qa-fotmob.mjs
           node scripts/qa-favorite-logos.mjs
+          node scripts/qa-neutral-data-labels.mjs
       - name: Validate all 42 uploaded logo files
         if: github.ref == 'refs/heads/qa/approved-42-logos-2026-11-30' || github.ref == 'refs/heads/ui/competition-center'
         run: node scripts/qa-approved-logos.mjs
