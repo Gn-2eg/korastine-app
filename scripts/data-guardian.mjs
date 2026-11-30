@@ -2,6 +2,7 @@ import fs from "node:fs";
 import {mapping} from "./fetch-fotmob.mjs";
 import {pathToFileURL} from "node:url";
 export function compareCounts(expected,observed){return [...expected].flatMap(([key,count])=>{const actual=observed.get(key)||0;return actual<count?[{key,expected:count,actual}]:[]})}
+export function pendingOpponent(row){return [row?.home?.name,row?.away?.name].some(n=>typeof n==="string"&&(/\/|\bTBD\b|\bTBA\b|\bWinner of\b/i.test(n)))}
 export function addCount(map,key){map.set(key,(map.get(key)||0)+1)}
 const dayKey=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 export async function audit(){
@@ -24,7 +25,7 @@ export async function audit(){
  const entries=Object.entries(mapping);let cursor=0;
  await Promise.all(Array.from({length:3},async()=>{while(cursor<entries.length){const [key,m]=entries[cursor++],comp=key.startsWith("uefa.nations.")?"uefa.nations":key;try{
  const res=await fetch("https://www.fotmob.com/api/data/leagues?id="+m.id,{headers:{accept:"application/json"},signal:AbortSignal.timeout(12000),redirect:"error"});if(!res.ok)throw Error("HTTP "+res.status);const data=await res.json(),d=data.details,rows=data.fixtures?.allMatches;if(d?.id!==m.id||d.country!==m.country||d.name!==m.name||d.selectedSeason!==d.latestSeason||!Array.isArray(rows))throw Error("identity or fixture payload invalid");
- const seen=new Set();for(const row of rows){const s=row.status||{},date=Date.parse(s.utcTime),id=String(row.id||"");if(!id||seen.has(id)||!Number.isFinite(date)||s.cancelled===true||!row.home?.id||!row.away?.id||row.home.id===row.away.id)continue;const day=dayKey(new Date(date));if(!dateKeys.has(day))continue;seen.add(id);if(comp==="usa.1")console.log("MLS_REFERENCE",JSON.stringify(row));addCount(expected,day+" "+comp)}covered.add(key);
+ const seen=new Set();for(const row of rows){const s=row.status||{},date=Date.parse(s.utcTime),id=String(row.id||"");if(!id||seen.has(id)||!Number.isFinite(date)||s.cancelled===true||!row.home?.id||!row.away?.id||row.home.id===row.away.id)continue;const day=dayKey(new Date(date));if(!dateKeys.has(day))continue;seen.add(id);if(pendingOpponent(row)){warnings.push("Unresolved opponent, excluded from confirmed count: "+day+" "+comp+" "+row.home.name+" vs "+row.away.name);continue}addCount(expected,day+" "+comp)}covered.add(key);
  }catch(e){failures.push(key+": "+e.message)}}}));
  for(const x of compareCounts(expected,observed))issues.push("Fixture count discrepancy (review source identity/schedule): "+x.key+" expected at least "+x.expected+", displayed "+x.actual);
  for(const f of failures)warnings.push("Independent source unavailable: "+f);
