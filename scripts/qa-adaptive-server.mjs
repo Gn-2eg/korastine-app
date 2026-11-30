@@ -12,9 +12,11 @@ const path="/scoreboard/eng.1?dates="+day;
 const [a,b]=await Promise.all([req(path,h),req(path,h)]);
 if(a.status!==200||b.status!==200){
  console.log("PILOT RESPONSE",a.status,await a.clone().text(),b.status,await b.clone().text());
- const baseline=await fetch("https://korastine-scoreboard.gn-acc.workers.dev"+path,{...h,signal:AbortSignal.timeout(15000)});
- console.log("PRODUCTION BASELINE",baseline.status);
- if(baseline.ok){const d=await baseline.json();console.log("BASELINE SHAPE",JSON.stringify({count:d.events?.length,invalid:d.events?.filter(e=>!e.id||!Number.isFinite(Date.parse(e.date))||!e.status?.type?.state).map(e=>({id:e.id,date:e.date,state:e.status?.type?.state}))}))}
+ for(const [label,u] of [["DIRECT SOURCE","https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates="+day],["PUBLIC SNAPSHOT","https://gn-2eg.github.io/korastine-app/scoreboards/"+day+".json"]]){
+ try{const baseline=await fetch(u,{signal:AbortSignal.timeout(12000)});console.log(label,baseline.status);
+ if(baseline.ok){const d=await baseline.json(),events=d.events||d.boards?.["eng.1"]?.events;console.log(label+" SHAPE",JSON.stringify({count:events?.length,invalid:events?.filter(e=>!e.id||!Number.isFinite(Date.parse(e.date))||!e.status?.type?.state).map(e=>({id:e.id,date:e.date,state:e.status?.type?.state}))}))}
+ }catch(e){console.log(label+" ERROR",e.name,e.message)}
+ }
 }
 assert.equal(a.status,200);assert.equal(b.status,200);assert.equal(a.headers.get("access-control-allow-origin"),"https://korastine.de5.net");
 const [x,y]=await Promise.all([a.json(),b.json()]);
