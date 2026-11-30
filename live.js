@@ -14,10 +14,10 @@ function KSReadBoard(day){return c("snapshot:"+day,60000,function(){var ctl=new 
 function KSBoard(league,day){
  var snapshot=KSReadBoard(day),today=new Date().toISOString().slice(0,10).replace(/-/g,""),past=day<today;
  function fromSnapshot(v){var b=v&&v.boards&&v.boards[league];if(!b||!Array.isArray(b.events)||!Number.isFinite(b.at)||b.at>Date.now()+120000)return null;return b}
- function direct(){return u("https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?dates="+day,5000).then(function(v){if(!v||!Array.isArray(v.events))throw Error("Invalid ESPN response");return v})}
+ function direct(){return u("https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?dates="+day,5000).then(function(v){if(!v||!Array.isArray(v.events))throw Error("Invalid ESPN response");return Object.assign({},v,{ksBoardAt:Date.now()})})}
  return snapshot.then(function(v){var b=fromSnapshot(v);if(b&&(past||day>today||Date.now()-b.at<120000))return day>today&&Date.now()-b.at>21600000?Object.assign({},b,{ksStale:true}):b;return direct().catch(function(err){if(b)return Object.assign({},b,{ksStale:true});throw err})})
 }
-function KE(a,o){return c("espn:"+a.id+":"+o,3e4,function(){return KSBoard(a.id,o).then(function(o){if(!o||!Array.isArray(o.events))throw new Error("Invalid ESPN response");var rows=o.events.map(function(e){var i=(e.competitions||[])[0]||{},n=i.competitors||[],t=n.filter(function(a){return"home"===a.homeAway})[0]||n[0]||{},l=n.filter(function(a){return"away"===a.homeAway})[0]||n[1]||{},s=e.status&&e.status.type||{},g="in"===s.state?"live":"post"===s.state?"ft":"upcoming";return g=KSStatus(s.name,g),{ksStale:!!o.ksStale,comp:a.id,eid:e.id,source:"espn",sourceId:e.id,date:new Date(e.date).getTime(),home:teamInComp(a.id,t.team&&t.team.displayName),away:teamInComp(a.id,l.team&&l.team.displayName),homeRaw:t.team&&t.team.displayName,awayRaw:l.team&&l.team.displayName,homeId:t.team&&t.team.id,awayId:l.team&&l.team.id,homeLogo:t.team&&t.team.logo||null,awayLogo:l.team&&l.team.logo||null,leagueLogo:o.leagues&&o.leagues[0]&&o.leagues[0].logos&&o.leagues[0].logos[0]&&o.leagues[0].logos[0].href||null,venue:i.venue&&(i.venue.fullName||i.venue.name)||null,hs:KSScore(t.score),as:KSScore(l.score),ph:KSScore(t.shootoutScore),pa:KSScore(l.shootoutScore),status:g,goalIds:KSGoalIds(i.details,t.team&&t.team.id,l.team&&l.team.id,KSScore(t.score),KSScore(l.score)),conditional:i.ifNecessary===true||e.ifNecessary===true||/\bif necessary\b/i.test(String(s.detail||"")+" "+String(s.shortDetail||"")),minute:"live"===g&&e.status.displayClock||"",detail:s.shortDetail||""}});rows.ksStale=!!o.ksStale;return rows})})}function KSOfficialMLS(m){
+function KE(a,o){return c("espn:"+a.id+":"+o,3e4,function(){return KSBoard(a.id,o).then(function(o){if(!o||!Array.isArray(o.events))throw new Error("Invalid ESPN response");var rows=o.events.map(function(e){var i=(e.competitions||[])[0]||{},n=i.competitors||[],t=n.filter(function(a){return"home"===a.homeAway})[0]||n[0]||{},l=n.filter(function(a){return"away"===a.homeAway})[0]||n[1]||{},s=e.status&&e.status.type||{},g="in"===s.state?"live":"post"===s.state?"ft":"upcoming";return g=KSStatus(s.name,g),{ksStale:!!o.ksStale,ksBoardAt:Number(o.ksBoardAt||o.at)||0,comp:a.id,eid:e.id,source:"espn",sourceId:e.id,date:new Date(e.date).getTime(),home:teamInComp(a.id,t.team&&t.team.displayName),away:teamInComp(a.id,l.team&&l.team.displayName),homeRaw:t.team&&t.team.displayName,awayRaw:l.team&&l.team.displayName,homeId:t.team&&t.team.id,awayId:l.team&&l.team.id,homeLogo:t.team&&t.team.logo||null,awayLogo:l.team&&l.team.logo||null,leagueLogo:o.leagues&&o.leagues[0]&&o.leagues[0].logos&&o.leagues[0].logos[0]&&o.leagues[0].logos[0].href||null,venue:i.venue&&(i.venue.fullName||i.venue.name)||null,hs:KSScore(t.score),as:KSScore(l.score),ph:KSScore(t.shootoutScore),pa:KSScore(l.shootoutScore),status:g,goalIds:KSGoalIds(i.details,t.team&&t.team.id,l.team&&l.team.id,KSScore(t.score),KSScore(l.score)),conditional:i.ifNecessary===true||e.ifNecessary===true||/\bif necessary\b/i.test(String(s.detail||"")+" "+String(s.shortDetail||"")),minute:"live"===g&&e.status.displayClock||"",detail:s.shortDetail||""}});rows.ksStale=!!o.ksStale;return rows})})}function KSOfficialMLS(m){
   if(!m||m.comp!=="usa.1"||!Number.isFinite(m.date))return m;
   var home=String(m.homeRaw||m.home||"").toLowerCase().trim(),away=String(m.awayRaw||m.away||"").toLowerCase().trim();
   function isDallas(x){return x==="fc dallas"||x==="dallas"}
@@ -53,8 +53,46 @@ function KSFastApply(matches,proxy,now){
  changed=true;return next});
  return {matches:updated,changed:changed,matched:matched,at:at};
 }
-function KSHasFastLive(matches,now){return matches.some(function(m){return KSFastEligible(m,now)&&/^(?:egy|egycup|egylc|egysuper|caf\.champions|caf\.confed|caf\.supercup|arab\.cup)$/.test(m.comp)})}
-function KSRefreshLive(matches){if(!KSHasFastLive(matches,Date.now()))return Promise.resolve(null);return dayProxy().then(function(p){return KSFastApply(matches,p,Date.now())})}
+function KSRegionalFast(m){return /^(?:egy|egycup|egylc|egysuper|caf\.champions|caf\.confed|caf\.supercup|arab\.cup)$/.test(m.comp)}
+function KSInternationalFast(m){return m.source==="espn"&&/^\d+$/.test(String(m.eid||""))&&/^(?:uefa\.champions|eng\.1|ksa\.1|ksa\.kings\.cup|esp\.1|ita\.1|ger\.1|fra\.1|uefa\.europa|uefa\.europa\.conf|caf\.champions|caf\.confed|afc\.champions|fifa\.world|fifa\.worldq\.(?:caf|uefa|afc|conmebol)|caf\.nations|uefa\.euro|conmebol\.america|afc\.asian\.cup|uefa\.nations|fifa\.friendly|eng\.fa|eng\.league_cup|esp\.copa_del_rey|ita\.coppa_italia|usa\.1)$/.test(m.comp)}
+function KSHasFastLive(matches,now){return matches.some(function(m){return KSFastEligible(m,now)&&(KSRegionalFast(m)||KSInternationalFast(m))})}
+var KSFastBoards=new Map(),KSFastRetry=new Map();
+function KSFastBoardKey(m){return m.comp+"|"+new Date(m.date).toISOString().slice(0,10).replace(/-/g,"")}
+function KSFastBoardFetch(key){
+ var now=Date.now(),old=KSFastBoards.get(key),retry=KSFastRetry.get(key);
+ if(old&&now-old.ksFetchedAt<Math.max(10000,Math.min(180000,old.ksCacheMs)))return Promise.resolve(old);
+ if(retry&&now<retry.until)return Promise.resolve(null);
+ var parts=key.split("|");
+ return u("https://korastine-scoreboard-pilot.gn-acc.workers.dev/scoreboard/"+parts[0]+"?dates="+parts[1],6000,{cache:"no-store"}).then(function(v){
+ if(!v||v.ksStale!==false||!Array.isArray(v.events)||!Number.isFinite(v.ksFetchedAt)||v.ksFetchedAt>Date.now()+2000||Date.now()-v.ksFetchedAt>180000||![10000,20000,60000,180000].includes(v.ksCacheMs))throw Error("invalid fast board");
+ KSFastBoards.set(key,v);if(KSFastBoards.size>64)KSFastBoards.delete(KSFastBoards.keys().next().value);KSFastRetry.delete(key);return v;
+ }).catch(function(){var count=Math.min(4,(retry&&retry.count||0)+1);KSFastRetry.set(key,{count:count,until:Date.now()+Math.min(120000,15000*Math.pow(2,count))});if(KSFastRetry.size>64)KSFastRetry.delete(KSFastRetry.keys().next().value);return null});
+}
+function KSApplyInternational(original,board,now){
+ if(!KSInternationalFast(original)||!KSFastEligible(original,now)||!board||board.ksStale!==false||!Number.isFinite(board.ksFetchedAt)||board.ksFetchedAt>now+2000||now-board.ksFetchedAt>30000||!Array.isArray(board.events))return null;
+ var found=board.events.filter(function(e){return String(e.id)===String(original.eid)});if(found.length!==1)return null;
+ var e=found[0],ts=Date.parse(e.date);if(!Number.isFinite(ts)||Math.abs(ts-original.date)>300000)return null;
+ var c=(e.competitions||[])[0],teams=c&&c.competitors||[],h=teams.filter(function(t){return t.homeAway==="home"}),a=teams.filter(function(t){return t.homeAway==="away"});
+ if(h.length!==1||a.length!==1||!original.homeId||!original.awayId||String(h[0].team&&h[0].team.id)!==String(original.homeId)||String(a[0].team&&a[0].team.id)!==String(original.awayId))return null;
+ var st=e.status&&e.status.type||{},state=KSStatus(st.name,st.state==="in"?"live":st.state==="post"?"ft":"upcoming");
+ if(state!=="live"&&state!=="ft")return null;
+ var hs=KSScore(h[0].score),as=KSScore(a[0].score);if(!Number.isFinite(hs)||!Number.isFinite(as))return null;
+ var next=Object.assign({},original,{status:state,hs:hs,as:as,ph:KSScore(h[0].shootoutScore),pa:KSScore(a[0].shootoutScore),minute:state==="live"?String(e.status.displayClock||""):"",detail:st.shortDetail||"",goalIds:KSGoalIds(c.details,original.homeId,original.awayId,hs,as),ksFastAt:board.ksFetchedAt,ksBoardAt:board.ksFetchedAt});
+ return next;
+}
+function KSRefreshLive(matches){
+ var now=Date.now();if(!KSHasFastLive(matches,now))return Promise.resolve(null);
+ var active=matches.filter(function(m){return KSFastEligible(m,now)}),keys=Array.from(new Set(active.filter(KSInternationalFast).map(KSFastBoardKey))).slice(0,8);
+ var regional=active.some(KSRegionalFast)?dayProxy().then(function(p){return KSFastApply(matches,p,Date.now())}):Promise.resolve(null);
+ return Promise.all([regional,Promise.all(keys.map(function(key){return KSFastBoardFetch(key).then(function(v){return [key,v]})}))]).then(function(results){
+ var reg=results[0],boards=new Map(results[1]),changed=!!(reg&&reg.changed),matched=reg&&reg.matched||0,at=Date.now(),rows=(reg?reg.matches:matches).map(function(m,i){
+ if(m!==matches[i]&&KSRegionalFast(m))return Object.assign({},m,{ksFastAt:reg.at});
+ if(!KSInternationalFast(m))return m;var next=KSApplyInternational(m,boards.get(KSFastBoardKey(m)),at);if(!next)return m;matched++;
+ if(next.status===m.status&&next.hs===m.hs&&next.as===m.as&&next.minute===m.minute&&next.detail===m.detail&&String(next.ph)===String(m.ph)&&String(next.pa)===String(m.pa)&&JSON.stringify(next.goalIds)===JSON.stringify(m.goalIds))return m;
+ changed=true;return next});
+ return {matches:rows,changed:changed,matched:matched,at:at};
+ });
+}
 var KSLogoIndex=null;
 function KSReadLogos(){return c("logo-index",300000,function(){var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},4000);return fetch("logos/mirror-index.json",{cache:"no-cache",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("logo index HTTP "+r.status);return r.json()}).then(function(v){if(!v||v.version!==1||!v.urls||!Array.isArray(v.files))throw Error("invalid logo index");KSLogoIndex={urls:v.urls,files:new Set(v.files)};return KSLogoIndex}).finally(function(){clearTimeout(timer)})}).catch(function(){return KSLogoIndex})}
 function KSSharedName(raw){return /^(?:al\s*(?:ittihad|ahli|ahly|hilal|nassr|nasr|wehda|wahda|jazira|jazeera|shabab|faisaly)|ittihad|ahli|ahly|hilal|nassr|nasr|الاتحاد|الأهلي|الاهلي|الهلال|النصر|الوحدة|الجزيرة|الشباب|الفيصلي)(?:\s*(?:fc|sc|club))?$/i.test(String(raw||"").replace(/[-_]/g," ").trim())}

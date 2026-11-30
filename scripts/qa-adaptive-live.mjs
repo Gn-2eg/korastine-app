@@ -1,0 +1,18 @@
+import fs from "node:fs";import assert from "node:assert/strict";
+const src=fs.readFileSync("live.js","utf8"),chunk=src.slice(src.indexOf("function KSRegionalFast"),src.indexOf("var KSLogoIndex=null;"));
+const api=new Function("KSFastEligible","KSScore","KSStatus","KSGoalIds","u",chunk+";return {KSApplyInternational,KSHasFastLive,KSFastBoardFetch,KSRefreshLive}")((m)=>["live","upcoming"].includes(m.status),v=>v==null?NaN:Number(v),(s,f)=>f,()=>[],()=>Promise.reject(Error("unavailable")));
+const now=Date.now(),m={comp:"eng.1",eid:"123",source:"espn",status:"live",date:now-90000,homeId:"1",awayId:"2",hs:0,as:0,homeLogo:"local-logo"};
+const event={id:"123",date:new Date(m.date).toISOString(),status:{type:{state:"in",shortDetail:"12'"},displayClock:"12'"},competitions:[{competitors:[{homeAway:"home",team:{id:"1"},score:"1"},{homeAway:"away",team:{id:"2"},score:"0"}]}]};
+const board={events:[event],ksFetchedAt:now,ksStale:false,ksCacheMs:10000};
+assert.equal(api.KSHasFastLive([m],now),true);assert.equal(api.KSHasFastLive([{...m,comp:"tur.1"}],now),false);
+const n=api.KSApplyInternational(m,board,now);assert.equal(n.hs,1);assert.equal(n.homeLogo,"local-logo");assert.equal(m.hs,0);
+for(const b of [{...board,ksStale:true},{...board,ksFetchedAt:now-31000},{...board,events:[event,event]},{...board,events:[{...event,id:"999"}]},{...board,events:[{...event,date:new Date(now-999999).toISOString()}]}])assert.equal(api.KSApplyInternational(m,b,now),null);
+assert.equal(api.KSApplyInternational({...m,homeId:"9"},board,now),null);
+assert.equal(api.KSApplyInternational({...m,status:"ft"},board,now),null);
+assert.equal((await api.KSRefreshLive([m])).changed,false);
+const app=fs.readFileSync("app.js","utf8"),p=app.slice(app.indexOf("function KSKeepFastState"),app.indexOf("function Y(e){"));
+const keep=new Function("KSGoalKey",p+";return KSKeepFastState")(m=>m.comp+"|"+m.eid);
+const prior={matches:[{...n,home:"H",away:"A"}]},fresh={matches:[{...m,home:"H",away:"A",ksBoardAt:now-10000}]};assert.equal(keep(fresh,prior).matches[0].hs,1);
+assert.equal(keep({matches:[{...fresh.matches[0],ksBoardAt:now+1}]},prior).matches[0].hs,0);
+assert.equal(keep({matches:[{...fresh.matches[0],status:"pp"}]},prior).matches[0].status,"pp");
+console.log("ADAPTIVE LIVE INTEGRATION QA PASS");

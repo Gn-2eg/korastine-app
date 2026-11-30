@@ -32,9 +32,27 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     assert.equal(await clock.locator(".ks-live-main").textContent(),"45");
     assert.equal(await clock.locator(".ks-live-extra").textContent(),"+1′");
     assert.equal(await clock.getAttribute("dir"),"ltr");
-    const mainBox=await clock.locator(".ks-live-main").boundingBox(), extraBox=await clock.locator(".ks-live-extra").boundingBox();
-    assert.ok(mainBox&&extraBox&&extraBox.x>=mainBox.x+mainBox.width-2,"added time must appear to the right of the minute");
-    assert.ok(Math.abs(extraBox.y-mainBox.y)<20,"added time should not wrap to a new line");
+    // Partial calendar loads and TV metadata can replace the card between two locator calls.
+    // Read both rectangles from the same attached DOM node after the calendar settles.
+    await page.waitForFunction(()=>{
+      const status=document.querySelector("#dataStatus")?.textContent||"";
+      const clock=document.querySelector(".match-row.is-live .ks-live-clock");
+      const main=clock?.querySelector(".ks-live-main"),extra=clock?.querySelector(".ks-live-extra");
+      return !status.includes("بنحمّل")&&!!main&&!!extra&&main.getClientRects().length>0&&extra.getClientRects().length>0;
+    },null,{timeout:30000});
+    const geometry=await clock.evaluate(el=>{
+      const main=el.querySelector(".ks-live-main"),extra=el.querySelector(".ks-live-extra");
+      if(!main||!extra)return null;
+      const a=main.getBoundingClientRect(),b=extra.getBoundingClientRect();
+      return {mainBox:{x:a.x,y:a.y,width:a.width,height:a.height},extraBox:{x:b.x,y:b.y,width:b.width,height:b.height},direction:getComputedStyle(el).direction,mainText:main.textContent,extraText:extra.textContent};
+    });
+    assert.ok(geometry,name+" missing live clock geometry");
+    const {mainBox,extraBox}=geometry;
+    assert.ok(mainBox.width>0&&mainBox.height>0&&extraBox.width>0&&extraBox.height>0,name+" hidden live clock "+JSON.stringify(geometry));
+    assert.equal(geometry.direction,"ltr");assert.equal(geometry.mainText,"45");assert.equal(geometry.extraText,"+1′");
+    assert.ok(extraBox.x>=mainBox.x+mainBox.width-2,"added time must appear to the right of the minute "+JSON.stringify(geometry));
+    assert.ok(Math.abs(extraBox.y-mainBox.y)<20,"added time should not wrap to a new line "+JSON.stringify(geometry));
+    console.log("LIVE CLOCK GEOMETRY PASS",name);
     await page.locator('#dayStrip [data-offset="-30"]').evaluate(b=>b.click());
     assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"-30");
     assert.equal(await page.locator(".match-row.is-live").count(),0,"old matches must clear immediately");
