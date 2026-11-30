@@ -1,0 +1,188 @@
+{
+  "teams": 638,
+  "covered": 594,
+  "unresolved": [
+    {
+      "id": "esp.copa_del_rey:7041",
+      "name": "Peña Sport"
+    },
+    {
+      "id": "esp.copa_del_rey:14263",
+      "name": "Atlético Baleares"
+    },
+    {
+      "id": "esp.copa_del_rey:131403",
+      "name": "Atlético Calatayud"
+    },
+    {
+      "id": "esp.copa_del_rey:8961",
+      "name": "Coruxo"
+    },
+    {
+      "id": "esp.copa_del_rey:9414",
+      "name": "Poblense"
+    },
+    {
+      "id": "esp.copa_del_rey:18342",
+      "name": "San Sebastián de los Reyes"
+    },
+    {
+      "id": "esp.copa_del_rey:133844",
+      "name": "UB Lebrijana"
+    },
+    {
+      "id": "esp.copa_del_rey:131466",
+      "name": "Cieza"
+    },
+    {
+      "id": "esp.copa_del_rey:21299",
+      "name": "Aguilas"
+    },
+    {
+      "id": "esp.copa_del_rey:17888",
+      "name": "CD Laredo"
+    },
+    {
+      "id": "esp.copa_del_rey:17569",
+      "name": "CD Varea"
+    },
+    {
+      "id": "esp.copa_del_rey:4475",
+      "name": "Conquense"
+    },
+    {
+      "id": "esp.copa_del_rey:22084",
+      "name": "Covadonga"
+    },
+    {
+      "id": "esp.copa_del_rey:6858",
+      "name": "Guijuelo"
+    },
+    {
+      "id": "esp.copa_del_rey:19294",
+      "name": "Unionistas de Salamanca"
+    },
+    {
+      "id": "esp.copa_del_rey:131474",
+      "name": "UD Ourense"
+    },
+    {
+      "id": "esp.copa_del_rey:18334",
+      "name": "AE Prat"
+    },
+    {
+      "id": "esp.copa_del_rey:133847",
+      "name": "Auriense Cented Academy"
+    },
+    {
+      "id": "esp.copa_del_rey:133842",
+      "name": "Ribadesella"
+    },
+    {
+      "id": "esp.copa_del_rey:133831",
+      "name": "Sporting Hortaleza"
+    },
+    {
+      "id": "esp.copa_del_rey:3835",
+      "name": "Xerez"
+    },
+    {
+      "id": "eng.fa:4489",
+      "name": "Oxford City"
+    },
+    {
+      "id": "eng.fa:10167",
+      "name": "AFC Hornchurch"
+    },
+    {
+      "id": "eng.fa:20771",
+      "name": "Marine"
+    },
+    {
+      "id": "eng.fa:132415",
+      "name": "AFC Rushden & Diamonds"
+    },
+    {
+      "id": "eng.fa:649",
+      "name": "Worcester City"
+    },
+    {
+      "id": "eng.fa:22468",
+      "name": "Harborough Town"
+    },
+    {
+      "id": "eng.fa:635",
+      "name": "Newport County"
+    },
+    {
+      "id": "eng.fa:21711",
+      "name": "Alvechurch"
+    },
+    {
+      "id": "eng.fa:133366",
+      "name": "Sholing"
+    },
+    {
+      "id": "eng.fa:2589",
+      "name": "Stafford Rangers"
+    },
+    {
+      "id": "eng.fa:20770",
+      "name": "Cray Wanderers"
+    },
+    {
+      "id": "eng.fa:132350",
+      "name": "Berkhamsted"
+    },
+    {
+      "id": "esp.copa_del_rey:20776",
+      "name": "Anaitasuna"
+    },
+    {
+      "id": "esp.copa_del_rey:133835",
+      "name": "CD Pamplona"
+    },
+    {
+      "id": "esp.copa_del_rey:22043",
+      "name": "Mijas Las Lagunas"
+    },
+    {
+      "id": "esp.copa_del_rey:17573",
+      "name": "Trival Valderas"
+    },
+    {
+      "id": "esp.copa_del_rey:133846",
+      "name": "Tavernes de la Valldigna"
+    },
+    {
+      "id": "esp.copa_del_rey:21291",
+      "name": "CS Puertollano"
+    },
+    {
+      "id": "esp.copa_del_rey:19288",
+      "name": "CD Artistico Navalcarnero"
+    },
+    {
+      "id": "esp.copa_del_rey:133837",
+      "name": "CD Tarancon"
+    },
+    {
+      "id": "esp.copa_del_rey:22440",
+      "name": "Salamanca UDS"
+    },
+    {
+      "id": "caf.confed:131554",
+      "name": "TBD Away"
+    },
+    {
+      "id": "caf.confed:131556",
+      "name": "TBD Home"
+    }
+  ],
+  "failed": [
+    {
+      "url": "https://a.espncdn.com/i/teamlogos/soccer/500/635.png",
+      "reason": "not a supported raster image"
+    }
+  ]
+}

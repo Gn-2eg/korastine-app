@@ -1,7 +1,7 @@
 name: Match center and calendar regression
 on:
   push:
-    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','qa/server-scoreboards-2026-11-30','qa/full-calendar-coverage-2026-11-30','ui/navigation-reorganization','ui/competition-order','qa/egypt-lineup-2026-11-30']
+    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','qa/server-scoreboards-2026-11-30','qa/full-calendar-coverage-2026-11-30','ui/navigation-reorganization','ui/competition-order','qa/egypt-lineup-2026-11-30','qa/team-identity-integration-2026-11-30']
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,7 @@ jobs:
           node scripts/qa-day-consistency.mjs
           node scripts/qa-source-resilience.mjs
           node scripts/qa-snapshot.mjs
+          node scripts/qa-team-identity.mjs
       - name: Egyptian team identity regression
         run: node -e 'const fs=require("fs"),w={};new Function("window","localStorage",fs.readFileSync("live.js","utf8"))(w,{getItem:()=>null});if(w.KS_LIVE.teamIn("egy","Masr")!=="زد")throw Error("wrong Egyptian team name")'
       - name: Install test browsers
@@ -43,8 +44,8 @@ jobs:
       - name: Probe actual scoreboard endpoints
         run: node scripts/qa-source-probe.mjs
       - name: Verify Egyptian lineup requests from official domain
-        if: github.ref == 'refs/heads/qa/egypt-lineup-2026-11-30'
+        if: github.ref == 'refs/heads/qa/egypt-lineup-2026-11-30' || github.ref == 'refs/heads/qa/team-identity-integration-2026-11-30'
         run: node scripts/qa-egy-lineups.mjs
       - name: Audit match details across competitions and proxy endpoints
-        if: github.ref == 'refs/heads/qa/egypt-lineup-2026-11-30'
+        if: github.ref == 'refs/heads/qa/egypt-lineup-2026-11-30' || github.ref == 'refs/heads/qa/team-identity-integration-2026-11-30'
         run: node scripts/qa-match-detail-coverage.mjs
