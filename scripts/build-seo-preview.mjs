@@ -5,6 +5,8 @@ import {createHash} from "node:crypto";
 process.env.TZ="Africa/Cairo";
 const origin="https://korastine.de5.net";
 const root=path.resolve("seo-preview");
+const publish=process.argv.includes("--publish");
+const builtAt=new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(new Date());
 const source=await fs.readFile("live.js","utf8");
 const files=new Map();
 const storage={getItem:()=>null,setItem:()=>{}};
@@ -23,23 +25,46 @@ const compName=id=>id==="egylc"?"كأس العاصمة المصرية (كأس ا
 const known=new Set(["ft","live","upcoming","pp","cancelled","abandoned","suspended","awarded","timeTbd","conditional"]);
 const state=m=>m.status==="ft"?"انتهت":m.status==="live"?"كانت جارية وقت تسجيل البيانات":m.status==="upcoming"?"الموعد المدرج":L.statusLabel(m.status)||"الحالة غير مؤكدة";
 const result=m=>m.status==="ft"&&Number.isInteger(m.hs)&&Number.isInteger(m.as)&&m.hs>=0&&m.as>=0?m.hs+" – "+m.as:"";
-const slug=m=>{const norm=v=>String(v).normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim();return createHash("sha256").update(JSON.stringify([m.comp,norm(m.home),norm(m.away),m.date])).digest("hex").slice(0,24)};
+// Stable source identity; do not encode the date or club names in public URLs.
+const slug=m=>{
+ const comp=m.comp==="egycap"?"egylc":m.comp;
+ const source=String(m.source||"");
+ const id=String(m.sourceId??m.eid??"");
+ if(!comp||!source||!id||id.length>128)return null;
+ return createHash("sha256").update(JSON.stringify([comp,source,id])).digest("hex").slice(0,24);
+};
+const example={comp:"egylc",source:"test",sourceId:"123",date:1,home:"A",away:"B"};
+assert.equal(slug(example),slug({...example,date:2,home:"Renamed",comp:"egycap"}));
+assert.notEqual(slug(example),slug({...example,sourceId:"124"}));
+assert.notEqual(slug(example),slug({...example,source:"other"}));
+assert.equal(slug({...example,sourceId:null}),null);
+const rank=m=>(m.ksStale?0:10)+(["ft","awarded","cancelled","abandoned"].includes(m.status)?4:m.status==="live"?2:0);
 const style="body{font-family:system-ui,sans-serif;background:#0a1118;color:#e9f1f6;margin:0;line-height:1.8}main{max-width:760px;margin:auto;padding:24px}a{color:#79e2b2}article{border:1px solid #34454f;border-radius:12px;padding:14px;margin:12px 0}small{color:#b8c8d3}h1{line-height:1.5}nav{display:flex;gap:16px;flex-wrap:wrap}bdi{unicode-bidi:isolate}";
 const pages=new Map();
-function render(route,title,desc,body){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'"><style>'+style+'</style></head><body><main><header><a href="/">كورهسطين KORASTINE</a></header><h1>'+esc(title)+'</h1>'+body+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج.</small></footer></main></body></html>');}
+function render(route,title,desc,body){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'"><style>'+style+'</style></head><body><main><header><a href="/">كورهسطين KORASTINE</a></header><h1>'+esc(title)+'</h1>'+body+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main></body></html>');}
 const today=new Date();today.setHours(12,0,0,0);
 const days=[];
-let count=0,partial=0;
+let count=0,partial=0,skipped=0,duplicates=0;
+const byDay=new Map(),canonical=new Map();
 for(let offset=-7;offset<=7;offset++){
  const d=new Date(today);d.setDate(d.getDate()+offset);
  const key=dateKey(d);assert.match(key,/^\d{4}-\d{2}-\d{2}$/);
  const data=await L.loadDay(d,false);
  if(data.errors)partial++;
- const seen=new Set(),rows=[];
+ byDay.set(key,{d,data});
  for(const m of data.matches){
    if(!Number.isFinite(m.date)||dateKey(new Date(m.date))!==key||!m.home||!m.away||!m.comp||!known.has(m.status))continue;
-   const id=slug(m);if(seen.has(id))continue;seen.add(id);
-   const route="/matches/"+key+"/"+id+"/";
+   const id=slug(m);if(!id){skipped++;continue;}
+   const old=canonical.get(id);
+   if(old){duplicates++;if(rank(old)>=rank(m))continue;}
+   canonical.set(id,m);
+ }
+}
+for(const [key,{d,data}] of byDay){
+ const rows=[];
+ for(const [id,m] of canonical){
+   if(dateKey(new Date(m.date))!==key)continue;
+   const route="/matches/"+id+"/";
    const name=m.home+" ضد "+m.away;
    const details=compName(m.comp)+" — "+dayLabel(new Date(m.date));
    const score=result(m);
@@ -66,4 +91,21 @@ for(const [route,html] of pages){
 }
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+["/",...pages.keys()].map(r=>"<url><loc>"+esc(origin+r)+"</loc></url>").join("\n")+"\n</urlset>\n";
 await fs.writeFile(path.join(root,"sitemap.xml"),sitemap);
-console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+1,partialDays:partial,output:root}));
+const home=await fs.readFile("index.html","utf8");
+assert.match(home,/<a\b[^>]*href="scores\/"[^>]*>/,"homepage must link to scores index");
+if(publish){
+ // Stage everything and refuse partial snapshots before touching published paths.
+ assert.equal(partial,0,"Incomplete days: preserving previous published pages");
+ assert.equal(skipped,0,"Missing stable fixture identities: refusing publication");
+ for(const [route] of pages){
+   const relative=path.join(route.slice(1),"index.html");
+   const target=path.resolve(relative);
+   assert.ok(target.startsWith(path.resolve("scores")+path.sep)||target.startsWith(path.resolve("matches")+path.sep));
+   await fs.mkdir(path.dirname(target),{recursive:true});
+   await fs.copyFile(path.join(root,relative),target);
+ }
+ // Previously published pages are retained so old links do not become 404s.
+ // The sitemap lists the current verified window only.
+ await fs.copyFile(path.join(root,"sitemap.xml"),"sitemap.xml");
+}
+console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+1,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,publish,output:root}));
