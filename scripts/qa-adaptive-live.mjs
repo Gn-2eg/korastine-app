@@ -4,7 +4,7 @@ const api=new Function("KSFastEligible","KSScore","KSStatus","KSGoalIds","u",chu
 const now=Date.now(),m={comp:"eng.1",eid:"123",source:"espn",status:"live",date:now-90000,homeId:"1",awayId:"2",hs:0,as:0,homeLogo:"local-logo"};
 const event={id:"123",date:new Date(m.date).toISOString(),status:{type:{state:"in",shortDetail:"12'"},displayClock:"12'"},competitions:[{competitors:[{homeAway:"home",team:{id:"1"},score:"1"},{homeAway:"away",team:{id:"2"},score:"0"}]}]};
 const board={events:[event],ksFetchedAt:now,ksStale:false,ksCacheMs:10000};
-assert.equal(api.KSHasFastLive([m],now),true);assert.equal(api.KSHasFastLive([{...m,comp:"tur.1"}],now),false);
+assert.equal(api.KSHasFastLive([m],now),true);assert.equal(api.KSHasFastLive([{...m,comp:"tur.1"}],now),true);
 const n=api.KSApplyInternational(m,board,now);assert.equal(n.hs,1);assert.equal(n.homeLogo,"local-logo");assert.equal(m.hs,0);
 for(const b of [{...board,ksStale:true},{...board,ksFetchedAt:now-31000},{...board,events:[event,event]},{...board,events:[{...event,id:"999"}]},{...board,events:[{...event,date:new Date(now-999999).toISOString()}]}])assert.equal(api.KSApplyInternational(m,b,now),null);
 assert.equal(api.KSApplyInternational({...m,homeId:"9"},board,now),null);
@@ -23,3 +23,5 @@ for(const v of [{...normalized,day:"20261201"},{...normalized,stale:true},{...no
 const calls=[];const build=new Function("KSFastEligible","KSScore","KSStatus","KSGoalIds","u",chunk+";return {KSFastBoardFetch}")((m)=>true,Number,(s,f)=>f,()=>null,(url)=>{calls.push(url);return Promise.resolve(url.includes("/v2/")?{...normalized,stale:true}:board)});
 assert.equal((await build.KSFastBoardFetch("eng.1|20261130")).events.length,1);assert.equal(calls.length,2);assert.ok(calls[0].includes("/v2/"));assert.ok(calls[1].includes("/scoreboard/"));
 console.log("NORMALIZED LIVE ADAPTER AND FAILOVER QA PASS");
+
+assert.equal(keep({matches:[{...fresh.matches[0],ksFastAt:now+1}]},prior).matches[0].hs,0);console.log("CONCURRENT LIVE FRESHNESS PASS");

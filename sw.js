@@ -11,7 +11,7 @@ const SHELL = [
   "./predict.js?v=134",
   "./highlights.js?v=124",
   "./lockers.js?v=99",
-  "./app.js?v=227",
+  "./app.js?v=228",
   "./mc.css?v=10",
   "./mc.js?v=16",
   "./manifest.webmanifest",

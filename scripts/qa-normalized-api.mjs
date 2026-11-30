@@ -20,7 +20,7 @@ for(const sample of [{comp:"ita.1",day:"20261130",id:"401875095"},{comp:"eng.1",
  console.log("NORMALIZED API VERIFIED",JSON.stringify({competition:d.competition,day:d.day,matches:d.matches.length,fixtureStatus:fixture.status,cacheMs:d.cacheMs}));
 }
 
-for(const sample of [{comp:"ita.1",day:"20261130"},{comp:"eng.1",day:"20261129"}]){
+for(const sample of [{comp:"ita.1",day:"20261130"},{comp:"eng.1",day:"20261129"},{comp:"tur.1",day:"20261130"}]){
  const path="/v2/scoreboard/"+sample.comp+"?day="+sample.day;
  const start=Date.now(),r=await get(path);assert.equal(r.status,200);const d=await r.json();assert.equal(d.version,2);assert.equal(d.competition,sample.comp);assert.equal(d.day,sample.day);assert.equal(d.stale,false);assert.ok(d.matches.length>0);
  for(const m of d.matches){assert.equal(typeof m.detail,"string");assert.ok(m.goalIds===null||Array.isArray(m.goalIds));if(m.goalIds!==null){assert.equal(m.goalIds.filter(g=>g.startsWith("h:")).length,m.homeScore);assert.equal(m.goalIds.filter(g=>g.startsWith("a:")).length,m.awayScore)}}
