@@ -73,7 +73,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&family=Changa:wght@600..800&display=swap" rel="stylesheet">
 
-<style>html:not(.cssready) #featured{visibility:hidden}@media(max-width:760px){.page-foot:has(a[href="scores/"]){padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px))!important}}</style><link rel="stylesheet" href="app.css?v=189" id="ks-app-style"><noscript><style>#featured{visibility:visible!important}</style></noscript>
+<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=189" id="ks-app-style"><noscript><style>#featured{visibility:visible!important}</style></noscript>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -115,6 +115,7 @@
   <main class="main" id="main">
     <section class="view" id="view-scores" aria-labelledby="scoresTitle">
       <h1 class="sr-only" id="scoresTitle">نتائج ومواعيد مباريات كرة القدم</h1>
+      <p style="margin:8px 0;font-size:12px"><a id="ksSeoSchedule" href="scores/" style="color:var(--muted);text-decoration:underline;display:inline-block;padding:8px 0">جدول نتائج ومواعيد المباريات حسب التاريخ</a></p>
       <article class="featured" id="featured"></article>
       <div class="section-head">
         <h2>الماتشات</h2>
@@ -160,7 +161,6 @@
 
 <footer class="page-foot">
   <b>كورهسطين · KORASTINE</b>
-  <a href="scores/" style="color:inherit">جدول نتائج ومواعيد المباريات حسب التاريخ</a>
 </footer>
 
 <script src="live.js?v=169"></script>

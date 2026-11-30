@@ -22,9 +22,13 @@ try{
  browser=await chromium.launch({headless:true});
  for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
    const context=await browser.newContext({viewport,javaScriptEnabled:false,serviceWorkers:"block"});
+   await context.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
    const page=await context.newPage();
    assert.equal((await page.goto(origin+"/")).status(),200);
-   await page.locator('footer a[href="scores/"]').click();
+   const schedule=page.locator('#ksSeoSchedule[href="scores/"]');
+   assert.ok(await schedule.isVisible(),"schedule link not visible");
+   await schedule.click();
+   console.log("SEO_HOME_LINK_PASS",viewport.width);
    assert.match(page.url(),/\/scores\/$/);
    assert.ok(await page.locator("h1").isVisible());
    await page.locator('main a[href^="/scores/2"]').first().click();
