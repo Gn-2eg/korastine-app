@@ -35,7 +35,7 @@ jobs:
         run: node scripts/qa-browser.mjs
   source:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,3 +45,6 @@ jobs:
       - name: Verify Egyptian lineup requests from official domain
         if: github.ref == 'refs/heads/qa/egypt-lineup-2026-11-30'
         run: node scripts/qa-egy-lineups.mjs
+      - name: Audit match details across competitions and proxy endpoints
+        if: github.ref == 'refs/heads/qa/egypt-lineup-2026-11-30'
+        run: node scripts/qa-match-detail-coverage.mjs
