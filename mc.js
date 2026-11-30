@@ -276,8 +276,18 @@ var KSMC = (function () {
     return ratingTeamKey(comp,name).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[’']/g,"").replace(/[-.]/g," ").replace(/\s+/g," ").trim();
   }
   function h2hSelect(d,m){
-    if(!d||d.source!=="FotMob"||d.version!==1||d.competition!==m.comp||!Number.isFinite(d.at)||!d.teams||!Array.isArray(d.matches)||!Number.isFinite(m.date))return null;
+    var archive=d&&d.source==="ESPN"&&d.competition==="archive"&&m.source==="espn"&&m.eid;
+    if(!d||(!archive&&(d.source!=="FotMob"||d.competition!==m.comp))||d.version!==1||!Number.isFinite(d.at)||!d.teams||!Array.isArray(d.matches)||!Number.isFinite(m.date))return null;
+    function nameKeys(side){return [m[side+"Raw"],m[side]].filter(Boolean).map(function(n){return h2hTeamKey(m.comp,n)}).filter(Boolean)}
+    function matchesName(id,keys){return Array.isArray(d.teams[id])&&d.teams[id].some(function(n){return keys.indexOf(h2hTeamKey(m.comp,n))>=0})}
+    var pair=null;
+    if(!archive&&Array.isArray(d.fixtures)){
+      var candidates=d.fixtures.filter(function(r){return Array.isArray(r)&&r.length===4&&Math.abs(r[1]-m.date)<=300000&&matchesName(r[2],nameKeys("home"))&&matchesName(r[3],nameKeys("away"))});
+      if(candidates.length===1)pair=candidates[0];
+    }
     function resolve(side){
+      if(archive){var eid=String(m[side+"Id"]||"");return /^\d+$/.test(eid)&&Array.isArray(d.teams[eid])?eid:null}
+      if(pair)return pair[side==="home"?2:3];
       var explicit=String(m["provider"+(side==="home"?"Home":"Away")+"Id"]||"");
       // When fixture identity is from the same provider, its match ID is authoritative.
       // For older cached fixtures, resolve both teams from the verified fixture list separately.
@@ -297,17 +307,23 @@ var KSMC = (function () {
     rows.forEach(function(r){var x=r[2]===h?r[4]:r[5],y=r[2]===h?r[5]:r[4];hg+=x;ag+=y;if(x>y)hw++;else if(y>x)aw++;else draw++});
     return {rows:rows,h:h,a:a,hw:hw,aw:aw,draw:draw,hg:hg,ag:ag,at:d.at};
   }
+  function h2hRead(key,path,valid){
+    var c=h2hCache.get(key);if(c&&Date.now()-c.at<300000)return c.p;
+    var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},8000);
+    var p=fetch(path,{cache:"no-store",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("H2H HTTP "+r.status);return r.json()}).then(function(d){if(!valid(d))throw Error("invalid H2H snapshot");return d}).catch(function(e){h2hCache.delete(key);throw e}).finally(function(){clearTimeout(timer)});
+    h2hCache.set(key,{at:Date.now(),p:p});while(h2hCache.size>6)h2hCache.delete(h2hCache.keys().next().value);return p;
+  }
   function fetchH2H(m){
     if(!/^[a-z0-9.]+$/.test(m.comp))return Promise.resolve(null);
-    var c=h2hCache.get(m.comp);if(c&&Date.now()-c.at<300000)return c.p.then(function(d){return h2hSelect(d,m)});
-    var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},8000);
-    var p=fetch("provider-data/h2h."+m.comp+".json",{cache:"no-store",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("H2H HTTP "+r.status);return r.json()}).then(function(d){if(!d||d.source!=="FotMob"||d.version!==1||d.competition!==m.comp||!d.teams||!Array.isArray(d.matches))throw Error("invalid H2H snapshot");return d}).catch(function(e){h2hCache.delete(m.comp);throw e}).finally(function(){clearTimeout(timer)});
-    h2hCache.set(m.comp,{at:Date.now(),p:p});while(h2hCache.size>6)h2hCache.delete(h2hCache.keys().next().value);
-    return p.then(function(d){return h2hSelect(d,m)});
+    var primaryError=null,primary=null;
+    return h2hRead(m.comp,"provider-data/h2h."+m.comp+".json",function(d){return d&&d.source==="FotMob"&&d.version===1&&d.competition===m.comp&&d.teams&&Array.isArray(d.matches)}).then(function(d){primary=h2hSelect(d,m);return primary},function(e){primaryError=e;return null}).then(function(r){
+      if(r&&r.rows.length||m.source!=="espn"||!m.eid){if(primaryError&&!r)throw primaryError;return r}
+      return h2hRead("archive","provider-data/h2h-archive.json",function(d){return d&&d.source==="ESPN"&&d.version===1&&d.competition==="archive"&&d.teams&&Array.isArray(d.matches)}).then(function(d){var backup=h2hSelect(d,m);if(backup&&backup.rows.length)return backup;if(primaryError&&!backup)throw primaryError;return primary||backup},function(e){if(primaryError)throw primaryError;return primary});
+    });
   }
   function paintH2H(box,m,result){
     box.textContent="";
-    if(!result||!result.rows.length){state(box,"na","المواجهات السابقة مش متاحة بشكل مؤكد في البيانات الحالية.",function(){h2hCache.delete(m.comp);state(box,"load");fetchH2H(m).then(function(r){if(box.isConnected)paintH2H(box,m,r)}).catch(function(){if(box.isConnected)state(box,"err","تعذر تحميل المواجهات السابقة. اقفل المركز وافتحه تاني.")})});return}
+    if(!result||!result.rows.length){state(box,"na","المواجهات السابقة مش متاحة بشكل مؤكد في البيانات الحالية.",function(){h2hCache.delete(m.comp);h2hCache.delete("archive");state(box,"load");fetchH2H(m).then(function(r){if(box.isConnected)paintH2H(box,m,r)}).catch(function(){if(box.isConnected)state(box,"err","تعذر تحميل المواجهات السابقة. اقفل المركز وافتحه تاني.")})});return}
     var section=el("div","mc-h2h mc-section");
     section.appendChild(el("h3",null,"آخر "+ar(result.rows.length)+" مواجهات متاحة"));
     var summary=el("div","mc-h2h-summary");

@@ -1,8 +1,8 @@
 name: Verified head-to-head history
 on:
   push:
-    branches: ['qa/h2h-v123-2026-11-30']
-    paths: ['scripts/fetch-h2h.mjs','scripts/qa-h2h.mjs','.github/workflows/h2h.yml']
+    branches: ['qa/h2h-v123-2026-11-30','qa/h2h-full-coverage-2026-11-30']
+    paths: ['scripts/fetch-h2h.mjs','scripts/qa-h2h.mjs','scripts/h2h-archive.mjs','scripts/audit-h2h.mjs','.github/workflows/h2h.yml']
   schedule:
     - cron: '48 4 * * *'
   workflow_dispatch:
@@ -14,18 +14,38 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/h2h-v123-2026-11-30'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/h2h-v123-2026-11-30' || github.ref == 'refs/heads/qa/h2h-full-coverage-2026-11-30'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node scripts/qa-h2h.mjs
+      - name: Audit baseline
+        run: node scripts/audit-h2h.mjs h2h-before.json
       - run: node scripts/fetch-h2h.mjs
+      - run: node scripts/h2h-archive.mjs
+      - name: Audit all 37 competitions and 61 days
+        run: node scripts/audit-h2h.mjs h2h-after.json
+      - name: Prevent coverage regressions
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const before=JSON.parse(fs.readFileSync("h2h-before.json")),after=JSON.parse(fs.readFileSync("h2h-after.json"));
+          if(after.datasets!==37)throw Error("Missing competition dataset");
+          if(after.total.history<before.total.history)throw Error("Historical coverage decreased");
+          console.log("H2H_COVERAGE_IMPROVEMENT",before.total.history,after.total.history,after.total.matches);
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h2h-coverage-audit
+          path: h2h-*.json
+          retention-days: 14
       - name: Verify historical data against reported Egyptian fixture
-        if: github.ref == 'refs/heads/qa/h2h-v123-2026-11-30'
+        if: github.ref == 'refs/heads/qa/h2h-v123-2026-11-30' || github.ref == 'refs/heads/qa/h2h-full-coverage-2026-11-30'
         env:
           KS_REAL_H2H: '1'
         run: node scripts/qa-h2h.mjs
@@ -33,7 +53,7 @@ jobs:
         run: |
           git config user.name "korastine-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add provider-data/h2h.*.json h2h-cache/
+          git add provider-data/h2h.*.json provider-data/h2h-archive.json h2h-cache/
           git diff --cached --quiet && exit 0
           git commit -m "data: refresh verified head-to-head histories"
           git pull --rebase origin "${GITHUB_REF_NAME}"
