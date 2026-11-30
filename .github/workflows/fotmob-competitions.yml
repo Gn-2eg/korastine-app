@@ -3,6 +3,8 @@ on:
   push:
     branches: ['ui/competition-center']
     paths: ['scripts/fetch-fotmob.mjs', 'scripts/qa-fotmob.mjs', '.github/workflows/fotmob-competitions.yml']
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,9 +13,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/ui/competition-center'
+    if: github.ref == 'refs/heads/ui/competition-center' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +27,7 @@ jobs:
         run: |
           git config user.name "korastine-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add provider-data/egy.json provider-data/eng.1.json
+          git add provider-data/*.json
           git diff --cached --quiet && exit 0
           git commit -m "data: verified FotMob competition snapshot"
-          git push origin HEAD:refs/heads/ui/competition-center
+          git push origin "HEAD:${GITHUB_REF}"
