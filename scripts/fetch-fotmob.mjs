@@ -1,0 +1,19 @@
+import fs from "node:fs/promises";
+import {pathToFileURL} from "node:url";
+export const mapping={"eng.1":{id:47,country:"ENG",name:"Premier League"},egy:{id:519,country:"EGY",name:"Premier League"}};
+const labels={rating_team:"تقييم الفرق",goals_team_match:"الأهداف لكل مباراة",goals_conceded_team_match:"الأهداف المستقبلة لكل مباراة",possession_percentage_team:"الاستحواذ (%)",clean_sheet_team:"الشباك النظيفة"};
+const str=v=>typeof v==="string"?v.trim().slice(0,160):"";
+const season=v=>typeof v==="string"&&new RegExp("^[0-9]{4}(/[0-9]{4})?$").test(v);
+function ranked(rows){const seen=new Set();return (Array.isArray(rows)?rows:[]).flatMap(p=>{if(!p||!Number.isSafeInteger(p.id)||p.id<=0||seen.has(p.id)||!str(p.name))return [];const val=p.stat?.value??p.rating??p.value;if(typeof val!=="number"||!Number.isFinite(val)||val<0||val>10)return [];seen.add(p.id);return [{id:p.id,name:str(p.name),team:str(p.teamName),value:val}] }).slice(0,3)}
+export function normalize(v,key,now=Date.now()){
+ const m=mapping[key],d=v?.details;
+ if(!m||d?.id!==m.id||d?.country!==m.country||d?.name!==m.name||!season(d.selectedSeason)||d.selectedSeason!==d.latestSeason)throw Error("league or current season identity mismatch");
+ const ratings=ranked(v.overview?.topPlayers?.byRating?.players);
+ const stats=(Array.isArray(v.stats?.teams)?v.stats.teams:[]).flatMap(s=>{if(!Object.hasOwn(labels,s?.name)||!str(s.participant?.name))return [];const p=s.participant,val=p.stat?.value??p.value;if(typeof val!=="number"||!Number.isFinite(val)||val<0||(s.name==="rating_team"&&val>10)||(s.name==="possession_percentage_team"&&val>100))return [];return [{key:s.name,label:labels[s.name],team:str(p.name),value:val}]});
+ const history=[],seen=new Set();for(const s of Array.isArray(v.seasons)?v.seasons:[]){const k=s?.seasonName;if(!season(k)||k===d.latestSeason||seen.has(k)||s.winner?.winner!==true||s.winner.seasonName!==k||!str(s.winner.name))continue;seen.add(k);history.push({season:k,winner:str(s.winner.name)})}
+ const available=[...new Set((Array.isArray(v.allAvailableSeasons)?v.allAvailableSeasons:[]).filter(season))];
+ if(!ratings.length&&!stats.length&&!history.length)throw Error("no validated data");
+ return {source:"FotMob",providerId:m.id,competition:key,season:d.selectedSeason,at:now,ratings,stats,history,availableSeasons:available,hasTotw:v.overview?.hasTotw===true};
+}
+async function main(){const dir="provider-data";await fs.mkdir(dir,{recursive:true});let ok=0;for(const [key,m] of Object.entries(mapping)){try{const response=await fetch("https://www.fotmob.com/api/data/leagues?id="+m.id,{headers:{accept:"application/json"},signal:AbortSignal.timeout(12000),redirect:"error"});if(!response.ok)throw Error("HTTP "+response.status);if(!(response.headers.get("content-type")||"").includes("json"))throw Error("not JSON");const data=normalize(await response.json(),key);const tmp=dir+"/"+key+".json.tmp";await fs.writeFile(tmp,JSON.stringify(data)+"\n");await fs.rename(tmp,dir+"/"+key+".json");console.log("FOTMOB_VALIDATED",key,data.season,"ratings",data.ratings.length,"stats",data.stats.length,"history",data.history.length,"seasons",data.availableSeasons.length);ok++;}catch(e){console.log("FOTMOB_SKIP",key,e.message)}}if(ok!==Object.keys(mapping).length)process.exitCode=1;}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();
