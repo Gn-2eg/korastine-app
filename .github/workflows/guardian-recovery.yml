@@ -73,7 +73,7 @@ jobs:
           if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then echo "::warning::Newer production commit; skipping stale recovery"; exit 0; fi
           git apply --check guardian-result/guardian-recovery.patch
           git apply --index guardian-result/guardian-recovery.patch
-          node -e 'const files=require("node:child_process").execFileSync("git",["diff","--cached","--name-only","-z"]).toString().split("\\0").filter(Boolean);if(!files.length||files.some(f=>!/^scoreboards\\/\\d{8}\\.json$/.test(f)&&f!=="egypt-fixtures.json"))throw Error("Unexpected repair file")'
+          node -e 'const files=require("node:child_process").execFileSync("git",["diff","--cached","--name-only","-z"]).toString().split(String.fromCharCode(0)).filter(Boolean);if(!files.length||files.some(f=>f!=="egypt-fixtures.json"&&!(f.startsWith("scoreboards/")&&/^[0-9]{8}[.]json$/.test(f.slice(12)))))throw Error("Unexpected repair file")'
           git config user.name "korastine-bot"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "Restore independently verified missing fixtures"
