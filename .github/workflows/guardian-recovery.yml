@@ -1,0 +1,47 @@
+name: KORASTINE Guardian safe recovery
+on:
+  push:
+    branches: ['qa/guardian-safe-recovery-2026-11-30']
+  schedule:
+    - cron: '27 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: guardian-safe-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-fixture-safety.mjs
+      - run: node scripts/qa-approved-logos.mjs
+      - name: Baseline audit
+        id: audit
+        continue-on-error: true
+        run: node scripts/data-guardian.mjs
+      - name: Retry only flagged competition dates
+        if: steps.audit.outcome == 'failure'
+        run: node scripts/repair-fixtures.mjs
+      - name: Verify repaired snapshot
+        run: |
+          node scripts/qa-full-calendar.mjs
+          node scripts/data-guardian.mjs
+      - name: Upload verified data changes for review
+        if: success()
+        run: git diff --binary -- scoreboards/ egypt-fixtures.json > guardian-recovery.patch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guardian-recovery
+          path: |
+            guardian-report.json
+            guardian-recovery.patch
+          if-no-files-found: warn
