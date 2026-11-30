@@ -1,0 +1,55 @@
+name: Verify published SEO pages
+on:
+  push:
+    branches: ['qa/seo-live-verification-2026-11-30']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check live HTTPS pages and sitemap
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import fs from "node:fs/promises";
+          const origin="https://korastine.de5.net";
+          const load=async (url)=>{
+            const r=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(15000)});
+            assert.equal(r.status,200,url);
+            assert.equal(new URL(r.url).origin,origin,"unexpected final origin");
+            return {body:await r.text(),type:r.headers.get("content-type")||""};
+          };
+          const locs=s=>[...s.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+          const remote=await load(origin+"/sitemap.xml");
+          const urls=locs(remote.body);
+          const expected=locs(await fs.readFile("sitemap.xml","utf8"));
+          assert.ok(urls.length>1,"old or empty sitemap");
+          assert.equal(new Set(urls).size,urls.length,"duplicate sitemap URLs");
+          assert.ok(urls.every(u=>new URL(u).origin===origin),"foreign sitemap URL");
+          const days=urls.filter(u=>/\/scores\/\d{4}-\d{2}-\d{2}\/$/.test(u));
+          const matches=urls.filter(u=>/\/matches\/[a-f0-9]{24}\/$/.test(u));
+          assert.ok(days.length&&matches.length,"no date or match pages");
+          console.log("LIVE_SITEMAP",JSON.stringify({urls:urls.length,days:days.length,matches:matches.length,expected:expected.length,exactMatch:JSON.stringify(urls)===JSON.stringify(expected),contentType:remote.type}));
+          const robots=await load(origin+"/robots.txt");
+          assert.ok(robots.body.includes(origin+"/sitemap.xml"),"robots sitemap missing");
+          const home=await load(origin+"/");
+          assert.ok(home.body.includes('id="ksSeoSchedule"'),"new homepage not deployed");
+          const samples=[origin+"/scores/",...days,...matches.filter((_,i)=>i%Math.max(1,Math.floor(matches.length/10))===0).slice(0,12)];
+          for(const url of samples){
+            const p=await load(url);
+            assert.match(p.type,/text\/html/i);
+            assert.ok(p.body.includes('<link rel="canonical" href="'+url+'">'),"canonical mismatch: "+url);
+            assert.match(p.body,/<h1>[^<]+<\/h1>/);
+            if(url.includes("/matches/"))assert.ok(p.body.includes("<article>"),"match content missing");
+            console.log("LIVE_PAGE_OK",url);
+          }
+          console.log("LIVE_SEO_PASS",JSON.stringify({homepage:true,robots:true,sitemap:true,sampledPages:samples.length}));
+          NODE
