@@ -1,0 +1,36 @@
+name: Prepare SEO first publication
+on:
+  push:
+    branches: ['seo/advanced-visibility-2026-11-30']
+    paths: ['.github/workflows/seo-seed.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: seo-first-publication
+  cancel-in-progress: false
+jobs:
+  seed:
+    if: github.ref == 'refs/heads/seo/advanced-visibility-2026-11-30'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate and validate first publication
+        run: node scripts/build-seo-preview.mjs --publish
+      - name: Verify actual mobile and desktop navigation
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/qa-seo-browser.mjs
+      - name: Commit only generated pages to SEO branch
+        run: |
+          git config user.name "korastine-bot"
+          git config user.email "korastine-bot@users.noreply.github.com"
+          git add -- scores/ matches/ sitemap.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Seed first indexable match pages and sitemap"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
