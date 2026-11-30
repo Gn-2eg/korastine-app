@@ -25,6 +25,18 @@ var KSMC = (function () {
     while(keys.length>60)delete cache[keys.shift()];
   }
   function summaryUrl(m) { return "https://site.api.espn.com/apis/site/v2/sports/soccer/" + encodeURIComponent(m.comp) + "/summary?event=" + encodeURIComponent(m.eid); }
+  function ratingTeamKey(comp,value){var s=String(value||"").trim();if(window.KS_LIVE&&window.KS_LIVE.teamIn)s=window.KS_LIVE.teamIn(comp,s)||s;return String(s).normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim();}
+  function chooseMatchRatings(rows,m){
+    if(m.status!=="ft"||!Number.isFinite(m.date)||!Number.isInteger(m.hs)||!Number.isInteger(m.as))return null;
+    var h=ratingTeamKey(m.comp,m.homeRaw||m.home),a=ratingTeamKey(m.comp,m.awayRaw||m.away);if(!h||!a||h===a)return null;
+    var hits=rows.filter(function(r){return r&&(r.competition===m.comp||m.comp==="uefa.nations"&&/^uefa\.nations\.[abcd]$/.test(r.competition))&&Number.isFinite(r.date)&&Math.abs(r.date-m.date)<=300000&&r.hs===m.hs&&r.as===m.as&&ratingTeamKey(m.comp,r.home)===h&&ratingTeamKey(m.comp,r.away)===a&&Array.isArray(r.homePlayers)&&Array.isArray(r.awayPlayers)});
+    return hits.length===1?hits[0]:null;
+  }
+  function fetchMatchRatings(m){
+    if(m.status!=="ft"||!/^([a-z0-9]+\.)*[a-z0-9]+$/.test(m.comp))return Promise.resolve(null);
+    var comps=m.comp==="uefa.nations"?["uefa.nations.a","uefa.nations.b","uefa.nations.c","uefa.nations.d"]:[m.comp];
+    return Promise.all(comps.map(function(comp){var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},5000);return fetch("provider-data/matches."+comp+".json",{cache:"no-store",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("unavailable");return r.json()}).then(function(d){return d.source==="FotMob"&&d.competition===comp&&Array.isArray(d.matches)?d.matches:[]}).catch(function(){return []}).finally(function(){clearTimeout(timer)})})).then(function(rows){return chooseMatchRatings([].concat.apply([],rows),m)});
+  }
   function getSummary(m, force) {
     if (!m.eid) return Promise.resolve({ none: true });
     var k = m.comp + ":" + m.eid, c = cache[k];
@@ -447,7 +459,14 @@ var KSMC = (function () {
     function ensure(k) {
       if (painted[k]) return; painted[k] = true;
       if (k === "lineup") { if (window.KSLineup) window.KSLineup.render(m, panels[k]); else state(panels[k], "na", "التشكيلة غير متاحة حالياً."); return; }
-      needData(k, k === "events" ? paintEvents : k === "stats" ? paintStats : paintRatings);
+      if(k==="ratings"){
+        var box=panels[k];state(box,"load");
+        fetchMatchRatings(m).then(function(r){if(cur!==m||!box.isConnected)return;if(!r){needData(k,paintRatings);return}
+          box.textContent="";box.appendChild(el("p","mc-note","تقييمات اللاعبين · FotMob"));
+          [[m.home,r.homePlayers],[m.away,r.awayPlayers]].forEach(function(team){var sec=el("section","mc-player-center");sec.appendChild(el("h3",null,team[0]));team[1].filter(function(p){return p&&typeof p.name==="string"&&Number.isFinite(p.rating)&&p.rating>0&&p.rating<=10}).forEach(function(p){var row=el("div","mc-player-summary");row.appendChild(el("span","mc-caption",p.starter?"أساسي":"بديل"));row.appendChild(el("strong",null,p.name+(p.best?" · رجل المباراة":"")));row.appendChild(el("span","mc-green",p.rating.toFixed(1)));sec.appendChild(row)});box.appendChild(sec)});
+        });return;
+      }
+      needData(k, k === "events" ? paintEvents : paintStats);
     }
     var initial = tabs.find(function(x){return x._k === startTab;}) || tabs[0];
     activate(initial);

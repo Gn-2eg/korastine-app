@@ -47,6 +47,21 @@ async function addTotw(data,raw,m,prior){
  data.totw={...normalizeTotw(await fetchJson("team-of-the-week/team?"+q+"&roundId="+encodeURIComponent(last.roundId)),raw,last.roundId),at:Date.now()};console.log("TOTW_VALIDATED",data.competition,data.totw.round,data.totw.players.length);
  }catch(e){console.log("TOTW_SKIP",data.competition,e.message);if(prior?.season===data.season&&prior?.totw?.players?.length===11)data.totw=prior.totw}
 }
+export function normalizeMatchRatings(v,m,fixture,key){
+ const id=String(fixture.id),date=Date.parse(fixture.status?.utcTime),g=v?.general,h=v?.header,l=v?.content?.lineup,ht=h?.teams?.[0],at=h?.teams?.[1],home=l?.homeTeam,away=l?.awayTeam;
+ if(!Number.isFinite(date)||fixture.status?.finished!==true||h?.status?.finished!==true||String(g?.matchId)!==id||g?.leagueId!==m.id||String(l?.matchId)!==id||Date.parse(h.status.utcTime)!==date||String(g.homeTeam?.id)!==String(fixture.home?.id)||String(g.awayTeam?.id)!==String(fixture.away?.id)||String(home?.id)!==String(fixture.home?.id)||String(away?.id)!==String(fixture.away?.id)||String(ht?.id)!==String(home.id)||String(at?.id)!==String(away.id))throw Error("match identity mismatch");
+ const hs=ht.score,as=at.score;if(!Number.isInteger(hs)||hs<0||!Number.isInteger(as)||as<0||!str(fixture.home?.name)||!str(fixture.away?.name))throw Error("invalid score or team");
+ const seen=new Set();function players(team){return [...(Array.isArray(team.starters)?team.starters:[]),...(Array.isArray(team.subs)?team.subs:[])].flatMap(p=>{const rating=p?.performance?.rating;if(!Number.isSafeInteger(p?.id)||p.id<=0||seen.has(p.id)||!str(p.name)||typeof rating!=="number"||!Number.isFinite(rating)||rating<=0||rating>10)return [];seen.add(p.id);return [{id:p.id,name:str(p.name),rating,starter:(team.starters||[]).some(x=>x.id===p.id),best:p.performance?.playerOfTheMatch===true}]})}
+ const hp=players(home),ap=players(away);if(!hp.length||!ap.length)throw Error("missing rated players");return {id,competition:key,date,home:str(fixture.home.name),away:str(fixture.away.name),hs,as,homePlayers:hp,awayPlayers:ap};
+}
+let ratingRequests=0;
+async function saveMatchRatings(raw,m,key,dir){
+ const dest=dir+"/matches."+key+".json";let prior;try{prior=JSON.parse(await fs.readFile(dest,"utf8"))}catch{}
+ const now=Date.now(),rows=(prior?.competition===key&&Array.isArray(prior.matches)?prior.matches:[]).filter(r=>r.competition===key&&r.date>=now-30*86400000&&r.date<=now);
+ const seen=new Set(rows.map(r=>r.id));const candidates=(raw.fixtures?.allMatches||[]).filter(x=>x?.status?.finished===true&&Date.parse(x.status.utcTime)>=now-3*86400000&&Date.parse(x.status.utcTime)<=now&&!seen.has(String(x.id))).sort((a,b)=>Date.parse(b.status.utcTime)-Date.parse(a.status.utcTime)).slice(0,8);
+ for(const fixture of candidates){if(ratingRequests>=80)break;ratingRequests++;try{const response=await fetch("https://www.fotmob.com/api/data/matchDetails?matchId="+encodeURIComponent(fixture.id),{headers:{accept:"application/json"},signal:AbortSignal.timeout(8000),redirect:"error"});if(!response.ok)throw Error("HTTP "+response.status);rows.push(normalizeMatchRatings(await response.json(),m,fixture,key));}catch(e){console.log("MATCH_RATING_SKIP",key,fixture.id,e.message)}}
+ if(rows.length){const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify({source:"FotMob",competition:key,at:now,matches:rows})+"\n");await fs.rename(tmp,dest);console.log("MATCH_RATING_COUNT",key,rows.length)}
+}
 async function main(){
  const dir="provider-data";await fs.mkdir(dir,{recursive:true});let ok=0;
  for(const [key,m] of Object.entries(mapping)){try{
@@ -57,6 +72,7 @@ async function main(){
  }
  if(data.past.length)data.previous=data.past[0];
  await addTotw(data,raw,m,prior);
+ try{await saveMatchRatings(raw,m,key,dir)}catch(e){console.log("MATCH_RATING_ERROR",key,e.message)}
  const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify(data)+"\n");await fs.rename(tmp,dest);
  console.log("FOTMOB_VALIDATED",key,data.season,"ratings",data.ratings.length,"stats",data.stats.length,"history",data.history.length,"previous",data.previous?.season||"unavailable");ok++;
  }catch(e){console.log("FOTMOB_SKIP",key,e.message)}}
