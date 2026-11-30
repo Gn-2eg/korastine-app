@@ -158,6 +158,12 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       assert.ok([4,5].includes(await page.locator("#mc-panel-h2h .mc-h2h-result").count()));
       await page.locator(".mc-ov .mc-back").click();console.log("TRABZON REAL CARD H2H PASS",name);
     }
+    // Actual chart renderer: mocked deterministic event log and explicit no-data state.
+    await page.route("**/provider-data/momentum.eng.1.json",route=>route.fulfill({json:{version:1,competition:"eng.1",matches:[{id:"qa-native",date:date.getTime(),at:date.getTime(),home:"Liverpool",away:"Everton",homeId:"3",awayId:"4",status:"ft",points:[[0,0],[1,40],[3,-30],[45.5,22],[90,-60]]}]}}));
+    await page.evaluate(d=>window.KSMC.open({comp:"eng.1",status:"ft",date:d,home:"Liverpool",away:"Everton",hs:2,as:0,eid:"qa-final",homeId:"3",awayId:"4"},{}, "stats"),date.getTime());
+    await page.locator(".mc-momentum-chart").waitFor();assert.equal(await page.locator(".mc-momentum-bar.home").count(),2);assert.equal(await page.locator(".mc-momentum-bar.away").count(),2);assert.ok(await page.locator(".mc-momentum-chart").evaluate(e=>e.getBoundingClientRect().width<=innerWidth));await page.locator(".mc-ov .mc-back").click();
+    await page.evaluate(d=>window.KSMC.open({comp:"egy",status:"upcoming",date:d+86400000,home:"A",away:"B"},{}, "stats"),date.getTime());
+    await page.locator(".mc-momentum").waitFor();assert.equal(await page.locator(".mc-momentum-chart").count(),0);await page.locator(".mc-ov .mc-back").click();console.log("MOMENTUM BROWSER PASS",name);
     const normal=await page.evaluate(()=>window.__qaCsp);
     assert.equal(normal.length,0,name+" normal CSP violations "+JSON.stringify(normal));
     // Harmless injected script in this disposable local page must be blocked by CSP.
