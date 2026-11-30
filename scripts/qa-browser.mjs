@@ -87,6 +87,15 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       await page.locator("#leaguesRoot [data-comp=\"uefa.nations\"]").click();await page.locator("#ksDash [data-comp-tab=ratings]").click();await page.getByText("QA Division D",{exact:false}).waitFor();assert.equal(await page.locator("#ksDash .dash-provider-division").count(),4);await page.locator("#ksDash .dash-x").click();
       await page.locator('nav.tabbar [data-nav="scores"]').click();
     }
+    // Old saved favorites must render the current approved logo without deleting selections.
+    await page.evaluate(()=>localStorage.setItem("ks_favs",JSON.stringify([{k:"الاهلي",n:"الأهلي",l:"https://old.example/old.png",a:["الاهلي"]}])));
+    await page.locator("#favBtn").click();
+    const ahly=page.locator("#favSheet .fav-row.on img[src='logos/alahly-v3.png']").first();
+    await ahly.waitFor({state:"visible"});
+    assert.ok(await ahly.evaluate(im=>im.decode().then(()=>im.naturalWidth>0)));
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("ks_favs")).length),1);
+    await page.locator("#favSheet .fav-x").click();
+    assert.ok(await page.evaluate(async()=>{const im=new Image();im.src=window.KS_LIVE.compLogo("egy");await im.decode();return im.naturalWidth>0&&im.naturalHeight>0;}));
     await page.locator("#themeBtn").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
     await page.locator("#themeBtn").click();
