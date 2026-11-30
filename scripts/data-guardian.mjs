@@ -32,6 +32,7 @@ export async function audit(){
  for(const f of failures)warnings.push("Independent source unavailable: "+f);
  if(!covered.size)issues.push("All independent comparisons failed; cannot establish coverage");
  const identity=auditIdentity(expectedRows,observedRows,(comp,name)=>L.teamIn(comp,name));
+ for(const x of identity.officiallyResolved)console.log("OFFICIAL KICKOFF VERIFIED "+JSON.stringify(x));
  for(const x of identity.findings)console.log("IDENTITY DETAIL "+JSON.stringify(x));
  for(const x of identity.findings)warnings.push("Identity review: "+x.kind+" "+x.day+" "+x.comp+" "+x.home+" vs "+x.away);
  const report={identity,generatedAt:new Date().toISOString(),days:days.map(dayKey),catalog:L.COMPS.length,independentSources:covered.size,expectedPairs:expected.size,discrepancies,issues,warnings};

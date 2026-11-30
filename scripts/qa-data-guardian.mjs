@@ -16,3 +16,5 @@ assert.equal(auditIdentity([match],[{...match,home:"ARS",homeRaw:"Arsenal"}]).ma
 console.log("GUARDIAN IDENTITY QA PASS");
 
 const milan={...match,comp:"ita.1",home:"Cagliari",away:"Milan"};assert.equal(check([milan],[{...milan,away:"AC Milan"}]).matched,1);assert.equal(check([{...milan,comp:"caf.confed"}],[{...milan,comp:"caf.confed",away:"AC Milan"}]).matched,0);assert.equal(check([{...milan,away:"Inter"}],[{...milan,away:"AC Milan"}]).matched,0);const pending={...match,comp:"caf.confed",away:"TBC"};assert.equal(check([pending],[{...pending,away:"TBD Away"}]).findings[0].kind,"unresolved-opponent");console.log("SCOPED IDENTITY REGISTRY QA PASS");
+
+const mls={comp:"usa.1",day:"2026-12-03",home:"St. Louis City",away:"Los Angeles FC",date:Date.parse("2026-12-03T01:30:00Z"),status:"upcoming"};const official={...mls,home:"St. Louis CITY SC",away:"LAFC",date:Date.parse("2026-12-03T01:00:00Z")};assert.equal(check([mls],[official]).officiallyResolved.length,1);assert.equal(check([mls],[{...official,date:official.date-60000}]).matched,0);assert.equal(check([mls],[official,official]).matched,0);console.log("OFFICIAL KICKOFF EVIDENCE QA PASS");
