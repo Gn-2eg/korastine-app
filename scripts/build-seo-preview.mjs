@@ -106,8 +106,12 @@ for(const [route,html] of pages){
  const dest=path.join(root,route.slice(1),"index.html");
  await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
 }
-const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+["/",...pages.keys()].map(r=>"<url><loc>"+esc(origin+r)+"</loc></url>").join("\n")+"\n</urlset>\n";
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+["/","/about/",...pages.keys()].map(r=>"<url><loc>"+esc(origin+r)+"</loc></url>").join("\n")+"\n</urlset>\n";
 await fs.writeFile(path.join(root,"sitemap.xml"),sitemap);
+const about=await fs.readFile("about/index.html","utf8");
+assert.ok(about.includes(origin+"/about/")&&about.includes("م / جورج نبيل"),"invalid founder page");
+await fs.mkdir(path.join(root,"about"),{recursive:true});
+await fs.writeFile(path.join(root,"about","index.html"),about);
 const home=await fs.readFile("index.html","utf8");
 await fs.writeFile(path.join(root,"index.html"),home);
 assert.match(home,/<a\b[^>]*href="scores\/"[^>]*>/,"homepage must link to scores index");
@@ -126,4 +130,4 @@ if(publish){
  // The sitemap lists the current verified window only.
  await fs.copyFile(path.join(root,"sitemap.xml"),"sitemap.xml");
 }
-console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+1,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,publish,output:root}));
+console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+2,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,publish,output:root}));

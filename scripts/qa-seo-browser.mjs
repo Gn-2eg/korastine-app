@@ -25,6 +25,15 @@ try{
    await context.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
    const page=await context.newPage();
    assert.equal((await page.goto(origin+"/")).status(),200);
+   assert.equal(await page.locator('footer a[href="about/"]').count(),1);
+   const homeSchema=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+   const org=homeSchema["@graph"].find(x=>x["@type"]==="Organization");
+   const person=homeSchema["@graph"].find(x=>x["@id"]===org.founder["@id"]);
+   assert.equal(person.name,"جورج نبيل");
+   assert.equal((await page.goto(origin+"/about/")).status(),200);
+   assert.ok(await page.getByText("م / جورج نبيل",{exact:true}).isVisible());
+   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://korastine.de5.net/about/");
+   await page.goto(origin+"/");
    const schedule=page.locator('#ksSeoSchedule[href="scores/"]');
    assert.ok(await schedule.isVisible(),"schedule link not visible");
    await schedule.click();
