@@ -74,6 +74,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&family=Changa:wght@600..800&display=swap" rel="stylesheet">
 
 <style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=189" id="ks-app-style"><noscript><style>#featured{visibility:visible!important}</style></noscript>
+<style>
+.page-foot.ks-credit{--ks-credit-gold:#d4b36b;align-items:center;text-align:center;gap:5px}
+html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
+.page-foot.ks-credit .ks-credit-brand{display:flex;align-items:center;justify-content:center;gap:8px}
+.page-foot.ks-credit .ks-credit-brand b{width:auto;font-size:15px;line-height:1.5}
+.page-foot.ks-credit .ks-credit-flag{display:block;flex:none;border-radius:2px;outline:1px solid #8886;overflow:hidden}
+.page-foot.ks-credit .ks-credit-flag rect,.page-foot.ks-credit .ks-credit-flag path{stroke:none}
+.page-foot.ks-credit .ks-credit-est{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--ks-credit-gold);font-size:10px;font-weight:600;letter-spacing:2px;margin:2px 0}
+.page-foot.ks-credit .ks-credit-est::before,.page-foot.ks-credit .ks-credit-est::after{content:"";width:35px;height:1px;background:currentColor;opacity:.55}
+.page-foot.ks-credit .ks-credit-owner{color:var(--ks-credit-gold);font-size:13px;font-weight:600;line-height:1.6;max-width:100%;overflow-wrap:anywhere}
+.page-foot.ks-credit .ks-credit-rights{font-size:10px;color:var(--muted);line-height:1.5}
+</style>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -159,8 +171,19 @@
   <a href="#/more" data-nav="more"><svg class="ico"><use href="#i-menu"/></svg>المزيد</a>
 </nav>
 
-<footer class="page-foot">
-  <b>كورهسطين · KORASTINE</b>
+<footer class="page-foot ks-credit">
+  <div class="ks-credit-brand" dir="ltr">
+    <b>KORASTINE · <bdi lang="ar" dir="rtl">كورهسطين</bdi></b>
+    <svg class="ks-credit-flag" viewBox="0 0 30 15" width="24" height="12" role="img" aria-label="علم فلسطين" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <rect width="30" height="5" fill="#000"/>
+      <rect y="5" width="30" height="5" fill="#fff"/>
+      <rect y="10" width="30" height="5" fill="#007a3d"/>
+      <path d="M0 0L10 7.5L0 15Z" fill="#ce1126"/>
+    </svg>
+  </div>
+  <div class="ks-credit-est" dir="ltr">EST. 2026</div>
+  <div class="ks-credit-owner" dir="ltr">© 2026 KORASTINE by George Nabil</div>
+  <div class="ks-credit-rights" dir="ltr">All Rights Reserved.</div>
 </footer>
 
 <script src="live.js?v=170"></script>
