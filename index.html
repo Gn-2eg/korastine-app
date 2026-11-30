@@ -49,6 +49,8 @@
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.6" cy="8.6" r=".5"/><circle cx="15.4" cy="8.6" r=".5"/><circle cx="12" cy="12" r=".5"/><circle cx="8.6" cy="15.4" r=".5"/><circle cx="15.4" cy="15.4" r=".5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.3l5.2 3.7-5.2 3.7z"/></symbol>
   <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3L3 6l2.5 4L8 9v11h8V9l2.5 1L21 6l-5-3c-.8 1.7-2.2 2.5-4 2.5S8.8 4.7 8 3z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4M12 13v5m-5 3h10m-8-3h6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3.1"/><path d="M2.8 9.4h2.6v5.2H2.8M21.2 9.4h-2.6v5.2h2.6"/></symbol>
 </svg>
 
@@ -67,10 +69,11 @@
 <div class="shell">
   <aside class="sidebar" aria-label="التنقل">
     <nav class="side-nav">
-      <a href="#/scores" data-nav="scores" title="النتائج"><svg class="ico"><use href="#i-ball"/></svg><span class="nav-label">النتائج</span></a>
+      <a href="#/scores" data-nav="scores" title="المباريات"><svg class="ico"><use href="#i-ball"/></svg><span class="nav-label">المباريات</span></a>
+      <a href="#/leagues" data-nav="leagues" title="البطولات"><svg class="ico"><use href="#i-trophy"/></svg><span class="nav-label">البطولات</span></a>
+      <a href="#/highlights" data-nav="highlights" title="الملخصات"><svg class="ico"><use href="#i-play"/></svg><span class="nav-label">الملخصات</span></a>
       <a href="#/predict" data-nav="predict" title="التوقعات"><svg class="ico"><use href="#i-dice"/></svg><span class="nav-label">التوقعات</span></a>
-      <a href="#/lockers" data-nav="lockers" title="غرفة الملابس"><svg class="ico"><use href="#i-shirt"/></svg><span class="nav-label">غرفة الملابس</span></a>
-      <a href="#/highlights" data-nav="highlights" title="الملخص"><svg class="ico"><use href="#i-play"/></svg><span class="nav-label">الملخص</span></a>
+      <a href="#/more" data-nav="more" title="المزيد"><svg class="ico"><use href="#i-menu"/></svg><span class="nav-label">المزيد</span></a>
     </nav>
     <div class="rail-title">الدوريات</div>
     <ul class="league-rail" id="leagueRail"></ul>
@@ -101,18 +104,25 @@
     </section>
 
     <section class="view" id="view-highlights" hidden aria-labelledby="hlTitle">
-      <h1 class="sr-only" id="hlTitle">الملخص</h1>
-      <div class="section-head"><h2>الملخص</h2></div>
+      <h1 class="sr-only" id="hlTitle">الملخصات</h1>
+      <div class="section-head"><h2>الملخصات</h2></div>
       <div id="hlRoot"></div>
+    </section>
+    <section class="view" id="view-leagues" hidden aria-labelledby="leaguesTitle">
+      <div class="section-head"><h2 id="leaguesTitle">البطولات</h2></div><div id="leaguesRoot"></div>
+    </section>
+    <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
+      <div class="section-head"><h2 id="moreTitle">المزيد</h2></div><div id="moreRoot"></div>
     </section>
   </main>
 </div>
 
 <nav class="tabbar" aria-label="التنقل السريع">
-  <a href="#/scores" data-nav="scores"><svg class="ico"><use href="#i-ball"/></svg>النتائج</a>
+  <a href="#/scores" data-nav="scores"><svg class="ico"><use href="#i-ball"/></svg>المباريات</a>
+  <a href="#/leagues" data-nav="leagues"><svg class="ico"><use href="#i-trophy"/></svg>البطولات</a>
+  <a href="#/highlights" data-nav="highlights"><svg class="ico"><use href="#i-play"/></svg>الملخصات</a>
   <a href="#/predict" data-nav="predict"><svg class="ico"><use href="#i-dice"/></svg>التوقعات</a>
-  <a href="#/lockers" data-nav="lockers"><svg class="ico"><use href="#i-shirt"/></svg>الملابس</a>
-  <a href="#/highlights" data-nav="highlights"><svg class="ico"><use href="#i-play"/></svg>الملخص</a>
+  <a href="#/more" data-nav="more"><svg class="ico"><use href="#i-menu"/></svg>المزيد</a>
 </nav>
 
 <footer class="page-foot">
@@ -121,9 +131,9 @@
 
 <script src="live.js?v=156"></script>
 <script src="predict.js?v=134"></script>
-<script src="highlights.js?v=115"></script>
-<script src="lockers.js?v=96"></script>
-<script src="app.js?v=202"></script>
+<script src="highlights.js?v=116"></script>
+<script src="lockers.js?v=97"></script>
+<script src="app.js?v=203"></script>
 <script src="ui-init.js?v=1"></script>
 
 </body>
