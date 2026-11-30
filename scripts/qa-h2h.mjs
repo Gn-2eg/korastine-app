@@ -27,4 +27,7 @@ const archived={source:"ESPN",version:1,competition:"archive",at:now,teams:{"10"
 assert.equal(select(archived,{...m,comp:"fifa.friendly",source:"espn",eid:"100",homeId:"10",awayId:"11"}).rows.length,1);
 assert.equal(select(archived,{...m,comp:"fifa.friendly",source:"fotmob",eid:"100",homeId:"10",awayId:"11"}),null);
 assert.equal(select(archived,{...m,comp:"fifa.friendly",source:"espn",eid:"100",homeId:"11",awayId:"11"}),null);
+const fselect=new Function("ratingTeamKey",source.slice(start,end)+";return {pair:h2hPairSelect,key:h2hFixtureKey,best:h2hBest}")((c,n)=>String(n).trim().toLowerCase());
+const fixture={comp:"eng.1",source:"espn",eid:"123",homeId:"1",awayId:"2",home:"A",away:"B",date:now};const pentry={version:1,competition:"eng.1",entries:{[fselect.key(fixture)]:{source:"espn",date:now,home:"A",away:"B",homeId:"1",awayId:"2",matches:[["1",now-1000,"1","2",1,0,"eng.2"]],labels:{"eng.2":"Championship"}}}};
+assert.equal(fselect.pair(pentry,fixture).hw,1);assert.equal(fselect.pair(pentry,{...fixture,awayId:"3"}),null);assert.equal(fselect.pair(pentry,{...fixture,date:now+86400000}),null);
 console.log("H2H QA PASS");
