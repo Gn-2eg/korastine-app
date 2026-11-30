@@ -273,12 +273,18 @@ var KSMC = (function () {
   function h2hTeamKey(comp,name){
     var aliases={"National Bank":"National Bank of Egypt","Al Ahly SC":"Al Ahly","Al Sharkeyah-ENPPI":"Enppi","Petrojet-Suez":"Petrojet","Abo Qir Semad":"Abu Qair Semad","Asyut Petroleum":"Asyut Petrol","Al Mokawloon Al Arab":"El Mokawloon","Tala'ea El Gaish":"El Geish","Ghazl Al Mahalla":"Ghazl El Mehalla","Al Masry SC":"AL Masry","Al Qanah":"Olympic El Qanah","Wadi Degla FC":"Wadi Degla","Al Ittihad Alexandria":"Al Ittihad","ZED FC":"Masr","Modern Sport FC":"Future FC"};
     if(/^(egy|egycup|egylc|egysuper)$/.test(comp))name=aliases[name]||name;
-    return ratingTeamKey(comp,name);
+    return ratingTeamKey(comp,name).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[’']/g,"").replace(/[-.]/g," ").replace(/\s+/g," ").trim();
   }
   function h2hSelect(d,m){
     if(!d||d.source!=="FotMob"||d.version!==1||d.competition!==m.comp||!Number.isFinite(d.at)||!d.teams||!Array.isArray(d.matches)||!Number.isFinite(m.date))return null;
     function resolve(side){
       var explicit=String(m["provider"+(side==="home"?"Home":"Away")+"Id"]||"");
+      // When fixture identity is from the same provider, its match ID is authoritative.
+      // For older cached fixtures, resolve both teams from the verified fixture list separately.
+      if(m.source==="fotmob"&&m.fotmobId&&Array.isArray(d.fixtures)){
+        var own=d.fixtures.find(function(r){return Array.isArray(r)&&String(r[0])===String(m.fotmobId)&&Math.abs(r[1]-m.date)<=300000});
+        if(own&&Array.isArray(d.teams[own[side==="home"?2:3]]))return own[side==="home"?2:3];
+      }
       if(/^\d+$/.test(explicit)&&Array.isArray(d.teams[explicit]))return explicit;
       var keys=[m[side+"Raw"],m[side]].filter(Boolean).map(function(n){return h2hTeamKey(m.comp,n)}).filter(Boolean);
       var hits=Object.keys(d.teams).filter(function(id){return /^\d+$/.test(id)&&Array.isArray(d.teams[id])&&d.teams[id].some(function(n){return keys.indexOf(h2hTeamKey(m.comp,n))>=0})});
@@ -295,13 +301,13 @@ var KSMC = (function () {
     if(!/^[a-z0-9.]+$/.test(m.comp))return Promise.resolve(null);
     var c=h2hCache.get(m.comp);if(c&&Date.now()-c.at<300000)return c.p.then(function(d){return h2hSelect(d,m)});
     var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},8000);
-    var p=fetch("provider-data/h2h."+m.comp+".json",{cache:"no-cache",signal:ctl.signal}).then(function(r){if(r.status===404)return null;if(!r.ok)throw Error("H2H HTTP "+r.status);return r.json()}).catch(function(e){h2hCache.delete(m.comp);throw e}).finally(function(){clearTimeout(timer)});
+    var p=fetch("provider-data/h2h."+m.comp+".json",{cache:"no-store",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("H2H HTTP "+r.status);return r.json()}).then(function(d){if(!d||d.source!=="FotMob"||d.version!==1||d.competition!==m.comp||!d.teams||!Array.isArray(d.matches))throw Error("invalid H2H snapshot");return d}).catch(function(e){h2hCache.delete(m.comp);throw e}).finally(function(){clearTimeout(timer)});
     h2hCache.set(m.comp,{at:Date.now(),p:p});while(h2hCache.size>6)h2hCache.delete(h2hCache.keys().next().value);
     return p.then(function(d){return h2hSelect(d,m)});
   }
   function paintH2H(box,m,result){
     box.textContent="";
-    if(!result||!result.rows.length){state(box,"na","المواجهات السابقة مش متاحة بشكل مؤكد في البيانات الحالية.");return}
+    if(!result||!result.rows.length){state(box,"na","المواجهات السابقة مش متاحة بشكل مؤكد في البيانات الحالية.",function(){h2hCache.delete(m.comp);state(box,"load");fetchH2H(m).then(function(r){if(box.isConnected)paintH2H(box,m,r)}).catch(function(){if(box.isConnected)state(box,"err","تعذر تحميل المواجهات السابقة. اقفل المركز وافتحه تاني.")})});return}
     var section=el("div","mc-h2h mc-section");
     section.appendChild(el("h3",null,"آخر "+ar(result.rows.length)+" مواجهات متاحة"));
     var summary=el("div","mc-h2h-summary");
