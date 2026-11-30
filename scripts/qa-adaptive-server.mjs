@@ -23,3 +23,20 @@ const [x,y]=await Promise.all([a.json(),b.json()]);
 for(const d of [x,y]){assert.ok(Array.isArray(d.events));assert.ok(Number.isFinite(d.ksFetchedAt));assert.equal(d.ksStale,false);assert.ok([10000,20000,60000,180000].includes(d.ksCacheMs))}
 const z=await (await req(path,h)).json();assert.ok(z.ksFetchedAt>=Math.min(x.ksFetchedAt,y.ksFetchedAt));assert.ok(z.ksFetchedAt<=Math.max(x.ksFetchedAt,y.ksFetchedAt),"immediate repeat should use the cached response");
 console.log("ADAPTIVE SERVER REAL PROBE PASS",JSON.stringify({events:z.events.length,cacheMs:z.ksCacheMs,fetchedAt:z.ksFetchedAt}));
+
+const fixtures=[{comp:"ita.1",day:"20261130",id:"401875095"},{comp:"eng.1",day:"20261129",id:"401879229",finished:true}];
+for(const f of fixtures){
+ const route="/scoreboard/"+f.comp+"?dates="+f.day;
+ const response=await req(route,h);
+ if(!response.ok)console.log("NONEMPTY PROBE ERROR",f.comp,response.status,await response.clone().text());
+ assert.equal(response.status,200);
+ const data=await response.json(),event=data.events?.find(e=>String(e.id)===f.id);
+ assert.ok(event,"known fixture missing: "+f.id);
+ assert.equal(data.ksStale,false);
+ assert.ok(Number.isFinite(data.ksFetchedAt));
+ const teams=event.competitions?.[0]?.competitors||[];
+ assert.equal(teams.length,2);
+ if(f.finished){assert.equal(event.status.type.state,"post");assert.ok(teams.every(t=>t.score!==null&&t.score!==undefined&&String(t.score).trim()!==""&&Number.isFinite(Number(t.score))))}
+ const repeat=await req(route,h);assert.equal(repeat.status,200);const cached=await repeat.json();assert.equal(cached.ksFetchedAt,data.ksFetchedAt);
+ console.log("VERIFIED NONEMPTY SCOREBOARD",JSON.stringify({comp:f.comp,day:f.day,count:data.events.length,state:event.status.type.state,cacheMs:data.ksCacheMs}));
+}
