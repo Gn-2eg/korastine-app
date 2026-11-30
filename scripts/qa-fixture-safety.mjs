@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";import {assertSafeReplacement,repairTargets} from "./fixture-safety.mjs";
+const opt={id:m=>m.id,status:m=>m.s,terminal:s=>s==="ft",active:s=>s==="live"||s==="ns"};
+const old=[{id:"1",s:"ft"},{id:"2",s:"ns"}];
+assert.throws(()=>assertSafeReplacement(old,[],opt),/omission/);
+assert.throws(()=>assertSafeReplacement(old,[old[0]],opt),/omission/);
+assert.throws(()=>assertSafeReplacement(old,[{id:"1",s:"live"},old[1]],opt),/regression/);
+assert.throws(()=>assertSafeReplacement([], [old[0],old[0]],opt),/duplicate/);
+assert.deepEqual(assertSafeReplacement(old,[old[0],{id:"2",s:"cancelled"}],opt),[old[0],{id:"2",s:"cancelled"}]);
+assert.deepEqual(assertSafeReplacement([],[],opt),[]);
+assert.deepEqual(repairTargets([{key:"2026-12-01 egylc"},{key:"2026-12-01 eng.1"},{key:"2026-12-01 uae"},{key:"2026-12-01 malicious/path"},{key:"2027-01-01 eng.1"}],new Set(["eng.1"]),Date.parse("2026-11-30T07:00Z")),{regional:["egylc","uae"],boards:["20261130|eng.1","20261201|eng.1"],skipped:[]});
+console.log("SAFE RECOVERY QA PASS");
