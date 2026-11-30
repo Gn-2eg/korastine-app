@@ -1,7 +1,7 @@
-name: Egyptian season fixtures
+name: Regional season fixtures
 on:
   push:
-    branches: ['qa/egypt-fixture-coverage-2026-11-30']
+    branches: ['qa/egypt-fixture-coverage-2026-11-30','qa/data-guardian-2026-11-30']
     paths: ['scripts/fetch-egypt-fixtures.mjs','scripts/qa-egypt-fixtures.mjs','live.js','.github/workflows/egypt-season-fixtures.yml']
   schedule:
     - cron: '12,42 * * * *'
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/egypt-fixture-coverage-2026-11-30'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/egypt-fixture-coverage-2026-11-30' || github.ref == 'refs/heads/qa/data-guardian-2026-11-30'
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -27,6 +27,9 @@ jobs:
       - name: Verify reported December dates before release
         if: github.ref == 'refs/heads/qa/egypt-fixture-coverage-2026-11-30'
         run: node scripts/qa-egypt-fixtures.mjs
+      - name: Validate regional fixture coverage
+        if: github.ref == 'refs/heads/qa/data-guardian-2026-11-30'
+        run: node scripts/qa-regional-fixtures.mjs
       - name: Save independently validated season fixtures
         run: |
           git config user.name "korastine-bot"
