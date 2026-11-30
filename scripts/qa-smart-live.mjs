@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";import fs from "node:fs";
-const s=fs.readFileSync("live.js","utf8"),part=s.slice(s.indexOf("function KSFastEligible"),s.indexOf("function KSHasFastLive"));
+const s=fs.readFileSync("live.js","utf8"),part=s.slice(s.indexOf("function KSFastEligible"),s.indexOf("function KSRegionalFast"));
 const defs=["KSProxyTime","KSProxyPick","KSProxyMerge","KSScore"].map((name,i)=>{const start=s.indexOf("function "+name+"(");const next=s.indexOf("function "+["KSProxyPick","KSProxyMerge","KSScore","KMD"][i]+"(",start+1);return s.slice(start,next)}).join("\n");
 const api=new Function("d","m","KSStatus",defs+part+";return {KSFastInterval,KSFastApply}")((s)=>String(s).toLowerCase(),()=> "egy",()=>null);
 const now=Date.now(),row={comp:"egy",date:now-120000,home:"Home",away:"Away",status:"live",hs:0,as:0,minute:"12",homeLogo:"logo"},proxy={at:now,byName:{"home|away":[{country:"Egypt",leagueId:233,date:row.date,hs:1,as:0,status:"1H",minute:13}]}};
