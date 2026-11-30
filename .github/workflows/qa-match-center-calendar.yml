@@ -1,7 +1,7 @@
 name: Match center and calendar regression
 on:
   push:
-    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30']
+    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','qa/server-scoreboards-2026-11-30']
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,7 @@ jobs:
           node scripts/qa-match-center.mjs
           node scripts/qa-day-consistency.mjs
           node scripts/qa-source-resilience.mjs
+          node scripts/qa-snapshot.mjs
       - name: Install test browsers
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1

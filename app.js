@@ -66,7 +66,7 @@ function KSRecoverDay(d,prior){
  var failed=Array.isArray(d.failed)?d.failed:[],seen=Object.create(null),matches=d.matches.slice();
  matches.forEach(function(m){seen[KSGoalKey(m)]=true});
  prior.matches.forEach(function(m){var k=KSGoalKey(m);if((failed.indexOf(m.comp)>=0||!failed.length&&!d.matches.length)&&!seen[k]){seen[k]=true;matches.push(m)}});
- return Object.assign({},d,{matches:matches,stale:matches.length>d.matches.length});
+ return Object.assign({},d,{matches:matches,stale:!!d.stale||matches.length>d.matches.length});
 }
 function Y(e){
  var day=Z(o),key=n.dkey(day),a=document.getElementById("dataStatus");
