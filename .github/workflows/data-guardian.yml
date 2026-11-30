@@ -2,7 +2,7 @@ name: KORASTINE Data Guardian
 on:
   push:
     branches: ['qa/data-guardian-2026-11-30','qa/guardian-identity-2026-11-30']
-    paths: ['scripts/data-guardian.mjs','scripts/fixture-identity.mjs','scripts/qa-data-guardian.mjs','.github/workflows/data-guardian.yml','egypt-fixtures.json']
+    paths: ['scripts/data-guardian.mjs','scripts/fixture-identity.mjs','scripts/fixture-aliases.json','scripts/qa-data-guardian.mjs','.github/workflows/data-guardian.yml','egypt-fixtures.json']
   schedule:
     - cron: '17 */2 * * *'
   workflow_dispatch:

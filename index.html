@@ -84,7 +84,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&family=Changa:wght@600..800&display=swap" rel="stylesheet">
 
-<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=189" id="ks-app-style"><noscript><style>#featured{visibility:visible!important}</style></noscript>
+<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=189" id="ks-app-style"><noscript><style>#featured{visibility:visible!important}#view-more[hidden]{display:block!important}</style></noscript>
 <style>
 .page-foot.ks-credit{--ks-credit-gold:#d4b36b;align-items:center;text-align:center;gap:5px}
 html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
@@ -142,7 +142,6 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
   <main class="main" id="main">
     <section class="view" id="view-scores" aria-labelledby="scoresTitle">
       <h1 class="sr-only" id="scoresTitle">نتائج ومواعيد مباريات كرة القدم</h1>
-      <p style="margin:8px 0;font-size:12px"><a id="ksSeoSchedule" href="scores/" style="color:var(--muted);text-decoration:underline;display:inline-block;padding:8px 0">جدول نتائج ومواعيد المباريات حسب التاريخ</a></p>
       <article class="featured" id="featured"></article>
       <div class="section-head">
         <h2>الماتشات</h2>
@@ -174,6 +173,7 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
     </section>
     <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
       <div class="section-head"><h2 id="moreTitle">المزيد</h2></div><div id="moreRoot"></div>
+      <a class="ks-about-link" id="ksSeoSchedule" href="scores/"><span>أرشيف المباريات</span><span aria-hidden="true">‹</span></a>
       <a class="ks-about-link" href="about/"><span>عن كورهسطين ومؤسسها</span><span aria-hidden="true">‹</span></a>
     </section>
   </main>
