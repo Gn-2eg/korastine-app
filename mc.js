@@ -38,6 +38,45 @@ var KSMC = (function () {
     var comps=m.comp==="uefa.nations"?["uefa.nations.a","uefa.nations.b","uefa.nations.c","uefa.nations.d"]:[m.comp];
     return Promise.all(comps.map(function(comp){var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},5000);return fetch("provider-data/matches."+comp+".json",{cache:"no-store",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("unavailable");return r.json()}).then(function(d){return d.source==="FotMob"&&d.competition===comp&&Array.isArray(d.matches)?d.matches:[]}).catch(function(){return []}).finally(function(){clearTimeout(timer)})})).then(function(rows){return chooseMatchRatings([].concat.apply([],rows),m)});
   }
+  function momentumKey(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim();}
+  function momentumNative(d,m){
+    if(!d||d.version!==1||d.competition!==m.comp||!Array.isArray(d.matches))return null;
+    var h=h2hTeamKey(m.comp,m.homeRaw||m.home),a=h2hTeamKey(m.comp,m.awayRaw||m.away),hits=d.matches.filter(function(r){
+      if(!r||!Number.isFinite(r.date)||Math.abs(r.date-m.date)>300000||!Array.isArray(r.points)||!Number.isFinite(r.at))return false;
+      if(m.fotmobId&&String(m.fotmobId)!==String(r.id))return false;
+      if(m.providerHomeId&&String(m.providerHomeId)!==String(r.homeId)||m.providerAwayId&&String(m.providerAwayId)!==String(r.awayId))return false;
+      return h2hTeamKey(m.comp,r.home)===h&&h2hTeamKey(m.comp,r.away)===a&&h!==a;
+    });
+    if(hits.length!==1)return null;var r=hits[0],seen=new Set(),points=[];
+    if(r.points.length>250||!["live","ft"].includes(r.status)||m.status==="ft"&&r.status!=="ft")return null;
+    for(var p of r.points){if(!Array.isArray(p)||p.length!==2||!Number.isFinite(p[0])||p[0]<0||p[0]>130||!Number.isFinite(p[1])||Math.abs(p[1])>100||seen.has(p[0]))return null;seen.add(p[0]);points.push(p)}
+    points.sort(function(x,y){return x[0]-y[0]});if(points.length<3)return null;
+    return {kind:"native",points:points,status:r.status,at:r.at,end:Math.max(90,Math.ceil(points[points.length-1][0]))};
+  }
+  function momentumEvents(d,m){
+    if(!d||!summaryMatches(d,m)||!Array.isArray(d.commentary)||!d.commentary.length)return null;
+    var c=d.header.competitions[0],cs=c.competitors,h=cs.find(function(x){return x.homeAway==="home"}),a=cs.find(function(x){return x.homeAway==="away"}),hi=idOf(h.team.id),ai=idOf(a.team.id),types={"shot-on-target":1,"shot-off-target":1,"shot-blocked":1,"goal":1,"corner-awarded":1,"penalty-missed":1,"penalty-saved":1};
+    function team(p){var t=p.team||{},id=idOf(t.id);if(id)return id===hi?"home":id===ai?"away":null;var n=momentumKey(t.displayName);if(!n)return null;var hs=[h.team.displayName,h.team.shortDisplayName,h.team.name].map(momentumKey),as=[a.team.displayName,a.team.shortDisplayName,a.team.name].map(momentumKey),hm=hs.includes(n),am=as.includes(n);return hm!==am?(hm?"home":"away"):null}
+    var events=[],seen=new Map(),bad=new Set(),observed=new Set(),max=0;
+    d.commentary.forEach(function(row){var p=row&&row.play;if(!p||!p.type||p.shootout===true)return;var period=Number(p.period&&p.period.number),raw=String(p.clock&&p.clock.displayValue||""),mt=/^(\d{1,3})\s*['′]?\s*(?:\+\s*\d{1,2}\s*['′]?)?$/.exec(raw.trim()),minute=mt?Number(mt[1]):null;
+      if(!Number.isInteger(period)||period<1||period>4||minute==null||minute>120)return;
+      var lo=[0,0,45,90,105][period],high=[0,45,90,105,120][period];if(minute<lo||minute>high)return;
+      var pos=Math.min(high-0.001,Math.max(lo,minute-0.001)),bin=Math.floor(pos/5)*5;max=Math.max(max,minute);observed.add(bin);
+      if(!Object.prototype.hasOwnProperty.call(types,p.type.type))return;
+      var side=team(p),id=idOf(p.id);if(!side||!id)return;
+      var key=[side,bin,p.type.type].join("|");if(seen.has(id)){if(seen.get(id)!==key)bad.add(id);return}seen.set(id,key);events.push({id:id,side:side,bin:bin});
+    });
+    events=events.filter(function(e){return !bad.has(e.id)});if(!events.length)return null;
+    var bins=Array.from(observed).sort(function(x,y){return x-y}).map(function(start){var h=0,a=0;events.forEach(function(e){if(e.bin===start){if(e.side==="home")h++;else a++}});return [start,h,a]});
+    var complete=c.status&&c.status.type&&c.status.type.completed===true;
+    return {kind:"events",bins:bins,at:Date.now(),status:complete?"ft":"live",end:Math.max(90,Math.ceil(max/15)*15),count:events.length};
+  }
+  function getNativeMomentum(m){
+    if(!/^[a-z0-9.]+$/.test(m.comp))return Promise.resolve(null);
+    var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},5000);
+    return fetch("provider-data/momentum."+m.comp+".json",{cache:"no-store",signal:ctl.signal}).then(function(r){if(!r.ok)return null;return r.json()}).then(function(d){return momentumNative(d,m)}).catch(function(){return null}).finally(function(){clearTimeout(timer)});
+  }
+
   function getSummary(m, force) {
     if (!m.eid) return Promise.resolve({ none: true });
     var k = m.comp + ":" + m.eid, c = cache[k];
@@ -482,6 +521,48 @@ var KSMC = (function () {
       box.appendChild(sec);
     }
 
+    function paintMomentum(holder,result){
+      holder.textContent="";var sec=el("section","mc-momentum");sec.appendChild(el("h3",null,"الضغط الهجومي · Momentum"));
+      if(!result){sec.appendChild(el("p","mc-momentum-muted",m.status==="upcoming"?"المؤشر يتاح بعد بداية المباراة عند توفر البيانات.":"مؤشر الضغط والنشاط الهجومي مش متاحين للمباراة دي حاليًا."));holder.appendChild(sec);return}
+      var native=result.kind==="native",legend=el("div","mc-momentum-legend");legend.appendChild(el("span","mc-green","● "+m.home));legend.appendChild(el("span","mc-blue","● "+m.away));sec.appendChild(legend);
+      sec.appendChild(el("p","mc-momentum-muted",native?"مؤشر نسبي للضغط الهجومي، مش نسبة استحواذ.":"بديل: عدد التسديدات والركنيات والأهداف المسجلة خلال كل 5 دقائق، مش مؤشر ضغط مباشر."));
+      var W=336,H=152,left=18,right=318,mid=76,end=result.end||90,scale=(right-left)/end;
+      var svg=sv("svg",{"class":"mc-momentum-chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":native?"مؤشر الضغط الهجومي عبر دقائق المباراة":"النشاط الهجومي المسجل لكل خمس دقائق"});
+      var max=native?100:Math.max(1,...result.bins.flatMap(function(b){return b.slice(1)}));
+      [20,48,76,104,132].forEach(function(y){svg.appendChild(sv("line",{x1:left,x2:right,y1:y,y2:y,"class":y===mid?"mc-momentum-axis":"mc-momentum-grid"}))});
+      [0,15,30,45,60,75,90,105,120].filter(function(t){return t<=end}).forEach(function(t){var x=left+t*scale;svg.appendChild(sv("line",{x1:x,x2:x,y1:18,y2:132,"class":"mc-momentum-grid"}));svg.appendChild(sv("text",{x:x,y:145,"text-anchor":"middle","class":"mc-momentum-tick"},String(t)))});
+      function bar(x,y,w,h,side,desc){var b=sv("rect",{x:x,y:y,width:Math.max(.7,w),height:Math.max(.9,h),rx:Math.min(1,w/2),"class":"mc-momentum-bar "+side});b.appendChild(sv("title",{},desc));svg.appendChild(b)}
+      if(native){result.points.forEach(function(p){var x=left+p[0]*scale,v=p[1],h=Math.abs(v)*.53;if(v===0){svg.appendChild(sv("circle",{cx:x,cy:mid,r:.9,"class":"mc-momentum-zero"}));return}bar(x-scale*.35,v>0?mid-h:mid,scale*.7,h,v>0?"home":"away",p[0]+"′ · "+(v>0?m.home:m.away)+" · "+Math.abs(v))})}
+      else{result.bins.forEach(function(b){var x=left+b[0]*scale+1,w=5*scale-2; if(b[1])bar(x,mid-b[1]*53/max,w,b[1]*53/max,"home",b[0]+"–"+(b[0]+5)+"′ · "+m.home+" · "+b[1]);if(b[2])bar(x,mid,w,b[2]*53/max,"away",b[0]+"–"+(b[0]+5)+"′ · "+m.away+" · "+b[2]);if(!b[1]&&!b[2])svg.appendChild(sv("line",{x1:x,x2:x+w,y1:mid,y2:mid,"class":"mc-momentum-observed"}))})}
+      sec.appendChild(svg);
+      var note=native?"الفراغات تعني عدم وجود قراءة مسجلة.":"الفترات بدون سجل أحداث تُترك فارغة؛ عدد الأحداث المسجلة لا يمثل كل الهجمات.";
+      if(result.status==="live"){note+=" · آخر تحديث: "+new Date(result.at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});if(native&&Date.now()-result.at>20*60000)note+=" (قد تكون البيانات متأخرة)";}
+      sec.appendChild(el("p","mc-momentum-muted",note));
+      if(!native)sec.appendChild(el("p","mc-momentum-muted","إجمالي الأحداث الهجومية المسجلة: "+result.count));
+      holder.appendChild(sec);
+    }
+    function openStats(){
+      var box=panels.stats;box.textContent="";
+      var holder=el("div","mc-momentum-holder"),details=el("div");box.appendChild(holder);box.appendChild(details);
+      var pendingRender=false,previous=null;
+      function refresh(force){
+        if(pendingRender||cur!==m||!holder.isConnected||panels.stats.hidden)return;
+        pendingRender=true;
+        if(!previous)holder.textContent="جاري تحميل مؤشر الضغط…";
+        var p=m.status==="upcoming"?Promise.resolve(null):getNativeMomentum(m);
+        var s=m.eid?getSummary(m,force):Promise.resolve(null);
+        // Statistics and momentum are independent. Keep the last verified chart on failure.
+        s.then(function(v){if(cur!==m||!details.isConnected)return;if(v&&v.data)paintStats(details,v.data);else state(details,"na","الإحصائيات غير متاحة للمباراة دي.");},function(){if(cur===m&&details.isConnected&&!details.children.length)state(details,"err","تعذر تحميل الإحصائيات.",function(){refresh(true)})});
+        Promise.all([p,s.catch(function(){return null})]).then(function(vals){if(cur!==m||!holder.isConnected)return;var next=vals[0]||(vals[1]&&vals[1].data?momentumEvents(vals[1].data,m):null);if(next){previous=next;paintMomentum(holder,next)}else if(!previous)paintMomentum(holder,null);}).finally(function(){pendingRender=false});
+      }
+      refresh(false);
+      if(m.status==="live"){
+        var b=el("button","mc-retry mc-momentum-refresh","تحديث المؤشر");b.type="button";b.addEventListener("click",function(){refresh(true)});box.insertBefore(b,details);
+        // No polling when the match center closes or the statistics tab is hidden.
+        var timer=setInterval(function(){if(cur!==m||!holder.isConnected){clearInterval(timer);return}if(!panels.stats.hidden&&document.visibilityState!=="hidden")refresh(true)},45000);
+      }
+    }
+
     function paintStats(box, d) {
       var s = parseStats(d); box.innerHTML = "";
       if (!s) { state(box, "na", "الإحصائيات مش متاحة للماتش ده في المصدر."); return; }
@@ -568,7 +649,8 @@ var KSMC = (function () {
           [[m.home,r.homePlayers],[m.away,r.awayPlayers]].forEach(function(team){var sec=el("section","mc-player-center");sec.appendChild(el("h3",null,team[0]));team[1].filter(function(p){return p&&typeof p.name==="string"&&Number.isFinite(p.rating)&&p.rating>0&&p.rating<=10}).forEach(function(p){var row=el("div","mc-player-summary");row.appendChild(el("span","mc-caption",p.starter?"أساسي":"بديل"));row.appendChild(el("strong",null,p.name+(p.best?" · رجل المباراة":"")));row.appendChild(el("span","mc-green",p.rating.toFixed(1)));sec.appendChild(row)});box.appendChild(sec)});
         });return;
       }
-      needData(k, k === "events" ? paintEvents : paintStats);
+      if(k==="stats"){openStats();return;}
+      needData(k, paintEvents);
     }
     var initial = tabs.find(function(x){return x._k === startTab;}) || tabs[0];
     activate(initial);

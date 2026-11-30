@@ -1,0 +1,40 @@
+name: Verified attacking timeline snapshots
+on:
+  push:
+    branches: ['qa/momentum-v131-2026-11-30']
+    paths: ['scripts/fetch-momentum.mjs','scripts/qa-momentum.mjs','.github/workflows/momentum.yml']
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: momentum-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/momentum-v131-2026-11-30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-momentum.mjs
+      - run: node scripts/fetch-momentum.mjs
+        env:
+          KS_MOMENTUM_LIMIT: '160'
+      - name: Save verified momentum snapshots
+        run: |
+          git config user.name "korastine-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add provider-data/momentum.*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: verified attacking timeline snapshots"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_NAME}" = main ]; then
+            curl --fail-with-body -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds"
+          fi
