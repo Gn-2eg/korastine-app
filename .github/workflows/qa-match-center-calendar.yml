@@ -1,7 +1,7 @@
 name: Match center and calendar regression
 on:
   push:
-    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','qa/server-scoreboards-2026-11-30','qa/full-calendar-coverage-2026-11-30','ui/navigation-reorganization','ui/competition-order','qa/egypt-lineup-2026-11-30','qa/team-identity-integration-2026-11-30','qa/approved-42-logos-2026-11-30','ui/competition-center','qa/favorite-ora-v117-2026-11-30','qa/theme-league-logos-v118-2026-11-30','qa/egypt-fixture-coverage-2026-11-30','qa/search-identity-2026-11-30','qa/data-guardian-2026-11-30','qa/h2h-v123-2026-11-30','ui/neutral-data-labels-2026-11-30','qa/h2h-v125-2026-11-30','qa/smart-live-refresh-2026-11-30','qa/h2h-v127-2026-11-30','qa/adaptive-live-integration-2026-11-30']
+    branches: ['qa/match-center-v2-2026-11-30','qa/day-render-consistency-2026-11-30','qa/source-resilience-2026-11-30','qa/server-scoreboards-2026-11-30','qa/full-calendar-coverage-2026-11-30','ui/navigation-reorganization','ui/competition-order','qa/egypt-lineup-2026-11-30','qa/team-identity-integration-2026-11-30','qa/approved-42-logos-2026-11-30','ui/competition-center','qa/favorite-ora-v117-2026-11-30','qa/theme-league-logos-v118-2026-11-30','qa/egypt-fixture-coverage-2026-11-30','qa/search-identity-2026-11-30','qa/data-guardian-2026-11-30','qa/h2h-v123-2026-11-30','ui/neutral-data-labels-2026-11-30','qa/h2h-v125-2026-11-30','qa/smart-live-refresh-2026-11-30','qa/h2h-v127-2026-11-30','qa/h2h-v129-2026-11-30','qa/adaptive-live-integration-2026-11-30']
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,7 @@ jobs:
           node scripts/qa-favorite-logos.mjs
           node scripts/qa-smart-live.mjs
           node scripts/qa-adaptive-live.mjs
+          node scripts/qa-h2h-enrichment.mjs
           node scripts/audit-h2h.mjs
           node scripts/qa-neutral-data-labels.mjs
       - name: Validate all 42 uploaded logo files
@@ -46,8 +47,8 @@ jobs:
           npx playwright install --with-deps chromium webkit
       - name: Test calendar navigation and mobile regression
         env:
-          KS_QA_EGYPT: ${{ (github.ref == 'refs/heads/qa/egypt-fixture-coverage-2026-11-30' || github.ref == 'refs/heads/qa/data-guardian-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v123-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v125-2026-11-30' || github.ref == 'refs/heads/qa/smart-live-refresh-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v127-2026-11-30' || github.ref == 'refs/heads/qa/adaptive-live-integration-2026-11-30') && '1' || '0' }}
-          KS_QA_H2H_REAL: ${{ (github.ref == 'refs/heads/qa/h2h-v125-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v127-2026-11-30' || github.ref == 'refs/heads/qa/adaptive-live-integration-2026-11-30') && '1' || '0' }}
+          KS_QA_EGYPT: ${{ (github.ref == 'refs/heads/qa/egypt-fixture-coverage-2026-11-30' || github.ref == 'refs/heads/qa/data-guardian-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v123-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v125-2026-11-30' || github.ref == 'refs/heads/qa/smart-live-refresh-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v127-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v129-2026-11-30' || github.ref == 'refs/heads/qa/adaptive-live-integration-2026-11-30') && '1' || '0' }}
+          KS_QA_H2H_REAL: ${{ (github.ref == 'refs/heads/qa/h2h-v125-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v127-2026-11-30' || github.ref == 'refs/heads/qa/h2h-v129-2026-11-30' || github.ref == 'refs/heads/qa/adaptive-live-integration-2026-11-30') && '1' || '0' }}
         run: node scripts/qa-browser.mjs
   source:
     runs-on: ubuntu-latest
