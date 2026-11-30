@@ -110,7 +110,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     await page.locator("#favBtn").click();
     const ahly=page.locator("#favSheet .fav-row.on img[src='logos/alahly-v3.png']").first();
     await ahly.waitFor({state:"visible"});
-    assert.ok(await ahly.evaluate(im=>im.decode().then(()=>im.naturalWidth>0)));
+    await page.waitForFunction(()=>{const im=document.querySelector("#favSheet .fav-row.on img[src='logos/alahly-v3.png']");return !!im&&im.complete&&im.naturalWidth>0});assert.ok(await ahly.evaluate(im=>im.complete&&im.naturalWidth>0));
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("ks_favs")).length),1);
     await page.locator("#favSheet .fav-x").click();
     assert.ok(await page.evaluate(async()=>{const im=new Image();im.src=window.KS_LIVE.compLogo("egy");await im.decode();return im.naturalWidth>0&&im.naturalHeight>0;}));

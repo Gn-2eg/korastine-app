@@ -417,7 +417,7 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
         shown++;
         var on=cur.indexOf(t.k)>=0;
         var row=document.createElement("button");row.type="button";row.className="fav-row"+(on?" on":"");
-        if(t.l){var im=document.createElement("img");im.src=t.l;im.alt="";im.loading="lazy";row.appendChild(im)}else{var ph=document.createElement("span");ph.className="fav-ph";row.appendChild(ph)}var nm=document.createElement("span");nm.className="fav-nm";nm.textContent=t.n;row.appendChild(nm);if(t.e&&baseKey(t.e)!==baseKey(t.n)){var sb=document.createElement("small");sb.className="fav-en";sb.textContent=t.e;nm.appendChild(sb)}
+        if(t.l){var im=document.createElement("img");im.alt="";im.loading=on?"eager":"lazy";im.decoding="async";if(on)im.fetchPriority="high";im.src=t.l;row.appendChild(im)}else{var ph=document.createElement("span");ph.className="fav-ph";row.appendChild(ph)}var nm=document.createElement("span");nm.className="fav-nm";nm.textContent=t.n;row.appendChild(nm);if(t.e&&baseKey(t.e)!==baseKey(t.n)){var sb=document.createElement("small");sb.className="fav-en";sb.textContent=t.e;nm.appendChild(sb)}
         var st=document.createElement("span");st.className="fav-star";st.textContent=on?"\u2605":"\u2606";row.appendChild(st);
         row.addEventListener("click",function(){
           var i=cur.indexOf(t.k);if(i>=0)cur.splice(i,1);else cur.push(t.k);
@@ -442,7 +442,7 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
     inp.value=q;inp.addEventListener("input",function(){q=inp.value;lastQ=q;paint()});
     p.appendChild(box);ov.appendChild(p)
   }
-  function open(){render();var ov=sheet();ov.hidden=false;if(!ALL&&!loadCache()){var nt=ov.querySelector(".fav-note");if(nt)nt.textContent="بنحمّل كل الفرق…";}loadAll().then(function(){var o2=document.getElementById("favSheet");if(o2&&!o2.hidden){var sc=o2.querySelector(".fav-list"),st=sc?sc.scrollTop:0,fv=o2.querySelector(".fav-in"),v=fv?fv.value:"";render();var l2=o2.querySelector(".fav-list");if(l2)l2.scrollTop=st}});document.body.classList.add("fav-open");var i=ov.querySelector(".fav-in");if(i&&window.matchMedia("(min-width:520px)").matches)try{i.focus()}catch(e){}}
+  function open(){render();var ov=sheet();ov.hidden=false;var before=ALL;if(!ALL&&!loadCache()){var nt=ov.querySelector(".fav-note");if(nt)nt.textContent="بنحمّل كل الفرق…";}loadAll().then(function(){var o2=document.getElementById("favSheet");if(o2&&!o2.hidden&&ALL!==before){var sc=o2.querySelector(".fav-list"),st=sc?sc.scrollTop:0,fv=o2.querySelector(".fav-in"),v=fv?fv.value:"";render();var l2=o2.querySelector(".fav-list");if(l2)l2.scrollTop=st}});document.body.classList.add("fav-open");var i=ov.querySelector(".fav-in");if(i&&window.matchMedia("(min-width:520px)").matches)try{i.focus()}catch(e){}}
   function mount(){
     var fr=document.querySelector(".filter-row");if(!fr)return;
     if(document.getElementById("favBtn")){sync();return}
