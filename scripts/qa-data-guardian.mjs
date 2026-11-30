@@ -1,2 +1,16 @@
 import assert from "node:assert/strict";import {compareCounts,addCount,pendingOpponent} from "./data-guardian.mjs";const expected=new Map(),observed=new Map();addCount(expected,"2026-12-01 egylc");addCount(expected,"2026-12-01 egylc");addCount(observed,"2026-12-01 egylc");assert.deepEqual(compareCounts(expected,observed),[{key:"2026-12-01 egylc",expected:2,actual:1}]);addCount(observed,"2026-12-01 egylc");assert.deepEqual(compareCounts(expected,observed),[]);assert.deepEqual(compareCounts(new Map(),new Map()),[]);console.log("GUARDIAN COUNT QA PASS");
 assert.equal(pendingOpponent({home:{name:"Charlotte FC"},away:{name:"FC Cincinnati"}}),false);assert.equal(pendingOpponent({home:{name:"Dallas"},away:{name:"St. Louis City/Los Angeles FC"}}),true);
+
+import {auditIdentity} from "./fixture-identity.mjs";
+const match={comp:"eng.1",day:"2026-12-01",home:"Arsenal",away:"Chelsea",date:1796144400000,status:"ft",hs:2,as:1};
+const check=(a,b)=>auditIdentity(a,b);
+assert.equal(check([match],[match]).matched,1);
+assert.equal(check([match],[{...match,away:"Everton"}]).findings[0].kind,"unmatched-or-alias");
+assert.equal(check([match],[{...match,comp:"eng.fa"}]).matched,0);
+assert.equal(check([match],[{...match,date:match.date+3600000}]).findings[0].kind,"kickoff-differs");
+assert.equal(check([match],[match,{...match}]).findings[0].kind,"ambiguous-match");
+assert.equal(check([match,{...match}],[match]).findings[0].kind,"reused-match");
+assert.equal(check([match],[{...match,hs:0}]).findings[0].kind,"final-score-differs");
+assert.equal(check([match],[{...match,status:"upcoming"}]).findings[0].kind,"finished-vs-upcoming");
+assert.equal(auditIdentity([match],[{...match,home:"ARS",homeRaw:"Arsenal"}]).matched,1);
+console.log("GUARDIAN IDENTITY QA PASS");
