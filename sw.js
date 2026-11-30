@@ -1,17 +1,19 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "v134-calendar-loading";
+const CACHE = PREFIX + "v135-mobile-speed";
+const LOGO_CACHE = "korastine-immutable-logos-v1";
+const LOGO_LIMIT=256;
 const SHELL = [
   "./",
   "./index.html",
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
   "./app.css?v=189",
-  "./live.js?v=172",
+  "./live.js?v=173",
   "./predict.js?v=134",
   "./highlights.js?v=124",
   "./lockers.js?v=99",
-  "./app.js?v=228",
+  "./app.js?v=229",
   "./mc.css?v=10",
   "./mc.js?v=16",
   "./manifest.webmanifest",
@@ -66,6 +68,19 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
   if (/^(?:scores\/|matches\/|sitemap\.xml$)/.test(url.pathname.slice(ROOT.pathname.length))) return;
+  // Only content-addressed, immutable images survive shell-version changes.
+  if (/^logos\/mirror\/[a-f0-9]{24}\.(?:png|webp|jpg)$/.test(url.pathname.slice(ROOT.pathname.length))&&!url.search) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(LOGO_CACHE),hit=await cache.match(request);
+      if(hit)return hit;
+      const response=await fetch(request);
+      if(response.ok&&/^image\//.test(response.headers.get("Content-Type")||"")){
+        const copy=response.clone();
+        event.waitUntil((async()=>{try{await cache.put(request,copy);const keys=await cache.keys();if(keys.length>LOGO_LIMIT)await Promise.all(keys.slice(0,keys.length-LOGO_LIMIT).map(k=>cache.delete(k)))}catch(_){}})());
+      }
+      return response;
+    })());return;
+  }
   if (/\/(?:fixtures|egypt-fixtures|tv|tables)\.json$/.test(url.pathname) || /\/scoreboards\/\d{8}\.json$/.test(url.pathname) || /\/logos\/mirror-index\.json$/.test(url.pathname) || /\/provider-data\/[a-z0-9.-]+\.json$/.test(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
