@@ -124,6 +124,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       }
       await page.locator('#dayStrip [data-offset="0"]').evaluate(b=>b.click());
     }
+    const seo=await page.evaluate(async()=>{const icons=[...document.querySelectorAll('link[rel="icon"]')];const im=new Image();im.src=icons[0].href;await im.decode();const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;const ctx=cv.getContext("2d");ctx.drawImage(im,0,0);return {count:icons.length,width:im.naturalWidth,height:im.naturalHeight,alpha:ctx.getImageData(0,0,1,1).data[3],schema:JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)}});assert.equal(seo.count,1);assert.equal(seo.width,192);assert.equal(seo.height,192);assert.equal(seo.alpha,0);assert.equal(seo.schema["@graph"][0].name,"كورهسطين");assert.equal(seo.schema["@graph"][0].url,"https://korastine.de5.net/");console.log("SEARCH IDENTITY PASS",name);
     const normal=await page.evaluate(()=>window.__qaCsp);
     assert.equal(normal.length,0,name+" normal CSP violations "+JSON.stringify(normal));
     // Harmless injected script in this disposable local page must be blocked by CSP.
