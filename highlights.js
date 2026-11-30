@@ -212,6 +212,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     return c;
   }
 
+  window.KSHighlightCard = card;
   function paint(list, msg) {
     listBox.textContent = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }

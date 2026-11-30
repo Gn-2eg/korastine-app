@@ -77,6 +77,10 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       }
       await page.locator("#leaguesRoot .fx-row").first().click();
       await page.locator("#ksDash").waitFor({state:"visible"});
+      if(await page.locator("#ksDash [data-comp-tab=matches]").count()){
+        assert.equal(await page.locator("#ksDash .dash-comp-tabs .dash-tab").count(),9);
+        for(const tab of ["matches","highlights","teams","stats","scorers","assists","ratings","history","table"]){await page.locator("#ksDash [data-comp-tab="+tab+"]").click();assert.equal(await page.locator("#ksDash [data-comp-tab="+tab+"]").getAttribute("aria-pressed"),"true");assert.ok(await page.locator("#ksDash .dash-body").count());const dim=await page.locator("#ksDash .dash").evaluate(e=>({w:e.scrollWidth,v:e.clientWidth}));assert.ok(dim.w<=dim.v+2,"competition center overflow "+tab);}
+      }
       await page.locator("#ksDash .dash-x").click();
       await page.locator('nav.tabbar [data-nav="scores"]').click();
     }

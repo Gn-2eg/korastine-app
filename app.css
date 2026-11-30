@@ -1120,3 +1120,7 @@ html[data-theme="light"] .fav-star{color:#0e7d47}
 .match-row .ks-live-extra{position:relative;top:-3px;font-size:10px;line-height:1;color:#eac455;vertical-align:baseline}
 .match-row .ks-live-break{color:#eac455}
 html[data-theme="light"] .match-row .ks-live-extra,html[data-theme="light"] .match-row .ks-live-break{color:#956400}
+
+/* Competition center only: keep the existing pill design, wrap on narrow screens. */
+.dash-comp-tabs{flex-wrap:wrap;gap:5px}
+.dash-comp-tabs .dash-tab{padding:6px 10px;white-space:nowrap}
