@@ -316,7 +316,7 @@ var KSMC = (function () {
       function side(name,logo){var item=el("div","mc-h2h-team");if(logo)item.appendChild(logoImg(logo));item.appendChild(el("span",null,name));return item}
       line.appendChild(side(same?m.home:m.away,same?m.homeLogo:m.awayLogo));var score=el("bdi","mc-h2h-score",r[4]+" – "+r[5]);score.dir="ltr";line.appendChild(score);line.appendChild(side(same?m.away:m.home,same?m.awayLogo:m.homeLogo));wrap.appendChild(line);section.appendChild(wrap);
     });
-    section.appendChild(el("p","mc-caption","المصدر: FotMob · مباريات من البطولات والمواسم المتاحة فقط. الأرقام حسب النتيجة المسجلة، دون احتساب فائز ركلات الترجيح."));
+    section.appendChild(el("p","mc-caption","مباريات من البطولات والمواسم المتاحة فقط. الأرقام حسب النتيجة المسجلة، دون احتساب فائز ركلات الترجيح."));
     box.appendChild(section);
   }
   function open(m, info, startTab) {
@@ -519,7 +519,7 @@ var KSMC = (function () {
       if(k==="ratings"){
         var box=panels[k];state(box,"load");
         fetchMatchRatings(m).then(function(r){if(cur!==m||!box.isConnected)return;if(!r){needData(k,paintRatings);return}
-          box.textContent="";box.appendChild(el("p","mc-note","تقييمات اللاعبين · FotMob"));
+          box.textContent="";box.appendChild(el("p","mc-note","تقييمات اللاعبين"));
           [[m.home,r.homePlayers],[m.away,r.awayPlayers]].forEach(function(team){var sec=el("section","mc-player-center");sec.appendChild(el("h3",null,team[0]));team[1].filter(function(p){return p&&typeof p.name==="string"&&Number.isFinite(p.rating)&&p.rating>0&&p.rating<=10}).forEach(function(p){var row=el("div","mc-player-summary");row.appendChild(el("span","mc-caption",p.starter?"أساسي":"بديل"));row.appendChild(el("strong",null,p.name+(p.best?" · رجل المباراة":"")));row.appendChild(el("span","mc-green",p.rating.toFixed(1)));sec.appendChild(row)});box.appendChild(sec)});
         });return;
       }
