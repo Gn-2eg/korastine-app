@@ -5,11 +5,17 @@ on:
     paths:
       - 'scripts/build-seo-preview.mjs'
       - '.github/workflows/qa-seo-preview.yml'
+      - '.github/workflows/seo-refresh.yml'
+      - 'index.html'
+      - 'sw.js'
   push:
     branches: ['seo/advanced-visibility-2026-11-30']
     paths:
       - 'scripts/build-seo-preview.mjs'
       - '.github/workflows/qa-seo-preview.yml'
+      - '.github/workflows/seo-refresh.yml'
+      - 'index.html'
+      - 'sw.js'
 permissions:
   contents: read
 jobs:
@@ -24,7 +30,12 @@ jobs:
         with:
           node-version: 22
       - name: Build and validate offline HTML and sitemap
-        run: node scripts/build-seo-preview.mjs
+        run: |
+          node --check sw.js
+          node scripts/build-seo-preview.mjs --publish
+          test -f scores/index.html
+          test -f sitemap.xml
+          git diff --exit-code -- live.js app.js predict.js mc.js
       - uses: actions/upload-artifact@v4
         with:
           name: korastine-seo-preview
