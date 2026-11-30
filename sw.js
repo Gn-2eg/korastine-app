@@ -1,17 +1,17 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "v99-nav";
+const CACHE = PREFIX + "v100-nav";
 const SHELL = [
   "./",
   "./index.html",
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
   "./app.css?v=186",
-  "./live.js?v=156",
+  "./live.js?v=158",
   "./predict.js?v=134",
   "./highlights.js?v=117",
   "./lockers.js?v=98",
-  "./app.js?v=205",
+  "./app.js?v=206",
   "./mc.css?v=9",
   "./mc.js?v=10",
   "./manifest.webmanifest",
@@ -64,7 +64,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
-  if (/\/(?:fixtures|tv|tables)\.json$/.test(url.pathname)) return;
+  if (/\/(?:fixtures|tv|tables)\.json$/.test(url.pathname) || /\/scoreboards\/\d{8}\.json$/.test(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Serve the installed HTML and its exact asset versions together.
