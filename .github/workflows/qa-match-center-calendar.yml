@@ -5,12 +5,43 @@ on:
 permissions:
   contents: read
 jobs:
+  logo_prepare:
+    if: github.ref == 'refs/heads/qa/mobile-speed-v135-2026-11-30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.save.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify and mirror missing current fixture logo
+        run: node scripts/qa-mirror-current-logo.mjs
+      - name: Commit only new verified logo and mirror index
+        id: save
+        run: |
+          git config user.name "korastine-bot"
+          git config user.email "korastine-bot@users.noreply.github.com"
+          git add logos/mirror/ logos/mirror-index.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Mirror verified Goztepe logo for current calendar"
+            git push origin HEAD:refs/heads/qa/mobile-speed-v135-2026-11-30
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   browser:
+    needs: logo_prepare
+    if: always() && (needs.logo_prepare.result == 'success' || needs.logo_prepare.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.logo_prepare.outputs.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
