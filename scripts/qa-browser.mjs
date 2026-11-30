@@ -96,9 +96,18 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("ks_favs")).length),1);
     await page.locator("#favSheet .fav-x").click();
     assert.ok(await page.evaluate(async()=>{const im=new Image();im.src=window.KS_LIVE.compLogo("egy");await im.decode();return im.naturalWidth>0&&im.naturalHeight>0;}));
+    // Test the real monochrome league assets in both themes; ORA stays untouched.
+    await page.evaluate(async()=>{const box=document.createElement("div");box.id="qa-theme-logos";document.body.appendChild(box);for(const comp of ["eng.1","fra.1","uefa.champions","egy"]){const im=document.createElement("img");im.src=window.KS_LIVE.compLogo(comp);im.dataset.comp=comp;box.appendChild(im);await im.decode();if(!im.naturalWidth)throw Error("missing badge "+comp)}});
+    const filters=()=>page.locator("#qa-theme-logos img").evaluateAll(ims=>ims.map(im=>getComputedStyle(im).filter));
+    const originalFilters=await filters();
+    assert.deepEqual(originalFilters,["none","none","none","none"],"dark mode retains original artwork");
     await page.locator("#themeBtn").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+    assert.deepEqual(await filters(),["brightness(0)","brightness(0)","brightness(0)","none"],"only the three white badges darken");
     await page.locator("#themeBtn").click();
+    assert.deepEqual(await filters(),originalFilters,"theme switch restores original logos");
+    await page.locator("#qa-theme-logos").evaluate(el=>el.remove());
+    console.log("THEME LOGO PASS",name);
     const normal=await page.evaluate(()=>window.__qaCsp);
     assert.equal(normal.length,0,name+" normal CSP violations "+JSON.stringify(normal));
     // Harmless injected script in this disposable local page must be blocked by CSP.

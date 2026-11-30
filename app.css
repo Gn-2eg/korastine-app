@@ -1124,3 +1124,11 @@ html[data-theme="light"] .match-row .ks-live-extra,html[data-theme="light"] .mat
 /* Competition center only: keep the existing pill design, wrap on narrow screens. */
 .dash-comp-tabs{flex-wrap:wrap;gap:5px}
 .dash-comp-tabs .dash-tab{padding:6px 10px;white-space:nowrap}
+
+/* v118: white monochrome competition badges need contrast on light surfaces.
+   Exact asset selectors preserve all other team and league colors. */
+html[data-theme="light"] img[src$="lg/1-eng.1.webp"],
+html[data-theme="light"] img[src$="lg/22-fra.1.webp"],
+html[data-theme="light"] img[src$="lg/29-uefa.champions.webp"]{
+  filter:brightness(0);
+}
