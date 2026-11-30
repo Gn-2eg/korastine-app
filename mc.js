@@ -179,6 +179,12 @@ var KSMC = (function () {
     host.querySelectorAll(".mc-lc").forEach(function(node){io.unobserve(node);delete node._mcTint;});
   }
   function matchStatus(m) { return m.status === "ft" ? "انتهت المباراة" : m.status === "live" ? "مباشر" : (window.KS_LIVE.statusLabel(m.status) || "لم تبدأ"); }
+  function actions(m, info) {
+    if (!spr) { spr = true; var sp = el("div", "mc-spr"); sp.setAttribute("aria-hidden", "true"); sp.innerHTML = SPRITE; document.body.appendChild(sp); }
+    var w = el("div", "mc-root mc-lc"), tl = el("div", "mc-tabs");
+    [["lineup", "shirt", "التشكيلة"], ["events", "events", "الأحداث"], ["stats", "stats", "الإحصائيات"], ["ratings", "star", "تقييم اللاعبين"]].forEach(function(t){var b=el("button","mc-tab");b.type="button";b.appendChild(icon(t[1]));b.appendChild(document.createTextNode(t[2]));b.addEventListener("click",function(ev){ev.stopPropagation();open(m,info,t[0]);});tl.appendChild(b);});
+    w.appendChild(tl);return w;
+  }
   function card(m, info) {
     info = info || {};
     if (!spr) { spr = true; var sp = el("div", "mc-spr"); sp.setAttribute("aria-hidden", "true"); sp.innerHTML = SPRITE; document.body.appendChild(sp); }
@@ -447,5 +453,5 @@ var KSMC = (function () {
     activate(initial);
     bk.focus();
   }
-  return { open: open, close: close, card: card, releaseCards: releaseCards };
+  return { open: open, close: close, card: card, actions: actions, releaseCards: releaseCards };
 })();
