@@ -1,0 +1,19 @@
+name: Adaptive scoreboard isolated server test
+on:
+  push:
+    branches: ['qa/server-adaptive-pilot-2026-11-30']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-adaptive-server.mjs
