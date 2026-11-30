@@ -159,7 +159,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     mcQ = [cb];
     function done(ok) { var q = mcQ; mcQ = null; if (!ok) mcFail = true; q.forEach(function (f) { f(ok); }); }
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=9";
-    var s = document.createElement("script"); s.src = "mc.js?v=10";
+    var s = document.createElement("script"); s.src = "mc.js?v=11";
     var cssOK=false, jsOK=false, finished=false;
     var timer=setTimeout(function(){finish(false)},8000);
     function finish(ok){if(finished)return;finished=true;clearTimeout(timer);done(ok);}
@@ -212,6 +212,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     return c;
   }
 
+  window.KSHighlightCard = card;
   function paint(list, msg) {
     listBox.textContent = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }

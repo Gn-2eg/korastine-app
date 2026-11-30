@@ -1,0 +1,38 @@
+name: FotMob competition snapshot
+on:
+  push:
+    branches: ['ui/competition-center']
+    paths: ['scripts/fetch-fotmob.mjs', 'scripts/qa-fotmob.mjs', '.github/workflows/fotmob-competitions.yml']
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: fotmob-competition-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/ui/competition-center' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-fotmob.mjs
+      - run: node scripts/fetch-fotmob.mjs
+      - name: Save validated snapshots and request Pages refresh on main
+        run: |
+          git config user.name "korastine-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add provider-data/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: verified FotMob competition snapshot"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_NAME}" = main ]; then
+            curl --fail-with-body -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds"
+          fi

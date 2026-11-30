@@ -1,19 +1,19 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "v104-approved-logos";
+const CACHE = PREFIX + "v116-ratings-publish";
 const SHELL = [
   "./",
   "./index.html",
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
-  "./app.css?v=186",
-  "./live.js?v=162",
+  "./app.css?v=187",
+  "./live.js?v=164",
   "./predict.js?v=134",
-  "./highlights.js?v=117",
+  "./highlights.js?v=119",
   "./lockers.js?v=99",
-  "./app.js?v=208",
+  "./app.js?v=220",
   "./mc.css?v=9",
-  "./mc.js?v=10",
+  "./mc.js?v=11",
   "./manifest.webmanifest",
   "./logos/as-roma.png",
   "./assets-brand.svg",
@@ -64,7 +64,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
-  if (/\/(?:fixtures|tv|tables)\.json$/.test(url.pathname) || /\/scoreboards\/\d{8}\.json$/.test(url.pathname) || /\/logos\/mirror-index\.json$/.test(url.pathname)) return;
+  if (/\/(?:fixtures|tv|tables)\.json$/.test(url.pathname) || /\/scoreboards\/\d{8}\.json$/.test(url.pathname) || /\/logos\/mirror-index\.json$/.test(url.pathname) || /\/provider-data\/[a-z0-9.]+\.json$/.test(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Serve the installed HTML and its exact asset versions together.
