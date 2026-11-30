@@ -103,10 +103,13 @@ const prevMap = new Map((prev?.matches || []).map((m) => [String(m.id), m]));
 // 1) جدول المباريات: امبارح، النهارده، بكره، وبعده
 const days = [-1, 0, 1, 2].map(cairoDate);
 const listing = [];
+let listingOK = 0;
 for (const d of days) {
   try {
     const html = await getText(SITE + '/matches?date=' + d);
     const rows = parseListing(html);
+    if (!rows.some(r => Number.isFinite(r.kick))) throw new Error('No parseable fixture rows; keeping previous data');
+    listingOK++;
     for (const r of rows) listing.push(r);
     console.log('listing', d, rows.length);
   } catch (e) {
@@ -115,6 +118,7 @@ for (const d of days) {
   await sleep(900);
 }
 
+if (!listingOK) { console.error('No usable listings; preserving tv.json'); process.exit(1); }
 const now = Date.now();
 const byId = new Map();
 for (const r of listing) if (r.kick) byId.set(r.id, r);
@@ -175,5 +179,7 @@ const payload = {
   updatedAt: new Date().toISOString(),
   matches: out
 };
-fs.writeFileSync(OUT, JSON.stringify(payload, null, 0) + '\n');
+if (prev && JSON.stringify(prev.matches) === JSON.stringify(out)) { console.log('No TV data change'); process.exit(0); }
+fs.writeFileSync(OUT + '.tmp', JSON.stringify(payload, null, 0) + '\n');
+fs.renameSync(OUT + '.tmp', OUT);
 console.log('tv.json:', out.length, 'ماتش · فيهم قناة:', out.filter((m) => m.ch).length, '· فيهم معلق:', out.filter((m) => m.cm).length, '· صفحات اتقرت:', fetched);

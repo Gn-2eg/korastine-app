@@ -1,0 +1,32 @@
+name: Isolated data update smoke test
+on:
+  push:
+    branches: ['qa/stability-2026-11-29']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/qa/stability-2026-11-29'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check
+        run: |
+          for f in app.js live.js predict.js highlights.js mc.js lockers.js sw.js bootstrap.js ui-init.js scripts/fetch-fixtures.mjs scripts/fetch-tv.mjs; do node --check "$f" || exit 1; done
+      - name: Test fixture refresh in disposable checkout
+        run: node scripts/fetch-fixtures.mjs
+      - name: Test TV refresh in disposable checkout
+        if: always() && !cancelled()
+        env:
+          MAX_DETAIL: '2'
+        run: node scripts/fetch-tv.mjs
+      - name: Verify resulting JSON
+        if: always() && !cancelled()
+        run: |
+          node -e 'for(const f of ["fixtures.json","tv.json"]){const d=JSON.parse(require("fs").readFileSync(f,"utf8"));if(!Array.isArray(d.matches))throw Error(f);console.log(f,d.matches.length,d.updatedAt)}'

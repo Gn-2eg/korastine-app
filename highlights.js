@@ -123,7 +123,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     var ac = new AbortController(), timeout = setTimeout(function(){ac.abort()}, 8000);
     return feedPending = fetch(FEED, { cache: "no-store", signal: ac.signal }).then(function (r) { if (!r.ok) throw new Error("feed " + r.status); return r.json(); }).then(function (j) {
       if(!j || !Array.isArray(j.items)) throw new Error("Invalid highlights feed");
-      feed = { at: Date.now(), items: j.items, ok: true, failed: j.failed || [] };
+      feed = { at: Date.now(), items: j.items.filter(function(item){return item&&typeof item.i==='string'&&/^[A-Za-z0-9_-]{11}$/.test(item.i);}), ok: true, failed: j.failed || [] };
       return feed;
     }).catch(function () { feedRetryAt=Date.now()+30000; return feed; }).finally(function(){clearTimeout(timeout);feedPending=null;});
   }
@@ -146,7 +146,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
   function hhmm(ts) { try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
 
-  var off = 0, listBox = null, loadId = 0;
+  var off = 0, listBox = null, loadId = 0, renderedSig = null, renderedCount = 0;
   function dayDate(o) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d; }
 
   /* مركز المباراة: متقفل افتراضي لحد الموافقة؛ بيتفتح بـ ?mc=1 (والرابط بيفتكر الاختيار) */
@@ -159,7 +159,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     mcQ = [cb];
     function done(ok) { var q = mcQ; mcQ = null; if (!ok) mcFail = true; q.forEach(function (f) { f(ok); }); }
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "mc.css?v=8";
-    var s = document.createElement("script"); s.src = "mc.js?v=6";
+    var s = document.createElement("script"); s.src = "mc.js?v=7";
     var cssOK=false, jsOK=false, finished=false;
     var timer=setTimeout(function(){finish(false)},8000);
     function finish(ok){if(finished)return;finished=true;clearTimeout(timer);done(ok);}
@@ -216,6 +216,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
   function paint(list, msg) {
     paintTok++;
     mcInfos=[];
+    if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(listBox);
     listBox.innerHTML = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }
     if (!list.length) { listBox.appendChild(el("p", "pd-empty", off === 0 ? "لسه مفيش ماتشات خلصت النهارده." : "مفيش ماتشات خلصت في اليوم ده.")); return; }
@@ -224,12 +225,15 @@ if (typeof module !== "undefined") module.exports = KSHL;
     if(!window.KSMC)list.forEach(function(m){listBox.appendChild(card(m));});
     loadMC(function (ok) {
       if (tok !== paintTok) return;
+      if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(listBox);
       listBox.innerHTML = "";
       list.forEach(function (m) { var n = null; if (ok && (MC_DEFAULT || mcOn())) { try { n = mcCard(m); } catch (e) { n = null; } } listBox.appendChild(n || card(m)); });
     });
   }
 
   function build() {
+    renderedSig=null;renderedCount=0;
+    if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(root);
     root.innerHTML = "";
     var strip = el("div", "pd-days");
     [["إمبارح", -1], ["النهارده", 0]].forEach(function (d) {
@@ -244,17 +248,17 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
 
   function refresh() {
-    var my = ++loadId, day=dayDate(off), hasCards=false, lastSig=null;
+    var my = ++loadId, day=dayDate(off);
     function render(r){
       if(my!==loadId||!r||!Array.isArray(r.matches))return;
       var fin=r.matches.filter(function(m){return m.status==="ft"&&Number.isInteger(m.hs)&&m.hs>=0&&Number.isInteger(m.as)&&m.as>=0}).sort(function(a,b){return b.date-a.date});
       var sig=JSON.stringify(fin.map(function(m){return [m.comp,m.eid,m.home,m.away,m.hs,m.as,m.ph,m.pa,m.date,m.homeLogo,m.awayLogo]}));
-      if(!fin.length&&r.errors){
-        if(!hasCards)paint([],"بعض المصادر مش متاحة دلوقتي. جرّب تاني.");
+      if(r.errors&&(!fin.length||fin.length<renderedCount)){
+        if(!renderedCount)paint([],"بعض المصادر مش متاحة دلوقتي. جرّب تاني.");
         return;
       }
-      if(sig===lastSig)return;
-      hasCards=fin.length>0;lastSig=sig;paint(fin);
+      if(sig===renderedSig)return;
+      renderedCount=fin.length;renderedSig=sig;paint(fin);
     }
     // Start independent work concurrently; the video feed never blocks fixtures.
     loadMC(function(){});
@@ -263,7 +267,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
       if(my!==loadId)return;
       mcInfos.forEach(function(x){x.info.video=videoFor(x.m);});
     });
-    L.loadDay(day,false).then(render).catch(function(){if(my===loadId&&!hasCards)paint([],"مقدرتش أجيب الماتشات. جرّب تاني.");});
+    L.loadDay(day,false).then(render).catch(function(){if(my===loadId&&!renderedCount)paint([],"مقدرتش أجيب الماتشات. جرّب تاني.");});
   }
   function show() { build(); refresh(); }
   window.addEventListener("hashchange", function () { if (location.hash === "#/highlights") show(); });

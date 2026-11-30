@@ -16,17 +16,26 @@ var KSMC = (function () {
     '</defs></svg>';
 
   /* ===== جلب الداتا: طلب واحد لكل ماتش، مع كاش ومنع التكرار ===== */
-  var cache = {};
+  var cache = Object.create(null);
+  function pruneSummaryCache() {
+    var now=Date.now(), keys=Object.keys(cache).filter(function(k){return !cache[k].p;});
+    keys.forEach(function(k){if(now-cache[k].at>=300000)delete cache[k];});
+    keys=Object.keys(cache).filter(function(k){return !cache[k].p;}).sort(function(a,b){return cache[a].at-cache[b].at;});
+    while(keys.length>60)delete cache[keys.shift()];
+  }
   function summaryUrl(m) { return "https://site.api.espn.com/apis/site/v2/sports/soccer/" + encodeURIComponent(m.comp) + "/summary?event=" + encodeURIComponent(m.eid); }
   function getSummary(m, force) {
     if (!m.eid) return Promise.resolve({ none: true });
     var k = m.comp + ":" + m.eid, c = cache[k];
-    if (c && !force && (c.p || Date.now() - c.at < 300000)) return c.p || Promise.resolve(c.v);
+    if(c&&c.p)return c.p;
+    if(c&&!force&&Date.now()-c.at<300000)return Promise.resolve(c.v);
+    pruneSummaryCache();
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-    var p = fetch(summaryUrl(m), ctl ? { signal: ctl.signal } : {}).then(function (r) { clearTimeout(tm); if (!r.ok) throw new Error("http " + r.status); return r.json(); }).then(function (j) {
-      var v = { data: j }; cache[k] = { at: Date.now(), v: v }; return v;
-    }).catch(function (e) { clearTimeout(tm); delete cache[k]; throw e; });
+    var p = fetch(summaryUrl(m), ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).then(function (j) {
+      if(!j||typeof j!=="object"||Array.isArray(j))throw new Error("Invalid match summary");
+      var v = { data: j }; cache[k] = { at: Date.now(), v: v }; pruneSummaryCache(); return v;
+    }).catch(function (e) { delete cache[k]; throw e; }).finally(function(){clearTimeout(tm);});
     cache[k] = { p: p, at: Date.now() };
     return p;
   }
@@ -119,6 +128,10 @@ var KSMC = (function () {
     }
   }
   var spr = false, io = null;
+  function releaseCards(host) {
+    if(!host||!io)return;
+    host.querySelectorAll(".mc-lc").forEach(function(node){io.unobserve(node);delete node._mcTint;});
+  }
   function card(m, info) {
     info = info || {};
     if (!spr) { spr = true; var sp = el("div", "mc-spr"); sp.setAttribute("aria-hidden", "true"); sp.innerHTML = SPRITE; document.body.appendChild(sp); }
@@ -146,8 +159,8 @@ var KSMC = (function () {
     hero.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(m, info, "video"); } });
     w.appendChild(c);
     if (m.eid && typeof IntersectionObserver !== "undefined") {
-      if (!io) io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); var f = e.target._mcTint; if (f) f(); }); }, { rootMargin: "200px" });
-      w._mcTint = function () { getSummary(m, false).then(function (v) { tintHero(hero, v && v.data); }, function () {}); };
+      if (!io) io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); var f = e.target._mcTint; delete e.target._mcTint; if (f&&e.target.isConnected) f(); }); }, { rootMargin: "200px" });
+      w._mcTint = function () { getSummary(m, false).then(function (v) { if(w.isConnected)tintHero(hero, v && v.data); }, function () {}); };
       io.observe(w);
     }
     return w;
@@ -387,5 +400,5 @@ var KSMC = (function () {
     if (startTab && startTab !== "video") tabs.forEach(function (x) { if (x._k === startTab) activate(x); });
     bk.focus();
   }
-  return { open: open, close: close, card: card };
+  return { open: open, close: close, card: card, releaseCards: releaseCards };
 })();
