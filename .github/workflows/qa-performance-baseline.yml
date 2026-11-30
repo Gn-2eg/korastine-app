@@ -1,0 +1,39 @@
+name: KORASTINE comparative mobile performance
+on:
+  push:
+    branches: ['qa/performance-baseline-2026-11-30']
+    paths: ['scripts/qa-performance-baseline.mjs','.github/workflows/qa-performance-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: korastine-performance-baseline
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare immutable comparison snapshots
+        run: |
+          git worktree add --detach /tmp/ks-old 55245af6534fe92a5841c28e99a86a58e8e8d77a
+          git worktree add --detach /tmp/ks-v135 29248e060fd4fe2d29a8648b7308e4ca40eb61dd
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Compare identical fixture inputs and mobile network conditions
+        run: node scripts/qa-performance-baseline.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-baseline
+          path: performance-baseline.json
+          if-no-files-found: warn
