@@ -38,6 +38,22 @@ assert.equal(slug(example),slug({...example,date:2,home:"Renamed",comp:"egycap"}
 assert.notEqual(slug(example),slug({...example,sourceId:"124"}));
 assert.notEqual(slug(example),slug({...example,source:"other"}));
 assert.equal(slug({...example,sourceId:null}),null);
+// Only explicitly verified cross-source identity aliases may be merged.
+const aliases=JSON.parse(await fs.readFile("scripts/seo-identity-aliases.json","utf8"));
+assert.ok(aliases&&aliases.version===1&&aliases.aliases&&typeof aliases.aliases==="object"&&!Array.isArray(aliases.aliases));
+function resolveId(id,table){
+ if(!id)return null;
+ const seen=new Set();
+ while(Object.hasOwn(table,id)){
+   assert.ok(!seen.has(id),"cyclic identity alias");seen.add(id);
+   id=table[id];assert.match(id,/^[a-f0-9]{24}$/);
+ }
+ return id;
+}
+for(const key of Object.keys(aliases.aliases)){assert.match(key,/^[a-f0-9]{24}$/);resolveId(key,aliases.aliases);}
+const oldId=slug(example),newId=slug({...example,source:"other"});
+assert.equal(resolveId(newId,{[newId]:oldId}),oldId);
+assert.throws(()=>resolveId(oldId,{[oldId]:newId,[newId]:oldId}),/cyclic/);
 const rank=m=>(m.ksStale?0:10)+(["ft","awarded","cancelled","abandoned"].includes(m.status)?4:m.status==="live"?2:0);
 const style="body{font-family:system-ui,sans-serif;background:#0a1118;color:#e9f1f6;margin:0;line-height:1.8}main{max-width:760px;margin:auto;padding:24px}a{color:#79e2b2}article{border:1px solid #34454f;border-radius:12px;padding:14px;margin:12px 0}small{color:#b8c8d3}h1{line-height:1.5}nav{display:flex;gap:16px;flex-wrap:wrap}bdi{unicode-bidi:isolate}";
 const pages=new Map();
@@ -54,7 +70,7 @@ for(let offset=-7;offset<=7;offset++){
  byDay.set(key,{d,data});
  for(const m of data.matches){
    if(!Number.isFinite(m.date)||dateKey(new Date(m.date))!==key||!m.home||!m.away||!m.comp||!known.has(m.status))continue;
-   const id=slug(m);if(!id){skipped++;continue;}
+   const id=resolveId(slug(m),aliases.aliases);if(!id){skipped++;continue;}
    const old=canonical.get(id);
    if(old){duplicates++;if(rank(old)>=rank(m))continue;}
    canonical.set(id,m);
@@ -68,8 +84,9 @@ for(const [key,{d,data}] of byDay){
    const name=m.home+" ضد "+m.away;
    const details=compName(m.comp)+" — "+dayLabel(new Date(m.date));
    const score=result(m);
+   const penalty=score&&Number.isInteger(m.ph)&&Number.isInteger(m.pa)&&m.ph>=0&&m.pa>=0&&m.ph!==m.pa?"ركلات الترجيح: "+m.ph+" – "+m.pa:"";
    const timing=m.status==="timeTbd"||m.status==="conditional"?"لم يُؤكد الموعد":timeLabel(new Date(m.date))+" بتوقيت القاهرة";
-   const summary='<article><p><bdi>'+esc(m.home)+'</bdi> — <bdi>'+esc(m.away)+'</bdi></p><p>'+esc(details)+'</p><p>'+esc(timing)+'</p><p>'+esc(state(m))+(score?' · <bdi>'+esc(score)+'</bdi>':'')+'</p>'+(m.venue?'<p>الملعب: '+esc(m.venue)+'</p>':'')+'</article>';
+   const summary='<article><p><bdi>'+esc(m.home)+'</bdi> — <bdi>'+esc(m.away)+'</bdi></p><p>'+esc(details)+'</p><p>'+((m.status==="timeTbd"||m.status==="conditional")?esc(timing):'<time datetime="'+new Date(m.date).toISOString()+'">'+esc(timing)+'</time>')+'</p><p>'+esc(state(m))+(score?' · <bdi>'+esc(score)+'</bdi>':'')+'</p>'+(penalty?'<p>'+esc(penalty)+'</p>':'')+(m.ksStale?'<p>هذه البيانات محفوظة وقد لا تعكس آخر تحديث.</p>':'')+(m.venue?'<p>الملعب: '+esc(m.venue)+'</p>':'')+'</article>';
    render(route,name+" – "+key,details+"؛ "+state(m)+(score?"، النتيجة "+score:"، "+timing),'<nav><a href="/scores/'+key+'/">كل مباريات هذا اليوم</a></nav>'+summary);
    rows.push('<article><a href="'+route+'"><bdi>'+esc(name)+'</bdi></a><p>'+esc(compName(m.comp))+' · '+esc(timing)+' · '+esc(state(m))+(score?' · <bdi>'+esc(score)+'</bdi>':'')+'</p></article>');
    count++;
@@ -77,7 +94,7 @@ for(const [key,{d,data}] of byDay){
  if(!rows.length)continue;
  const route="/scores/"+key+"/";
  const title="نتائج ومواعيد مباريات "+dayLabel(d);
- render(route,title,title+" بتوقيت القاهرة، مع تفاصيل المباريات والنتائج المسجلة.",'<nav><a href="/scores/">جدول المباريات حسب التاريخ</a></nav>'+(data.errors?'<p>بعض البطولات غير متاحة في هذه النسخة من البيانات.</p>':'')+rows.join(""));
+ render(route,title,title+" بتوقيت القاهرة، مع تفاصيل المباريات والنتائج المسجلة.",'<nav><a href="/scores/">جدول المباريات حسب التاريخ</a></nav>'+(data.errors?'<p>بعض البطولات غير متاحة في هذه النسخة من البيانات.</p>':'')+(data.stale?'<p>تتضمن الصفحة بيانات محفوظة قد لا تعكس آخر تحديث.</p>':'')+rows.join(""));
  days.push({route,label:dayLabel(d),key,count:rows.length});
 }
 assert.ok(count>0&&days.length>0,"No matches: refusing to produce empty sitemap");
@@ -92,6 +109,7 @@ for(const [route,html] of pages){
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+["/",...pages.keys()].map(r=>"<url><loc>"+esc(origin+r)+"</loc></url>").join("\n")+"\n</urlset>\n";
 await fs.writeFile(path.join(root,"sitemap.xml"),sitemap);
 const home=await fs.readFile("index.html","utf8");
+await fs.writeFile(path.join(root,"index.html"),home);
 assert.match(home,/<a\b[^>]*href="scores\/"[^>]*>/,"homepage must link to scores index");
 if(publish){
  // Stage everything and refuse partial snapshots before touching published paths.
