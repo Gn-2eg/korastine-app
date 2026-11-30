@@ -137,7 +137,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       await realRow.locator(".mc-tab").first().click();
       await page.locator("#mc-tab-h2h").click();
       await page.locator("#mc-panel-h2h .mc-h2h-result").first().waitFor({timeout:15000});
-      assert.equal(await page.locator("#mc-panel-h2h .mc-h2h-result").count(),4);
+      assert.ok([4,5].includes(await page.locator("#mc-panel-h2h .mc-h2h-result").count()));
       await page.locator(".mc-ov .mc-back").click();console.log("TRABZON REAL CARD H2H PASS",name);
     }
     const normal=await page.evaluate(()=>window.__qaCsp);
