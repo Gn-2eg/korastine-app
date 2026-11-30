@@ -58,12 +58,25 @@ function KSInternationalFast(m){return m.source==="espn"&&/^\d+$/.test(String(m.
 function KSHasFastLive(matches,now){return matches.some(function(m){return KSFastEligible(m,now)&&(KSRegionalFast(m)||KSInternationalFast(m))})}
 var KSFastBoards=new Map(),KSFastRetry=new Map();
 function KSFastBoardKey(m){return m.comp+"|"+new Date(m.date).toISOString().slice(0,10).replace(/-/g,"")}
+function KSNormalizedBoard(v,comp,day){
+ if(!v||v.version!==2||v.competition!==comp||v.day!==day||v.stale!==false||!Array.isArray(v.matches)||!Number.isFinite(v.fetchedAt)||v.fetchedAt>Date.now()+2000||Date.now()-v.fetchedAt>180000||![10000,20000,60000,180000].includes(v.cacheMs))throw Error("invalid normalized board");
+ var seen=new Set(),events=v.matches.map(function(m){
+ if(!m||typeof m.id!=="string"||!/^[0-9]{1,20}$/.test(m.id)||seen.has(m.id)||!Number.isFinite(m.kickoff)||typeof m.homeId!=="string"||typeof m.awayId!=="string"||!/^[0-9]{1,20}$/.test(m.homeId)||!/^[0-9]{1,20}$/.test(m.awayId)||m.homeId===m.awayId||!["upcoming","live","ft","pp","cancelled","abandoned","suspended","awarded"].includes(m.status)||typeof m.clock!=="string"||typeof m.detail!=="string")throw Error("invalid normalized match");
+ seen.add(m.id);
+ if(["live","ft"].includes(m.status)&&(!Number.isInteger(m.homeScore)||m.homeScore<0||!Number.isInteger(m.awayScore)||m.awayScore<0))throw Error("invalid score");
+ var ids=m.goalIds;
+ if(ids!==null){if(!Array.isArray(ids)||ids.some(function(x){return typeof x!=="string"||!/^[ha]:[0-9]{1,20}$/.test(x)})||new Set(ids).size!==ids.length||ids.filter(function(x){return x[0]==="h"}).length!==m.homeScore||ids.filter(function(x){return x[0]==="a"}).length!==m.awayScore)throw Error("invalid goals")}
+ var states={pp:"STATUS_POSTPONED",cancelled:"STATUS_CANCELED",abandoned:"STATUS_ABANDONED",suspended:"STATUS_SUSPENDED",awarded:"STATUS_FORFEIT"};
+ return {id:m.id,date:new Date(m.kickoff).toISOString(),status:{type:{name:states[m.status]||"",state:m.status==="live"?"in":m.status==="ft"?"post":"pre",shortDetail:m.detail},displayClock:m.clock},ksNormalizedGoalIds:ids,competitions:[{competitors:[{homeAway:"home",team:{id:m.homeId},score:m.homeScore,shootoutScore:m.homePenalties},{homeAway:"away",team:{id:m.awayId},score:m.awayScore,shootoutScore:m.awayPenalties}]}]};
+ });
+ return {events:events,ksFetchedAt:v.fetchedAt,ksStale:false,ksCacheMs:v.cacheMs};
+}
 function KSFastBoardFetch(key){
  var now=Date.now(),old=KSFastBoards.get(key),retry=KSFastRetry.get(key);
  if(old&&now-old.ksFetchedAt<Math.max(10000,Math.min(180000,old.ksCacheMs)))return Promise.resolve(old);
  if(retry&&now<retry.until)return Promise.resolve(null);
  var parts=key.split("|");
- return u("https://korastine-scoreboard-pilot.gn-acc.workers.dev/scoreboard/"+parts[0]+"?dates="+parts[1],6000,{cache:"no-store"}).then(function(v){
+ return u("https://korastine-data-api-preview.gn-acc.workers.dev/v2/scoreboard/"+parts[0]+"?day="+parts[1],6000,{cache:"no-store"}).then(function(v){return KSNormalizedBoard(v,parts[0],parts[1])}).catch(function(){return u("https://korastine-scoreboard-pilot.gn-acc.workers.dev/scoreboard/"+parts[0]+"?dates="+parts[1],6000,{cache:"no-store"})}).then(function(v){
  if(!v||v.ksStale!==false||!Array.isArray(v.events)||!Number.isFinite(v.ksFetchedAt)||v.ksFetchedAt>Date.now()+2000||Date.now()-v.ksFetchedAt>180000||![10000,20000,60000,180000].includes(v.ksCacheMs))throw Error("invalid fast board");
  KSFastBoards.set(key,v);if(KSFastBoards.size>64)KSFastBoards.delete(KSFastBoards.keys().next().value);KSFastRetry.delete(key);return v;
  }).catch(function(){var count=Math.min(4,(retry&&retry.count||0)+1);KSFastRetry.set(key,{count:count,until:Date.now()+Math.min(120000,15000*Math.pow(2,count))});if(KSFastRetry.size>64)KSFastRetry.delete(KSFastRetry.keys().next().value);return null});
@@ -77,7 +90,7 @@ function KSApplyInternational(original,board,now){
  var st=e.status&&e.status.type||{},state=KSStatus(st.name,st.state==="in"?"live":st.state==="post"?"ft":"upcoming");
  if(state!=="live"&&state!=="ft")return null;
  var hs=KSScore(h[0].score),as=KSScore(a[0].score);if(!Number.isFinite(hs)||!Number.isFinite(as))return null;
- var next=Object.assign({},original,{status:state,hs:hs,as:as,ph:KSScore(h[0].shootoutScore),pa:KSScore(a[0].shootoutScore),minute:state==="live"?String(e.status.displayClock||""):"",detail:st.shortDetail||"",goalIds:KSGoalIds(c.details,original.homeId,original.awayId,hs,as),ksFastAt:board.ksFetchedAt,ksBoardAt:board.ksFetchedAt});
+ var next=Object.assign({},original,{status:state,hs:hs,as:as,ph:KSScore(h[0].shootoutScore),pa:KSScore(a[0].shootoutScore),minute:state==="live"?String(e.status.displayClock||""):"",detail:st.shortDetail||"",goalIds:Array.isArray(e.ksNormalizedGoalIds)?e.ksNormalizedGoalIds:(KSGoalIds(c.details,original.homeId,original.awayId,hs,as)||((original.hs===hs&&original.as===as)?original.goalIds:null)),ksFastAt:board.ksFetchedAt,ksBoardAt:board.ksFetchedAt});
  return next;
 }
 function KSRefreshLive(matches){

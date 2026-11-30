@@ -19,3 +19,11 @@ for(const sample of [{comp:"ita.1",day:"20261130",id:"401875095"},{comp:"eng.1",
  const fixture=d.matches.find(m=>m.id===sample.id);assert.ok(fixture);if(sample.finished)assert.equal(fixture.status,"ft");
  console.log("NORMALIZED API VERIFIED",JSON.stringify({competition:d.competition,day:d.day,matches:d.matches.length,fixtureStatus:fixture.status,cacheMs:d.cacheMs}));
 }
+
+for(const sample of [{comp:"ita.1",day:"20261130"},{comp:"eng.1",day:"20261129"}]){
+ const path="/v2/scoreboard/"+sample.comp+"?day="+sample.day;
+ const start=Date.now(),r=await get(path);assert.equal(r.status,200);const d=await r.json();assert.equal(d.version,2);assert.equal(d.competition,sample.comp);assert.equal(d.day,sample.day);assert.equal(d.stale,false);assert.ok(d.matches.length>0);
+ for(const m of d.matches){assert.equal(typeof m.detail,"string");assert.ok(m.goalIds===null||Array.isArray(m.goalIds));if(m.goalIds!==null){assert.equal(m.goalIds.filter(g=>g.startsWith("h:")).length,m.homeScore);assert.equal(m.goalIds.filter(g=>g.startsWith("a:")).length,m.awayScore)}}
+ console.log("NORMALIZED V2 VERIFIED",JSON.stringify({competition:sample.comp,matches:d.matches.length,requestMs:Date.now()-start,sourceAgeMs:Date.now()-d.fetchedAt,cacheMs:d.cacheMs,live:d.matches.filter(m=>m.status==="live").map(m=>({id:m.id,clock:m.clock,score:[m.homeScore,m.awayScore]}))}));
+ if(d.matches.some(m=>m.status==="live")){await new Promise(resolve=>setTimeout(resolve,11000));const t=Date.now(),again=await get(path);assert.equal(again.status,200);const second=await again.json();assert.equal(second.stale,false);assert.ok(second.fetchedAt>=d.fetchedAt);console.log("LIVE REFRESH OBSERVATION",JSON.stringify({competition:sample.comp,requestMs:Date.now()-t,sourceAgeMs:Date.now()-second.fetchedAt,sourceAdvanced:second.fetchedAt>d.fetchedAt,cacheMs:second.cacheMs,live:second.matches.filter(m=>m.status==="live").map(m=>({id:m.id,clock:m.clock,score:[m.homeScore,m.awayScore]}))}))}
+}
