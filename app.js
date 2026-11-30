@@ -144,7 +144,7 @@ function KSCompExtra(host,data,tab){
 
 var KSProviderCache=Object.create(null);
 function KSCompProvider(host,comp,tab,token,append){
- var supported=({"eng.1":47,"egy":519,"esp.1":87,"ita.1":55,"ger.1":54,"fra.1":53,"ksa.1":536,"uefa.champions":42,"uefa.europa":73,"uefa.europa.conf":10216,"usa.1":130,"afc.champions":525,"caf.champions":526})[comp]||null;
+ var supported=({"eng.1":47,"egy":519,"esp.1":87,"ita.1":55,"ger.1":54,"fra.1":53,"ksa.1":536,"uefa.champions":42,"uefa.europa":73,"uefa.europa.conf":10216,"usa.1":130,"afc.champions":525,"caf.champions":526,"caf.confed":9468,"caf.supercup":9467,"egycup":9941,"egysuper":10314,"eng.fa":132,"esp.copa_del_rey":138,"ita.coppa_italia":141,"ksa.kings.cup":9942,"fifa.world":77,"caf.nations":289,"uefa.euro":50,"afc.asian.cup":290,"conmebol.america":44})[comp]||null;
  if(!supported){if(!append)host.appendChild(pe("بيانات هذا القسم غير متاحة لهذه البطولة حاليًا."));return}
  var section=O("section","dash-provider"),notice=O("p","dash-load","بنحمّل البيانات الإضافية…");section.appendChild(notice);host.appendChild(section);
  var cached=KSProviderCache[comp],now=Date.now(),validSeason=function(v){return typeof v==="string"&&new RegExp("^[0-9]{4}(/[0-9]{4})?$").test(v)};
