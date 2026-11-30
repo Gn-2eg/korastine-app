@@ -287,6 +287,28 @@
         "Ghazl Al Mahalla",
         "Ghazl El Mehalla"
       ]
+    ],
+    "tur.1": [
+      [
+        "Rizespor",
+        "Caykur Rizespor"
+      ],
+      [
+        "Amed Sportif",
+        "Amed SFK"
+      ],
+      [
+        "Başakşehir",
+        "Istanbul Basaksehir"
+      ],
+      [
+        "Erzurumspor FK",
+        "Erzurum BB"
+      ],
+      [
+        "Kasımpaşa",
+        "Kasimpasa"
+      ]
     ]
   }
 }

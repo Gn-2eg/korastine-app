@@ -22,3 +22,6 @@ const mls={comp:"usa.1",day:"2026-12-03",home:"St. Louis City",away:"Los Angeles
 for(const n of ["TBC","TBD Away","Opponents TBC","Winner of CR Belouizdad / AS Douanes","To be confirmed"])assert.equal(pendingName(n),true,n);
 for(const n of ["AS Douanes","CR Belouizdad","Singida Black Stars"]) {assert.equal(pendingName(n),false,n)}
 const confirmed=new Map([["2026-12-04 caf.confed",1]]);const knownOnly=new Map();assert.equal(compareCounts(confirmed,knownOnly).length,1);assert.equal(pendingOpponent({home:{name:"Singida Black Stars"},away:{name:"TBC"}}),true);console.log("PENDING OPPONENT QA PASS");
+
+for(const [home,alias] of [["Rizespor","Caykur Rizespor"],["Amed Sportif","Amed SFK"],["Başakşehir","Istanbul Basaksehir"],["Erzurumspor FK","Erzurum BB"],["Kasımpaşa","Kasimpasa"]]){const a={...match,comp:"tur.1",home,away:"Alanyaspor"};assert.equal(check([a],[{...a,home:alias}]).matched,1);assert.equal(check([a],[{...a,home:alias,away:"Fenerbahce"}]).matched,0);assert.equal(check([a],[{...a,home:alias,date:a.date+3600000}]).matched,0)}
+console.log("TURKISH TEAM IDENTITY QA PASS");
