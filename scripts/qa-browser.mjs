@@ -25,6 +25,9 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     await page.waitForFunction(()=>window.KS_LIVE&&window.KSGoalUpdate&&document.documentElement.classList.contains("cssready"));
     try { await page.locator(".match-row.is-live .ks-live-minute").first().waitFor({timeout:30000}); }
     catch(e){console.log("LIVE DIAGNOSTICS",name,await page.evaluate(()=>({date:new Date().toString(),status:document.querySelector("#dataStatus")?.textContent,rows:document.querySelectorAll(".match-row").length,live:document.querySelectorAll(".match-row.is-live").length,day:document.querySelector("#dayStrip")?.textContent})),errors);throw e;}
+    assert.equal(await page.locator("#dayStrip .day").count(),61);
+    assert.equal(await page.locator("#dayStrip .day").first().getAttribute("data-offset"),"-30");
+    assert.equal(await page.locator("#dayStrip .day").last().getAttribute("data-offset"),"30");
     const clock=page.locator(".match-row.is-live .ks-live-clock").first();
     assert.equal(await clock.locator(".ks-live-main").textContent(),"45");
     assert.equal(await clock.locator(".ks-live-extra").textContent(),"+1′");
@@ -32,6 +35,16 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     const mainBox=await clock.locator(".ks-live-main").boundingBox(), extraBox=await clock.locator(".ks-live-extra").boundingBox();
     assert.ok(mainBox&&extraBox&&extraBox.x>=mainBox.x+mainBox.width-2,"added time must appear to the right of the minute");
     assert.ok(Math.abs(extraBox.y-mainBox.y)<20,"added time should not wrap to a new line");
+    await page.locator('#dayStrip [data-offset="-30"]').evaluate(b=>b.click());
+    assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"-30");
+    assert.equal(await page.locator(".match-row.is-live").count(),0,"old matches must clear immediately");
+    await page.locator('#dayStrip [data-offset="30"]').evaluate(b=>b.click());
+    assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"30");
+    await page.locator('#dayStrip [data-offset="0"]').evaluate(b=>b.click());
+    await page.locator(".match-row.is-live .ks-live-minute").first().waitFor({timeout:30000});
+    assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"0");
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"0");
     for(const section of ["predict","lockers","highlights","scores"]){
       await page.locator('nav.tabbar [data-nav="'+section+'"]').click();
       await page.locator("#view-"+section).waitFor({state:"visible"});
