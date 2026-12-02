@@ -1,4 +1,4 @@
-name: Public fixture data validation
+name: Public fixtures coverage audit
 on:
   push:
     branches: ['qa/fotmob-connection-2026-12-02']
@@ -7,29 +7,46 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 8
     steps:
-      - name: Validate publicly embedded fixture records
+      - name: Read public fixture pages sequentially
         run: |
           node --input-type=module <<'JS'
-          const r=await fetch("https://www.fotmob.com/leagues/47/fixtures/premier-league",{signal:AbortSignal.timeout(15000),redirect:"error"});
-          console.log("HTTP",r.status);
-          if(!r.ok) process.exit(1);
-          const html=await r.text();
-          const state=html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
-          if(!state) throw Error("No public page state");
-          const p=JSON.parse(state[1]).props.pageProps;
-          console.log("FIXTURE_KEYS",Object.keys(p.fixtures??{}));
-          console.log("DETAILS",JSON.stringify({id:p.details?.id,name:p.details?.name}));
-          const rows=[];
-          function visit(x){if(!x||typeof x!=="object")return;if(x.home&&x.away&&(x.id||x.matchId)){rows.push(x);return}for(const v of Object.values(x))visit(v)}
-          visit(p.fixtures);
-          const sample=m=>({id:m.id??m.matchId,home:m.home?.name,away:m.away?.name,date:m.status?.utcTime??m.utcTime??m.date??m.time,score:m.status?.scoreStr??m.scoreStr,finished:m.status?.finished});
-          const valid=rows.filter(x=>x.home?.name&&x.away?.name);
-          console.log("MATCH_COUNT",rows.length,"NAMED_MATCH_COUNT",valid.length);
-          console.log("SAMPLE",JSON.stringify(valid.slice(0,2).map(sample)));
-          const recent=valid.map(sample).filter(m=>typeof m.date==="string"&&m.date.slice(0,10)>="2026-11-29"&&m.date.slice(0,10)<="2026-12-05");
-          console.log("CURRENT_WINDOW_COUNT",recent.length,"CURRENT_SAMPLE",JSON.stringify(recent.slice(0,4)));
-          console.log("TABLE_KEYS",Object.keys(p.table??{}),"STATS_KEYS",Object.keys(p.stats??{}));
-          if(!valid.length) process.exit(2);
+          const targets=[{"key":"egy","id":519,"country":"EGY","name":"Premier League","slug":"premier-league"},{"key":"egylc","id":10270,"country":"EGY","name":"League Cup","slug":"league-cup"},{"key":"egycup","id":9941,"country":"EGY","name":"Egypt Cup","slug":"egypt-cup"},{"key":"egysuper","id":10314,"country":"EGY","name":"Super Cup","slug":"super-cup"},{"key":"tur.1","id":71,"country":"TUR","name":"Süper Lig","slug":"super-lig"},{"key":"uae","id":538,"country":"UAE","name":"Pro League","slug":"pro-league"},{"key":"usa.1","id":130,"country":"USA","name":"MLS","slug":"mls"},{"key":"eng.1","id":47,"country":"ENG","name":"Premier League","slug":"premier-league"},{"key":"esp.1","id":87,"country":"ESP","name":"LaLiga","slug":"laliga"},{"key":"ita.1","id":55,"country":"ITA","name":"Serie A","slug":"serie-a"},{"key":"ger.1","id":54,"country":"GER","name":"Bundesliga","slug":"bundesliga"},{"key":"fra.1","id":53,"country":"FRA","name":"Ligue 1","slug":"ligue-1"},{"key":"ksa.1","id":536,"country":"KSA","name":"Saudi Pro League","slug":"saudi-pro-league"},{"key":"uefa.champions","id":42,"country":"INT","name":"Champions League","slug":"champions-league"},{"key":"uefa.europa","id":73,"country":"INT","name":"Europa League","slug":"europa-league"},{"key":"uefa.europa.conf","id":10216,"country":"INT","name":"Conference League","slug":"conference-league"},{"key":"afc.champions","id":525,"country":"INT","name":"AFC Champions League Elite","slug":"afc-champions-league-elite"},{"key":"caf.champions","id":526,"country":"INT","name":"CAF Champions League","slug":"caf-champions-league"},{"key":"caf.confed","id":9468,"country":"INT","name":"CAF Confed Cup","slug":"caf-confed-cup"},{"key":"caf.supercup","id":9467,"country":"INT","name":"CAF Super Cup","slug":"caf-super-cup"},{"key":"eng.fa","id":132,"country":"ENG","name":"FA Cup","slug":"fa-cup"},{"key":"esp.copa_del_rey","id":138,"country":"ESP","name":"Copa del Rey","slug":"copa-del-rey"},{"key":"ita.coppa_italia","id":141,"country":"ITA","name":"Coppa Italia","slug":"coppa-italia"},{"key":"ksa.kings.cup","id":9942,"country":"KSA","name":"King's Cup","slug":"kings-cup"},{"key":"fifa.world","id":77,"country":"INT","name":"World Cup","slug":"world-cup"},{"key":"caf.nations","id":289,"country":"INT","name":"Africa Cup of Nations","slug":"africa-cup-of-nations"},{"key":"uefa.euro","id":50,"country":"INT","name":"EURO","slug":"euro"},{"key":"afc.asian.cup","id":290,"country":"INT","name":"Asian Cup","slug":"asian-cup"},{"key":"conmebol.america","id":44,"country":"INT","name":"Copa America","slug":"copa-america"},{"key":"eng.league_cup","id":133,"country":"ENG","name":"EFL Cup","slug":"efl-cup"},{"key":"fifa.worldq.caf","id":10196,"country":"INT","name":"World Cup Qualification CAF","slug":"world-cup-qualification-caf"},{"key":"fifa.worldq.uefa","id":10195,"country":"INT","name":"World Cup Qualification UEFA","slug":"world-cup-qualification-uefa"},{"key":"fifa.worldq.afc","id":10197,"country":"INT","name":"World Cup Qualification AFC","slug":"world-cup-qualification-afc"},{"key":"fifa.worldq.conmebol","id":10199,"country":"INT","name":"World Cup Qualification CONMEBOL","slug":"world-cup-qualification-conmebol"},{"key":"arab.cup","id":10242,"country":"INT","name":"FIFA Arab Cup","slug":"fifa-arab-cup"},{"key":"uefa.nations.a","id":9806,"country":"INT","name":"UEFA Nations League A","slug":"uefa-nations-league-a"},{"key":"uefa.nations.b","id":9807,"country":"INT","name":"UEFA Nations League B","slug":"uefa-nations-league-b"},{"key":"uefa.nations.c","id":9808,"country":"INT","name":"UEFA Nations League C","slug":"uefa-nations-league-c"},{"key":"uefa.nations.d","id":9809,"country":"INT","name":"UEFA Nations League D","slug":"uefa-nations-league-d"}];
+          const results=[];
+          for(const t of targets){
+            let out={key:t.key,id:t.id};
+            try{
+              const r=await fetch("https://www.fotmob.com/leagues/"+t.id+"/fixtures/"+t.slug,{signal:AbortSignal.timeout(12000),redirect:"follow"});
+              out.http=r.status;
+              if([401,403,429].includes(r.status)){out.result="access declined; stop";results.push(out);console.log("AUDIT",JSON.stringify(out));break}
+              if(!r.ok){out.result="unavailable";}
+              else if(!r.headers.get("content-type")?.includes("text/html")){out.result="not HTML";}
+              else{
+                const html=await r.text();
+                const state=html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+                if(!state){out.result="no embedded public data";}
+                else{
+                  const p=JSON.parse(state[1]).props?.pageProps??{};
+                  const d=p.details??{};
+                  out.name=d.name;out.season=d.selectedSeason??d.latestSeason;out.latest=d.latestSeason;out.identity=Number(d.id)===t.id;
+                  const all=Array.isArray(p.fixtures?.allMatches)?p.fixtures.allMatches:[];
+                  const valid=all.filter(x=>x?.id&&x.home?.name&&x.away?.name&&x.status?.utcTime);
+                  const dates=valid.map(x=>x.status.utcTime).sort();
+                  out.matches=all.length;out.valid=valid.length;out.unique=new Set(valid.map(x=>String(x.id))).size;out.first=dates[0];out.last=dates.at(-1);
+                  out.window=dates.filter(x=>x.slice(0,10)>="2026-11-29"&&x.slice(0,10)<="2026-12-05").length;
+                  out.finished=valid.filter(x=>x.status.finished===true).length;out.scored=valid.filter(x=>x.status.scoreStr).length;
+                  out.tables=Array.isArray(p.table)?p.table.length:0;
+                  out.playerStats=Array.isArray(p.stats?.players)?p.stats.players.length:0;
+                  out.teamStats=Array.isArray(p.stats?.teams)?p.stats.teams.length:0;
+                  out.topRatings=Array.isArray(p.overview?.topPlayers?.byRating?.players)?p.overview.topPlayers.byRating.players.length:0;
+                  out.result=out.identity&&out.valid>0&&out.valid===out.unique?"fixtures verified":"needs review";
+                }
+              }
+            }catch(e){out.result="request or parsing error";out.error=String(e.message).slice(0,160)}
+            results.push(out);console.log("AUDIT",JSON.stringify(out));
+            await new Promise(r=>setTimeout(r,1100));
+          }
+          console.log("SUMMARY",JSON.stringify({planned:targets.length,checked:results.length,verified:results.filter(x=>x.result==="fixtures verified").length,rows:results.reduce((n,x)=>n+(x.valid||0),0)}));
+          if(results.length!==targets.length||results.some(x=>x.result!=="fixtures verified"))process.exitCode=1;
           JS
