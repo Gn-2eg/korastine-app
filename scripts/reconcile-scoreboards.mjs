@@ -1,0 +1,57 @@
+// Reconcile duplicate provider IDs across daily snapshots, without altering observation timestamps.
+import fs from "node:fs/promises";
+import path from "node:path";
+const state=e=>e.status?.type?.state;
+const placeholder=e=>/\b(?:TBD|TBA|TBC)\b|if necessary/i.test([e.status?.type?.detail,e.status?.type?.shortDetail].join(" "))||e.ifNecessary===true||e.competitions?.[0]?.ifNecessary===true;
+function identity(e){
+ const teams=e.competitions?.[0]?.competitors;
+ if(!Array.isArray(teams)||teams.length!==2)return null;
+ const ids=["home","away"].map(side=>{const t=teams.find(x=>x.homeAway===side)?.team;return t&&/^\d+$/.test(String(t.id))&&!/\b(?:TBD|TBA|TBC)\b/i.test(t.displayName||"")?String(t.id):null});
+ return ids.every(Boolean)&&ids[0]!==ids[1]?ids.join("|"):null;
+}
+export function reconcileSnapshots(snapshots,now=Date.now()){
+ const index=new Map(),dirty=new Set(),removed=[],unresolved=[];
+ for(const snap of snapshots){
+  for(const [comp,board] of Object.entries(snap.data.boards??{})){
+   if(!Number.isFinite(board?.at)||board.at>now+120000||!Array.isArray(board.events))continue;
+   for(const event of board.events){
+    if(!/^\d+$/.test(String(event.id??""))||!Number.isFinite(Date.parse(event.date)))continue;
+    const key=comp+"|"+event.id, group=index.get(key)||[];
+    group.push({snap,comp,board,event});index.set(key,group);
+   }
+  }
+ }
+ for(const [key,rows] of index){
+  if(rows.length<2)continue;
+  const id=identity(rows[0].event);
+  // Do not remove played/live matches, unknown teams, conflicting identities, or past fixtures.
+  if(!id||rows.some(x=>identity(x.event)!==id||state(x.event)!=="pre"||Date.parse(x.event.date)<now)){unresolved.push({key,reason:"identity/status/date conflict"});continue}
+  const ranked=rows.slice().sort((a,b)=>Number(placeholder(a.event))-Number(placeholder(b.event))||b.board.at-a.board.at);
+  const best=ranked[0],second=ranked[1];
+  if(placeholder(best.event)||(!placeholder(second.event)&&best.board.at===second.board.at)){unresolved.push({key,reason:"no decisive observation"});continue}
+  for(const x of ranked.slice(1)){
+   // An explicitly scheduled observation outranks an old placeholder; otherwise require newer data.
+   if(!placeholder(x.event)&&best.board.at<=x.board.at){unresolved.push({key,reason:"non-older competing observation"});continue}
+   x.board.events=x.board.events.filter(e=>e!==x.event);
+   dirty.add(x.snap);
+   removed.push({key,from:x.snap.data.day,to:best.snap.data.day,date:best.event.date,provisional:true});
+  }
+ }
+ return {dirty:[...dirty],removed,unresolved};
+}
+export async function reconcileScoreboards(dir="scoreboards",now=Date.now()){
+ const snapshots=[];
+ for(const name of (await fs.readdir(dir)).filter(x=>/^\d{8}\.json$/.test(x))){
+  const file=path.join(dir,name);
+  const data=JSON.parse(await fs.readFile(file,"utf8"));
+  if(data.day!==name.slice(0,8)||!data.boards)throw Error("Invalid scoreboard "+name);
+  snapshots.push({file,data});
+ }
+ const result=reconcileSnapshots(snapshots,now);
+ for(const snap of result.dirty){
+  const tmp=snap.file+".reconcile.tmp";
+  await fs.writeFile(tmp,JSON.stringify(snap.data)+"\n");
+  await fs.rename(tmp,snap.file);
+ }
+ return {files:result.dirty.length,removed:result.removed,unresolved:result.unresolved};
+}
