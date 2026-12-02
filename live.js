@@ -27,7 +27,11 @@ function KSBoard(league,day){
  if(b)return b;
  return direct().catch(function(){return server()})});
  var task=server().catch(function(){return direct()});
- return task.catch(function(err){return KSReadBoard(day).then(function(v){var b=fromSnapshot(v),age=b?Date.now()-b.at:Infinity;
+ return task.then(function(v){
+ if(past&&v&&Array.isArray(v.events)&&v.events.length===0)return KSReadBoard(day).then(function(sv){var b=fromSnapshot(sv);
+ if(b&&b.events.length)return Object.assign({},b,{ksStale:true});
+ return v});
+ return v}).catch(function(err){return KSReadBoard(day).then(function(v){var b=fromSnapshot(v),age=b?Date.now()-b.at:Infinity;
  if(b&&(past||age<21600000))return Object.assign({},b,{ksStale:true});
  throw err})})
 }
