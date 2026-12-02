@@ -11,15 +11,21 @@ export function normalizeEgypt(raw,comp,now=Date.now()){
  const seen=new Set(),matches=[];
  for(const m of rows){const id=String(m?.id||""),s=m?.status||{},date=Date.parse(s.utcTime),hn=str(m?.home?.name),an=str(m?.away?.name),hid=String(m?.home?.id||""),aid=String(m?.away?.id||"");
  if(!/^\d+$/.test(id)||seen.has(id)||!/^\d+$/.test(hid)||!/^\d+$/.test(aid)||hid===aid||!hn||!an||!Number.isFinite(date)||date<now-33*86400000||date>now+33*86400000)continue;
- // Only this MLS fixture is independently confirmed by the club; kickoff is still TBD.
- if(comp==="usa.1"&&(id!=="6833961"||hid!=="1323940"||aid!=="722265"||!s.utcTime.startsWith("2026-12-06")||s.started||s.finished||s.cancelled))continue;
+ // Official MLS schedule, 2026-11-30. Only independently corroborated named fixtures.
+ const confirmedMLS={
+ "6833961":["Charlotte FC","FC Cincinnati","2026-12-06T17:00:00Z"],
+ "6833996":["New England Revolution","Philadelphia Union","2026-12-03T00:00:00Z"],
+ "6833997":["St. Louis City","Los Angeles FC","2026-12-03T01:30:00Z"],
+ "6833998":["San Jose Earthquakes","Houston Dynamo FC","2026-12-03T03:00:00Z"]
+ };
+ if(comp==="usa.1"){const verified=confirmedMLS[id];if(!verified||hn!==verified[0]||an!==verified[1]||date!==Date.parse(verified[2])||s.cancelled)continue;}
  let status="upcoming",hs=null,as=null;const reason=String(s.reason?.short||"").toUpperCase(),score=/^(\d+)\s*-\s*(\d+)$/.exec(String(s.scoreStr||""));
  if(s.cancelled===true)status=/POSTP|PST|PP/.test(reason)?"pp":"cancelled";
  else if(s.awarded===true)status="awarded";
  else if(s.finished===true){if(!score)continue;status="ft";hs=Number(score[1]);as=Number(score[2])}
  else if(s.started===true){if(!score)continue;status="live";hs=Number(score[1]);as=Number(score[2])}
  else if(date<now-3*3600000)continue;
- if(comp==="usa.1")status="timeTbd";
+
  if((hs!==null&&(!Number.isSafeInteger(hs)||hs>99))||(as!==null&&(!Number.isSafeInteger(as)||as>99)))continue;
  seen.add(id);
  matches.push({comp,source:"fotmob",sourceId:"fotmob:"+id,fotmobId:id,date,home:league[2]?hn:aliases[hn]||hn,away:league[2]?an:aliases[an]||an,homeRaw:league[2]?hn:aliases[hn]||hn,awayRaw:league[2]?an:aliases[an]||an,providerHomeId:hid,providerAwayId:aid,homeLogo:"https://images.fotmob.com/image_resources/logo/teamlogo/"+hid+".png",awayLogo:"https://images.fotmob.com/image_resources/logo/teamlogo/"+aid+".png",status,hs,as,minute:"",detail:str(String(m.roundName||""))});
