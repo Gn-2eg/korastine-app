@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 // links as marked-saved data; live sources reconcile in place. Goal details stay
 // on-demand via KSGoalDetails, so no feature is lost.
 export function slimBoards(v,urlMap){
- const loc=u=>u&&urlMap&&urlMap[u]?urlMap[u]:u;
+ const loc=u=>{if(!u||!urlMap||!urlMap[u])return u;const v=urlMap[u];const m=/^logos\/mirror\/([a-f0-9]{24})\.(?:png|webp|jpg)$/.exec(v);return m?"logos/thumb-v1/"+m[1]+".webp":v};
  const boards={};
  for(const [lg,b] of Object.entries(v.boards||{})){
   if(!b||!Array.isArray(b.events)||!Number.isFinite(b.at))continue;
