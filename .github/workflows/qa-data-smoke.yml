@@ -1,14 +1,19 @@
-name: Complementary coverage and MLS safety audit
+name: Public source integration safety audit
 on:
   push:
     branches: ['qa/fotmob-connection-2026-12-02']
-    paths: ['scripts/qa-complementary-coverage.mjs']
+    paths:
+      - '.github/workflows/qa-data-smoke.yml'
+      - 'scripts/public-page-reader.mjs'
+      - 'scripts/qa-public-integration.mjs'
+      - 'scripts/fetch-egypt-fixtures.mjs'
+      - 'scripts/fetch-fotmob.mjs'
 permissions:
   contents: read
 jobs:
-  probe:
+  integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,7 +21,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Inspect missing match fields and corroborate MLS fixtures
+      - name: Existing normalization and safety regressions
         run: |
-          node --check scripts/qa-complementary-coverage.mjs
-          node scripts/qa-complementary-coverage.mjs
+          node --check scripts/public-page-reader.mjs
+          node --check scripts/fetch-egypt-fixtures.mjs
+          node --check scripts/fetch-fotmob.mjs
+          node scripts/qa-fotmob.mjs
+          node scripts/qa-public-integration.mjs
+      - name: Regional refresh in disposable checkout
+        run: |
+          node scripts/fetch-egypt-fixtures.mjs
+          node scripts/qa-regional-fixtures.mjs
+          git diff --stat
+      - name: Competition refresh in temporary directory
+        run: node scripts/qa-public-integration.mjs --competition
