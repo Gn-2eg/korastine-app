@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "v138-thumbslim";
+const CACHE = PREFIX + "v138-savedata-status";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -13,7 +13,7 @@ const SHELL = [
   "./predict.js?v=134",
   "./highlights.js?v=124",
   "./lockers.js?v=99",
-  "./app.js?v=232",
+  "./app.js?v=233",
   "./mc.css?v=10",
   "./mc.js?v=16",
   "./manifest.webmanifest",
