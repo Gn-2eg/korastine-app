@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import {assertSafeReplacement} from "./fixture-safety.mjs";
+import {reconcileScoreboards} from "./reconcile-scoreboards.mjs";
 export const leagues=["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","ita.1","ger.1","fra.1","tur.1","uefa.europa","uefa.europa.conf","caf.champions","caf.confed","afc.champions","fifa.world","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","caf.nations","uefa.euro","conmebol.america","afc.asian.cup","uefa.nations","fifa.friendly","eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","usa.1"];
 const initial=process.env.KS_INITIAL==="1",now=new Date(),days=[],targets=process.env.KS_REPAIR_BOARDS?new Set(JSON.parse(process.env.KS_REPAIR_BOARDS)):null;
 const key=d=>d.toISOString().slice(0,10).replaceAll("-","");
@@ -34,5 +35,7 @@ for(const {day,offset} of days){
  if(todo.length&&covered)await fs.writeFile(path,JSON.stringify({day,boards})+"\n");
  console.log("DAY_SNAPSHOT",day,covered,leagues.reduce((n,l)=>n+(boards[l]?.events?.length||0),0));
 }
+const reconciliation=await reconcileScoreboards("scoreboards");
+console.log("CROSS_DAY_RECONCILIATION",JSON.stringify(reconciliation));
 console.log("SNAPSHOT_REFRESH",JSON.stringify({days:days.length,ok,errors,missing}));
 if(initial&&missing||!ok&&errors||targets&&errors)process.exitCode=1;
