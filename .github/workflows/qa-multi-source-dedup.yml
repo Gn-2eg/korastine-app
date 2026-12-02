@@ -7,6 +7,9 @@ on:
       - 'scripts/qa-multi-source-dedup.mjs'
       - 'live.js'
       - 'app.js'
+      - 'scripts/reconcile-scoreboards.mjs'
+      - 'scripts/qa-reconcile-scoreboards.mjs'
+      - 'scripts/fetch-scoreboards.mjs'
 permissions:
   contents: read
 jobs:
@@ -27,3 +30,5 @@ jobs:
           node scripts/qa-multi-source-dedup.mjs
           node scripts/qa-day-consistency.mjs
           node scripts/qa-team-identity.mjs
+          node --check scripts/fetch-scoreboards.mjs
+          node scripts/qa-reconcile-scoreboards.mjs
