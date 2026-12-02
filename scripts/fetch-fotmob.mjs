@@ -45,13 +45,14 @@ let ratingRequests=0;
 async function saveMatchRatings(raw,m,key,dir){
  const dest=dir+"/matches."+key+".json";let prior;try{prior=JSON.parse(await fs.readFile(dest,"utf8"))}catch{}
  const now=Date.now(),rows=(prior?.competition===key&&Array.isArray(prior.matches)?prior.matches:[]).filter(r=>r.competition===key&&r.date>=now-30*86400000&&r.date<=now);
- const seen=new Set(rows.map(r=>r.id));const candidates=(raw.fixtures?.allMatches||[]).filter(x=>x?.status?.finished===true&&Date.parse(x.status.utcTime)>=now-3*86400000&&Date.parse(x.status.utcTime)<=now&&!seen.has(String(x.id))).sort((a,b)=>Date.parse(b.status.utcTime)-Date.parse(a.status.utcTime)).slice(0,8);
+ const seen=new Set(rows.map(r=>r.id));const beforeCount=rows.length;const candidates=(raw.fixtures?.allMatches||[]).filter(x=>x?.status?.finished===true&&Date.parse(x.status.utcTime)>=now-3*86400000&&Date.parse(x.status.utcTime)<=now&&!seen.has(String(x.id))).sort((a,b)=>Date.parse(b.status.utcTime)-Date.parse(a.status.utcTime)).slice(0,8);
  for(const fixture of candidates){if(ratingRequests>=80)break;ratingRequests++;try{rows.push(normalizeMatchRatings(await reader.match(fixture),m,fixture,key));}catch(e){console.log("MATCH_RATING_SKIP",key,fixture.id,e.message)}}
- if(rows.length){const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify({source:"FotMob",competition:key,at:now,matches:rows})+"\n");await fs.rename(tmp,dest);console.log("MATCH_RATING_COUNT",key,rows.length)}
+ if(rows.length>beforeCount){const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify({source:"FotMob",competition:key,at:now,matches:rows})+"\n");await fs.rename(tmp,dest);console.log("MATCH_RATING_COUNT",key,rows.length)}
 }
-async function main(){
- const dir="provider-data";await fs.mkdir(dir,{recursive:true});let ok=0;
- for(const [key,m] of Object.entries(mapping)){try{
+export async function main({targets=null,dir="provider-data"}={}){
+ await fs.mkdir(dir,{recursive:true});let ok=0;
+ const entries=Object.entries(mapping).filter(([key])=>!targets||targets.includes(key));
+ for(const [key,m] of entries){try{
  const raw=await read(m);const data=normalize(raw,key);const dest=dir+"/"+key+".json";let prior;try{prior=JSON.parse(await fs.readFile(dest,"utf8"))}catch{}
  const availableIndex=data.availableSeasons.indexOf(data.season);const past=availableIndex>=0?data.availableSeasons.slice(availableIndex+1,availableIndex+3):[];data.past=[];for(const previous of past){
   const cached=[...(Array.isArray(prior?.past)?prior.past:[]),prior?.previous].find(s=>s?.season===previous&&s.competition===key&&s.providerId===m.id);if(cached&&Array.isArray(cached.ratings)&&Array.isArray(cached.stats)&&cached.stats.length>=Math.min(5,data.stats.length))data.past.push(cached);
@@ -59,11 +60,11 @@ async function main(){
  }
  if(data.past.length)data.previous=data.past[0];
  if(prior?.season===data.season&&prior?.totw?.players?.length===11)data.totw=prior.totw;
- if(prior?.season===data.season&&((prior.ratings?.length??0)>data.ratings.length||(prior.stats?.length??0)>data.stats.length||(prior.past?.length??0)>data.past.length)){console.log("PRESERVE_RICHER_SNAPSHOT",key,"current public page has less coverage");continue}
  try{await saveMatchRatings(raw,m,key,dir)}catch(e){console.log("MATCH_RATING_ERROR",key,e.message)}
+ if(prior?.season===data.season&&((prior.ratings?.length??0)>data.ratings.length||(prior.stats?.length??0)>data.stats.length||(prior.past?.length??0)>data.past.length||(prior.history?.length??0)>data.history.length)){console.log("PRESERVE_RICHER_SNAPSHOT",key,"current public page has less coverage");continue}
  const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify(data)+"\n");await fs.rename(tmp,dest);
  console.log("FOTMOB_VALIDATED",key,data.season,"ratings",data.ratings.length,"stats",data.stats.length,"history",data.history.length,"previous",data.previous?.season||"unavailable");ok++;
  }catch(e){console.log("FOTMOB_SKIP",key,e.message)}}
- if(!ok)process.exitCode=1;console.log("FOTMOB_COVERAGE",ok,Object.keys(mapping).length);
+ if(!ok)process.exitCode=1;console.log("FOTMOB_COVERAGE",ok,entries.length);return {ok,total:entries.length};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();
