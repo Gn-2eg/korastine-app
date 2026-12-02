@@ -1,10 +1,12 @@
 import fs from "node:fs/promises";
 import {assertSafeReplacement} from "./fixture-safety.mjs";
+import {slimBoards} from "./build-slim-boards.mjs";
 export const leagues=["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","ita.1","ger.1","fra.1","tur.1","uefa.europa","uefa.europa.conf","caf.champions","caf.confed","afc.champions","fifa.world","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","caf.nations","uefa.euro","conmebol.america","afc.asian.cup","uefa.nations","fifa.friendly","eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","usa.1"];
 const initial=process.env.KS_INITIAL==="1",now=new Date(),days=[],targets=process.env.KS_REPAIR_BOARDS?new Set(JSON.parse(process.env.KS_REPAIR_BOARDS)):null;
 const key=d=>d.toISOString().slice(0,10).replaceAll("-","");
 for(let offset=-32;offset<=32;offset++){const d=new Date(now);d.setUTCDate(d.getUTCDate()+offset);days.push({day:key(d),offset})}
 await fs.mkdir("scoreboards",{recursive:true});
+await fs.mkdir("scoreboards-slim",{recursive:true});
 let errors=0,ok=0,missing=0;
 for(const {day,offset} of days){
  const path="scoreboards/"+day+".json";let prior;
@@ -31,7 +33,7 @@ for(const {day,offset} of days){
  }}));
  const covered=leagues.filter(l=>Array.isArray(boards[l]?.events)&&Number.isFinite(boards[l]?.at)).length;
  missing+=leagues.length-covered;
- if(todo.length&&covered)await fs.writeFile(path,JSON.stringify({day,boards})+"\n");
+ if(todo.length&&covered){await fs.writeFile(path,JSON.stringify({day,boards})+"\n");await fs.writeFile("scoreboards-slim/"+day+".json",JSON.stringify(slimBoards({day,boards}))+"\n")}
  console.log("DAY_SNAPSHOT",day,covered,leagues.reduce((n,l)=>n+(boards[l]?.events?.length||0),0));
 }
 console.log("SNAPSHOT_REFRESH",JSON.stringify({days:days.length,ok,errors,missing}));
