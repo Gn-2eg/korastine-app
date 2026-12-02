@@ -1,0 +1,29 @@
+name: Multi-source duplicate regression
+on:
+  push:
+    branches: ['qa/fotmob-connection-2026-12-02']
+    paths:
+      - '.github/workflows/qa-multi-source-dedup.yml'
+      - 'scripts/qa-multi-source-dedup.mjs'
+      - 'live.js'
+      - 'app.js'
+permissions:
+  contents: read
+jobs:
+  dedup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate syntax and duplicate safety
+        run: |
+          node --check live.js
+          node --check app.js
+          node scripts/qa-multi-source-dedup.mjs
+          node scripts/qa-day-consistency.mjs
+          node scripts/qa-team-identity.mjs
