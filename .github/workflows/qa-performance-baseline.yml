@@ -2,7 +2,7 @@ name: KORASTINE comparative mobile performance
 on:
   push:
     branches: ['qa/performance-baseline-2026-11-30','qa/performance-refactor-v137-2026-11-30','qa/performance-v138-2026-12-02']
-    paths: ['scripts/qa-performance-baseline.mjs','.github/workflows/qa-performance-baseline.yml','scripts/build-logo-thumbs.py','app.js','live.js']
+    paths: ['scripts/qa-performance-baseline.mjs','.github/workflows/qa-performance-baseline.yml','scripts/build-logo-thumbs.py','scripts/build-slim-boards.mjs','app.js','live.js','scoreboards-slim/**']
   workflow_dispatch:
 permissions:
   contents: read
