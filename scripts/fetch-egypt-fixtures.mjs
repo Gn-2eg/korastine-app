@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import {createPublicReader} from "./public-page-reader.mjs";
 import {assertSafeReplacement} from "./fixture-safety.mjs";
 import {pathToFileURL} from "node:url";
 export const leagues={egy:[519,"Premier League"],egylc:[10270,"League Cup"],egycup:[9941,"Egypt Cup"],egysuper:[10314,"Super Cup"],"tur.1":[71,"Süper Lig","TUR"],uae:[538,"Pro League","UAE"],"usa.1":[130,"MLS","USA"]};
@@ -27,10 +28,9 @@ export function normalizeEgypt(raw,comp,now=Date.now()){
 }
 export async function refresh(){
  const file="egypt-fixtures.json";let prior;try{prior=JSON.parse(await fs.readFile(file,"utf8"))}catch{}
- const competitions={...prior?.competitions};let success=0;const targets=process.env.KS_REPAIR_REGIONAL?new Set(JSON.parse(process.env.KS_REPAIR_REGIONAL)):null;
- for(const [comp,[id]] of Object.entries(leagues)){if(targets&&!targets.has(comp))continue;try{
- const res=await fetch("https://www.fotmob.com/api/data/leagues?id="+id,{headers:{accept:"application/json"},signal:AbortSignal.timeout(12000),redirect:"error"});if(!res.ok||!(res.headers.get("content-type")||"").includes("json"))throw Error("HTTP "+res.status);
- const data=normalizeEgypt(await res.json(),comp);const old=prior?.competitions?.[comp];
+ const competitions={...prior?.competitions};const reader=createPublicReader();let success=0;const targets=process.env.KS_REPAIR_REGIONAL?new Set(JSON.parse(process.env.KS_REPAIR_REGIONAL)):null;
+ for(const [comp,[id,name,country="EGY"]] of Object.entries(leagues)){if(targets&&!targets.has(comp))continue;try{
+ const data=normalizeEgypt(await reader.league({id,name,country}),comp);const old=prior?.competitions?.[comp];
  if(!data.matches.length&&old?.matches?.some(m=>m.date>=Date.now()&&m.date<=Date.now()+33*86400000)&&old.season===data.season)throw Error("unexpected empty season snapshot");
  if(old?.season===data.season)assertSafeReplacement(old.matches,data.matches,{id:m=>m.sourceId,status:m=>m.status,retain:m=>m.date>=Date.now()-32*86400000&&m.date<=Date.now()+32*86400000&&(m.status!=="timeTbd"&&!(m.status==="upcoming"&&m.date<Date.now()-3*3600000)),terminal:v=>v==="ft"||v==="awarded"||v==="cancelled",active:v=>v==="upcoming"||v==="live"});
  competitions[comp]=data;success++;console.log("EGYPT_FIXTURES",comp,data.season,data.matches.length);
