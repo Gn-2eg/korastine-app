@@ -1,8 +1,8 @@
-name: Isolated public data adapter validation
+name: Complementary coverage and MLS safety audit
 on:
   push:
     branches: ['qa/fotmob-connection-2026-12-02']
-    paths: ['scripts/qa-public-page-adapter.mjs']
+    paths: ['scripts/qa-complementary-coverage.mjs']
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate adapter and compare candidate snapshots without saving
+      - name: Inspect missing match fields and corroborate MLS fixtures
         run: |
-          node --check scripts/qa-public-page-adapter.mjs
-          node scripts/qa-public-page-adapter.mjs
+          node --check scripts/qa-complementary-coverage.mjs
+          node scripts/qa-complementary-coverage.mjs
