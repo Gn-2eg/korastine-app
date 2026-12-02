@@ -6,6 +6,7 @@ on:
       - '.github/workflows/qa-data-smoke.yml'
       - 'scripts/public-page-reader.mjs'
       - 'scripts/qa-public-integration.mjs'
+      - 'scripts/qa-regional-fixtures.mjs'
       - 'scripts/fetch-egypt-fixtures.mjs'
       - 'scripts/fetch-fotmob.mjs'
 permissions:
