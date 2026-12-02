@@ -1,4 +1,4 @@
-name: Public match details and freshness audit
+name: Public match field validation and live readiness
 on:
   push:
     branches: ['qa/fotmob-connection-2026-12-02']
@@ -9,38 +9,65 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: Inspect public match pages and daily schedules
+      - name: Validate match content and check current live status
         run: |
           node --input-type=module <<'JS'
-          const urls=[
-            ["finished","https://www.fotmob.com/matches/liverpool-vs-everton/2hagld"],
-            ["upcoming","https://www.fotmob.com/matches/manchester-city-vs-leeds-united/2d8203"],
-            ["yesterday","https://www.fotmob.com/?date=20261201"],
-            ["today","https://www.fotmob.com/?date=20261202"],
-            ["tomorrow","https://www.fotmob.com/?date=20261203"]
-          ];
-          function info(x){return Array.isArray(x)?{length:x.length}:x&&typeof x==="object"?{keys:Object.keys(x).slice(0,30)}:{type:typeof x,value:typeof x==="boolean"?x:undefined}}
-          for(const [kind,url] of urls){
-            try{
-              const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
-              console.log("HTTP",kind,r.status);
-              if([401,403,429].includes(r.status))break;
-              if(!r.ok)continue;
-              const html=await r.text();
-              const s=html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
-              if(!s){console.log("NO_STATE",kind);continue}
-              const p=JSON.parse(s[1]).props?.pageProps??{};
-              console.log("PAGE",kind,JSON.stringify({bytes:Buffer.byteLength(html),keys:Object.keys(p)}));
-              if(kind==="finished"||kind==="upcoming"){
-                const m=p.matchDetails??p.data??p;
-                const c=m.content??{};
-                console.log("MATCH",kind,JSON.stringify({general:m.general,header:m.header?{teams:m.header.teams,status:m.header.status}:undefined,contentKeys:Object.keys(c),matchFacts:info(c.matchFacts),lineup:info(c.lineup),stats:info(c.stats),h2h:info(c.h2h??c.headToHead),playerStats:info(c.playerStats),events:info(c.matchFacts?.events),factsKeys:Object.keys(c.matchFacts??{})}).slice(0,10000));
-                for(const [k,v] of Object.entries(c))if(/lineup|stat|h2h|event|rating/i.test(k))console.log("FIELD",kind,k,JSON.stringify(info(v)));
-              }else{
-                const groups=p.leagues??p.matches??p.data?.leagues;
-                console.log("DAILY",kind,JSON.stringify({date:p.date??p.selectedDate,groups:info(groups),first:Array.isArray(groups)?info(groups[0]):null,matchCounts:Array.isArray(groups)?groups.reduce((n,g)=>n+(Array.isArray(g.matches)?g.matches.length:0),0):null}));
-              }
-            }catch(e){console.log("ERROR",kind,String(e.message).slice(0,160))}
-            await new Promise(r=>setTimeout(r,1500));
+          let failed=false,denied=false;
+          async function page(label,url){
+            if(denied)return null;
+            const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+            console.log("HTTP",label,r.status);
+            if([401,403,429].includes(r.status)){denied=true;return null}
+            if(!r.ok)return null;
+            const html=await r.text();
+            const s=html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+            if(!s)return null;
+            return JSON.parse(s[1]).props?.pageProps??null;
           }
+          const wait=()=>new Promise(r=>setTimeout(r,1500));
+          const log=(k,v)=>console.log(k,JSON.stringify(v));
+          const finite=x=>typeof x==="number"&&Number.isFinite(x);
+          const a=x=>Array.isArray(x)?x:[];
+          const p=await page("finished","https://www.fotmob.com/matches/liverpool-vs-everton/2hagld");
+          if(p){
+            const c=p.content??{},g=p.general??{},status=p.header?.status??{};
+            const ev=a(c.matchFacts?.events?.events);
+            log("EVENTS",{count:ev.length,sample:ev.slice(0,4).map(e=>({type:e.type,time:e.time,player:e.nameStr??e.player?.name,isHome:e.isHome,score:e.newScore})),goals:ev.filter(e=>String(e.type).toLowerCase()==="goal").map(e=>({time:e.time,score:e.newScore,ownGoal:e.ownGoal})),score:status.scoreStr,finished:status.finished});
+            const lineup=c.lineup??{};
+            for(const side of ["homeTeam","awayTeam"]){
+              const t=lineup[side]??{};
+              const starters=a(t.starters??t.startingXI??t.players);
+              const flat=starters.flat(Infinity);
+              log("LINEUP",{side,keys:Object.keys(t),formation:t.formation,starters:flat.length,example:flat.slice(0,1).map(x=>({keys:Object.keys(x??{}),name:x?.name??x?.player?.name,id:x?.id??x?.player?.id,rating:x?.rating??x?.performance?.rating})),substitutes:a(t.subs??t.substitutes).length,lineupType:lineup.lineupType});
+            }
+            const periods=c.stats?.Periods??{};
+            const all=periods.All??periods.all??periods;
+            const statGroups=a(all.stats??all);
+            const statRows=statGroups.flatMap(x=>a(x.stats));
+            log("TEAM_STATS",{periods:Object.keys(periods),groups:statGroups.length,rows:statRows.length,samples:statRows.slice(0,7).map(x=>({title:x.title,key:x.key,stats:x.stats,type:x.type}))});
+            const playerRows=Object.entries(c.playerStats??{});
+            log("PLAYER_STATS",{count:playerRows.length,example:playerRows.slice(0,2).map(([id,x])=>({id,keys:Object.keys(x),name:x.name,rating:x.rating??x.stats?.rating,statsGroups:Array.isArray(x.stats)?x.stats.length:null}))});
+            const shots=a(c.shotmap?.shots??c.shotmap);
+            log("SHOTMAP",{count:shots.length,withXg:shots.filter(x=>finite(x.expectedGoals)).length,sample:shots.slice(0,1).map(x=>({eventType:x.eventType,minute:x.min,xg:x.expectedGoals,player:x.playerName}))});
+            const h=c.h2h??{};
+            log("H2H",{summary:h.summary,count:a(h.matches).length,sample:a(h.matches).slice(0,2).map(x=>({keys:Object.keys(x),id:x.id??x.matchId,home:x.home?.name,away:x.away?.name,score:x.status?.scoreStr,date:x.status?.utcTime}))});
+            log("MATCH_IDENTITY",{id:g.matchId,home:g.homeTeam?.name,away:g.awayTeam?.name});
+            if(!ev.length||!playerRows.length||!g.finished)failed=true;
+          }else failed=true;
+          await wait();
+          const targets=[["eng.1",47,"premier-league"],["egy",519,"premier-league"],["egylc",10270,"league-cup"],["uae",538,"pro-league"],["tur.1",71,"super-lig"]];
+          const active=[];
+          for(const [key,id,slug] of targets){
+            const q=await page(key,"https://www.fotmob.com/leagues/"+id+"/fixtures/"+slug);
+            if(denied)break;
+            if(!q){failed=true;continue}
+            const rows=a(q.fixtures?.allMatches);
+            const live=rows.filter(x=>x.status?.started&&!x.status?.finished&&!x.status?.cancelled);
+            const next=rows.filter(x=>!x.status?.started&&!x.status?.finished&&Date.parse(x.status?.utcTime)>Date.now()).sort((x,y)=>Date.parse(x.status.utcTime)-Date.parse(y.status.utcTime))[0];
+            log("LIVE_SCAN",{key,rows:rows.length,live:live.length,next:next?{id:next.id,time:next.status.utcTime,home:next.home?.name,away:next.away?.name}:null,liveSample:live.slice(0,1).map(x=>({id:x.id,status:x.status,home:x.home?.name,away:x.away?.name}))});
+            active.push(...live);
+            await wait();
+          }
+          log("SUMMARY",{activeMatches:active.length,scopedLeagues:targets.length,liveMovementVerified:false,denied,checkedAt:new Date().toISOString()});
+          if(failed||denied)process.exitCode=1;
           JS
