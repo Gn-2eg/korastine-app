@@ -1,0 +1,39 @@
+// Enrichment only: never create a fixture or change its identity, score or kickoff.
+const clean=s=>String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const groups={
+ egylc:[["Pyramids","Pyramids FC","بيراميدز"],["Modern Sport FC","Modern Sport","Future FC","مودرن سبورت"],["Ceramica Cleopatra","سيراميكا كليوباترا"],["Ghazl Al Mahalla","Ghazl El Mahalla","Ghazl El Mehalla","غزل المحلة"]],
+ "caf.confed":[["CR Bélouizdad","CR Belouizdad","شباب بلوزداد"],["AS Douanes","Douanes","الجمارك"]]
+};
+const canonicalComp=s=>({"egycap":"egylc","كأس الرابطة المصرية":"egylc","كأس عاصمة مصر":"egylc","كأس الكونفيدرالية الأفريقية":"caf.confed","كأس الكونفيدرالية الإفريقية":"caf.confed"}[s]??s);
+function team(comp,name){
+ const n=clean(name);if(!n||/^(tbd|tba|tbc|unknown|غير محدد)$/.test(n))return null;
+ const group=(groups[comp]??[]).find(g=>g.some(x=>clean(x)===n));
+ return group?clean(group[0]):n;
+}
+function identity(a,b){
+ const comp=canonicalComp(a.comp);
+ return comp===canonicalComp(b.comp)&&Number.isFinite(a.date)&&Number.isFinite(b.date)&&a.date===b.date&&team(comp,a.home)&&team(comp,a.away)&&team(comp,a.home)===team(comp,b.home)&&team(comp,a.away)===team(comp,b.away);
+}
+const valid=v=>typeof v==="string"&&v.trim().length>0&&v.length<=160&&!/[<>]/.test(v)&&!/^(?:unknown|tbd|غير محدد|لا يوجد)$/i.test(v.trim());
+export function enrichExisting(fixtures,observations){
+ const rows=fixtures.map(m=>({...m})),review=[],filled=[];
+ const candidates=new Map();
+ for(const obs of observations){
+  if(!["btolat","winwin"].includes(obs.source))continue;
+  const hits=rows.map((row,i)=>identity(row,obs)?i:-1).filter(i=>i>=0);
+  if(hits.length!==1){review.push({source:obs.source,id:obs.id,reason:hits.length?"ambiguous fixture":"unmatched fixture"});continue;}
+  const i=hits[0],row=rows[i];
+  if(row.status==="ft"&&Number.isInteger(obs.hs)&&Number.isInteger(obs.as)&&(obs.hs!==row.hs||obs.as!==row.as)){review.push({source:obs.source,id:obs.id,reason:"score conflict"});continue}
+  for(const field of ["venue","commentator","channel","referee"]){
+   if(!valid(obs[field]))continue;
+   const key=i+"|"+field,arr=candidates.get(key)??[];
+   arr.push({source:obs.source,value:obs[field].trim(),i,field});candidates.set(key,arr);
+  }
+ }
+ for(const arr of candidates.values()){
+  const {i,field,value}=arr[0],row=rows[i];
+  if(new Set(arr.map(x=>clean(x.value))).size>1||(valid(row[field])&&clean(row[field])!==clean(value))){review.push({id:row.sourceId??row.eid,field,reason:"metadata conflict"});continue}
+  if(!valid(row[field])){row[field]=value;filled.push({id:row.sourceId??row.eid,field,sources:[...new Set(arr.map(x=>x.source))]})}
+ }
+ return {rows,review,filled};
+}
