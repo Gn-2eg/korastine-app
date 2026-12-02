@@ -52,3 +52,17 @@ for(const file of fs.readdirSync("scoreboards").filter(x=>/^\d{8}\.json$/.test(x
 const conflicts=[...boards].filter(([,dates])=>dates.size>1);
 console.log("CROSS_DAY_PASS latest same-ID kickoff, both input orders, terminal status, replay and reversed teams");
 console.log("SNAPSHOT_SCAN",JSON.stringify({occurrences,uniqueIds:boards.size,conflictingKickoffs:conflicts.length,examples:conflicts.slice(0,5).map(([key,dates])=>({key,dates:[...dates].map(x=>new Date(x).toISOString())}))}));
+
+const verifiedDates={"401882758":"2026-12-19T13:00:00Z","401882757":"2026-12-19T15:15:00Z","401882760":"2026-12-19T17:30:00Z","401882762":"2026-12-19T20:00:00Z","401882765":"2026-12-21T20:00:00Z"};
+for(const [id,date] of Object.entries(verifiedDates)){
+ const set=boards.get("esp.1|"+id);
+ assert.ok(set&&set.size===1,"verified LaLiga fixture must have one date "+id);
+ assert.ok(set.has(Date.parse(date)),"wrong verified date "+id);
+ let count=0;
+ for(const file of ["20261219","20261220","20261221"]){
+  const board=JSON.parse(fs.readFileSync("scoreboards/"+file+".json","utf8")).boards["esp.1"];
+  count+=board.events.filter(e=>e.id===id).length;
+ }
+ assert.equal(count,1,"duplicate LaLiga stored row "+id);
+}
+console.log("OFFICIAL_LALIGA_REPAIR_PASS five confirmed fixtures appear exactly once");
