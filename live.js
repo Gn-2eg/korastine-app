@@ -31,8 +31,8 @@ function KSBoard(league,day){
  if(past&&v&&Array.isArray(v.events)&&v.events.length===0)return KSReadBoard(day).then(function(sv){var b=fromSnapshot(sv);
  if(b&&b.events.length)return Object.assign({},b,{ksStale:true});
  return v});
- return v}).catch(function(err){return KSReadBoard(day).then(function(v){var b=fromSnapshot(v),age=b?Date.now()-b.at:Infinity;
- if(b&&(past||age<21600000))return Object.assign({},b,{ksStale:true});
+ return v}).catch(function(err){return KSReadBoard(day).then(function(v){var b=fromSnapshot(v);
+ if(b)return Object.assign({},b,{ksStale:true});
  throw err})})
 }
 function KSBoardRows(a,o){if(!o||!Array.isArray(o.events))throw new Error("Invalid ESPN response");var rows=o.events.map(function(e){var i=(e.competitions||[])[0]||{},n=i.competitors||[],t=n.filter(function(a){return"home"===a.homeAway})[0]||n[0]||{},l=n.filter(function(a){return"away"===a.homeAway})[0]||n[1]||{},s=e.status&&e.status.type||{},g="in"===s.state?"live":"post"===s.state?"ft":"upcoming";return g=KSStatus(s.name,g),{ksStale:!!o.ksStale,ksBoardAt:Number(o.ksBoardAt||o.at)||0,comp:a.id,eid:e.id,source:"espn",sourceId:e.id,date:new Date(e.date).getTime(),home:teamInComp(a.id,t.team&&t.team.displayName),away:teamInComp(a.id,l.team&&l.team.displayName),homeRaw:t.team&&t.team.displayName,awayRaw:l.team&&l.team.displayName,homeId:t.team&&t.team.id,awayId:l.team&&l.team.id,homeLogo:t.team&&t.team.logo||null,awayLogo:l.team&&l.team.logo||null,leagueLogo:o.leagues&&o.leagues[0]&&o.leagues[0].logos&&o.leagues[0].logos[0]&&o.leagues[0].logos[0].href||null,venue:i.venue&&(i.venue.fullName||i.venue.name)||null,hs:KSScore(t.score),as:KSScore(l.score),ph:KSScore(t.shootoutScore),pa:KSScore(l.shootoutScore),status:g,goalIds:KSGoalIds(i.details,t.team&&t.team.id,l.team&&l.team.id,KSScore(t.score),KSScore(l.score)),conditional:i.ifNecessary===true||e.ifNecessary===true||/\bif necessary\b/i.test(String(s.detail||"")+" "+String(s.shortDetail||"")),minute:"live"===g&&e.status.displayClock||"",detail:s.shortDetail||""}});rows.ksStale=!!o.ksStale;return rows}
