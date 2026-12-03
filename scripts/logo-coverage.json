@@ -1,11 +1,7 @@
 {
-  "teams": 652,
-  "covered": 648,
+  "teams": 643,
+  "covered": 640,
   "unresolved": [
-    {
-      "id": "caf.confed:131554",
-      "name": "TBD Away"
-    },
     {
       "id": "usa.1:131556",
       "name": "TBD Home"
