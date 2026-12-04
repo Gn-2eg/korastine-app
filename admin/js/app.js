@@ -8,6 +8,7 @@
 import CONFIG from "./config.js";
 import { t, setLang, getLang } from "./i18n.js";
 import * as api from "./api.js";
+import {loginPanel,livePanels} from "./live-data.js";
 import { h, icon, pageHead, strip, note, card, emptyState, append } from "./ui.js";
 import { renderLayout, contractsCard } from "./render.js";
 import { GROUPS, REGISTRY, DEFAULT_SECTION, sectionMeta, sectionsOfGroup } from "./registry.js";
@@ -35,6 +36,7 @@ const dom = {
 let prefs = loadPrefs();
 const moduleCache = new Map();
 let currentId = null;
+let renderVersion=0;
 let toastTimer = null;
 
 /* ------------------------------------------------------------- preferences */
@@ -173,6 +175,7 @@ async function loadGroup(path) {
 }
 
 async function renderSection(id) {
+  const version=++renderVersion;
   const meta = sectionMeta(id) || sectionMeta(DEFAULT_SECTION);
   const mod = await loadGroup(meta.module);
   const blueprint = (mod.sections || []).find(s => s.id === meta.id);
@@ -186,6 +189,7 @@ async function renderSection(id) {
     return;
   }
 
+  if(version!==renderVersion)return;
   currentId = meta.id;
   const resolvedContracts = api.contractsFor(blueprint.contracts);
   const section = Object.assign({}, blueprint, { resolvedContracts });
@@ -210,7 +214,11 @@ async function renderSection(id) {
   nodes.push(...renderLayout(blueprint.layout));
   nodes.push(contractsCard(section));
 
-  dom.main.replaceChildren(head, strip(stripItems), ...nodes);
+  dom.main.replaceChildren(head,loginPanel(route),strip(stripItems),...nodes);
+  if(api.isConnected()){
+    try{const panels=await livePanels(meta.id);if(version!==renderVersion)return;if(panels.length)dom.main.replaceChildren(head,loginPanel(route),...panels,contractsCard(section));}catch{if(version!==renderVersion)return;dom.main.replaceChildren(head,loginPanel(route),note({tone:"gold",text:{ar:"تعذر تحميل البيانات الحقيقية",en:"Live data unavailable"}}),...nodes);}
+  }
+  if(version!==renderVersion)return;
 
   dom.pageTitle.textContent = t(blueprint.head.title);
   dom.crumb.textContent = t("crumb");
@@ -261,6 +269,7 @@ function showToast(message) {
 
 function wire() {
   window.addEventListener("hashchange", route);
+  window.addEventListener("admin:refresh", route);
 
   dom.menuBtn.addEventListener("click", () => {
     if (dom.app.classList.contains("nav-open")) closeDrawer();

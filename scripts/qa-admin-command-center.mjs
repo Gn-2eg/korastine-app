@@ -221,7 +221,7 @@ const gGate = group("admin actions are gated");
 
   const config = readFileSync(join(ADMIN, "js", "config.js"), "utf8");
   ok(gGate, "shipped config grants no capability", /capabilities:\s*\{\s*\}/.test(config));
-  ok(gGate, "shipped config has no API base", /apiBase:\s*""/.test(config));
+  ok(gGate, "shipped config has fixed HTTPS API base and only publishable key", /apiBase:\s*"https:\/\/snzbpzsuezieumkgjhyq\.supabase\.co"/.test(config) && /publishableKey:\s*"sb_publishable_/.test(config));
 
   const app = readFileSync(join(ADMIN, "js", "app.js"), "utf8");
   ok(gGate, "locked buttons report instead of acting",

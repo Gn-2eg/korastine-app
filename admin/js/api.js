@@ -102,6 +102,12 @@ export function contractsFor(ids) {
 
 /* --------------------------------------------------------------- session */
 
+let accessToken=null;
+export function clearSession(){accessToken=null;state.connected=false;state.capabilities={};}
+export async function signIn(email,password){
+ clearSession();const response=await fetch(CONFIG.apiBase+'/auth/v1/token?grant_type=password',{method:'POST',credentials:'omit',cache:'no-store',headers:{apikey:CONFIG.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({email,password}),signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw Error('SIGN_IN_FAILED');const data=await response.json();if(typeof data.access_token!=='string')throw Error('SIGN_IN_FAILED');accessToken=data.access_token;const probe=await probeSession();if(probe.state!=='ok'){clearSession();throw Error('ADMIN_ACCESS_DENIED');}return probe;
+}
 const state = {
   apiBase: "",
   connected: false,
@@ -112,7 +118,7 @@ const state = {
 
 export function configure(cfg = {}) {
   state.apiBase = String(cfg.apiBase || "").replace(/\/+$/, "");
-  state.capabilities = Object.assign({}, cfg.capabilities || {});
+  state.capabilities = {};
   state.connected = false;
 }
 
@@ -166,17 +172,20 @@ export async function request(contractId, options = {}) {
 
   if (c.mutating && !canMutate(contractId)) throw new AdminLocked(contractId);
   if (!state.apiBase) throw new NotConnected(contractId);
+  if (!accessToken) throw new NotConnected(contractId);
+  if(c.mutating)throw new AdminLocked(contractId);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CONFIG.requestTimeoutMs || 6000);
   try {
     const response = await fetch(state.apiBase + (CONFIG.apiPrefix || "/api/admin") + c.path, {
       method: c.method,
-      credentials: "include",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      credentials: "omit", cache: "no-store", redirect: "error",
+      headers: { Accept: "application/json", apikey: CONFIG.publishableKey, Authorization: "Bearer "+accessToken },
       body: c.method === "GET" ? undefined : JSON.stringify(options.body || {}),
       signal: controller.signal
     });
+    if(response.status===401||response.status===403)clearSession();
     if (!response.ok) throw new Error("ADMIN_API_" + response.status);
     return await response.json();
   } finally {
@@ -188,7 +197,7 @@ export async function request(contractId, options = {}) {
  * not-connected, and no capability exists. */
 export async function probeSession() {
   state.lastProbe = new Date().toISOString();
-  if (!state.apiBase) {
+  if (!state.apiBase || !accessToken) {
     state.connected = false;
     state.lastError = "not_configured";
     return { state: "not_connected", reason: "not_configured" };

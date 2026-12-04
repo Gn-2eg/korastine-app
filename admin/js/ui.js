@@ -141,7 +141,7 @@ export function card(opts) {
 }
 
 export function kpi(opts) {
-  return h("article", { class: "kpi", dataset: { tone: opts.tone || "green", state: "not_connected" } },
+  return h("article", { class: "kpi", dataset: { tone: opts.tone || "green", state: opts.value!=null?"connected":"not_connected" } },
     h("span", { class: "k-label", text: t(opts.label) }),
     h("span", { class: "k-value" },
       opts.value != null ? h("b", { text: String(opts.value) }) : skel("w-60", true),

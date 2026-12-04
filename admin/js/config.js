@@ -11,12 +11,13 @@
  * side is secured and reachable.
  */
 export default {
-  apiBase: "",
-  apiPrefix: "/api/admin",
+  apiBase: "https://snzbpzsuezieumkgjhyq.supabase.co",
+  publishableKey: "sb_publishable_9W9Mm5Ga54eypkfv2_Lwrg_8dYUrDt5",
+  apiPrefix: "/functions/v1/admin-read",
   requestTimeoutMs: 6000,
   capabilities: {},
   build: {
-    channel: "preview",
+    channel: "read-only QA",
     label: "admin-ui v1"
   }
 };
