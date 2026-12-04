@@ -18,8 +18,8 @@ export function selectPublicCards(html,fixtures,now=Date.now()){
  }
  return [...result.values()].slice(0,8);
 }
-export async function complementRegional(competitions,{fetcher=fetch,now=Date.now(),pause=1500}={}){
- const flat=Object.values(competitions).flatMap(x=>x?.matches??[]),observations=[],issues=[],lineups=[];
+export async function complementRegional(competitions,{fetcher=fetch,now=Date.now(),pause=1500,cached=[]}={}){
+ const flat=Object.values(competitions).flatMap(x=>x?.matches??[]),observations=[...cached],issues=[],lineups=[];
  let refused=false;
  async function read(path){
   if(refused)throw Error("Source denied requests");
