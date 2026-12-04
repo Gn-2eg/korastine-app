@@ -1,7 +1,8 @@
 name: Guardian 360 core monitoring
 on:
   push:
-    branches: ['qa/guardian360-core-2026-12-04']
+    branches: ['main','qa/guardian360-core-2026-12-04']
+    paths: ['.github/workflows/guardian360-core.yml','scripts/guardian360.mjs','scripts/guardian360-store.mjs','supabase/functions/guardian-ingest/**']
   schedule:
     - cron: '19 * * * *'
   workflow_dispatch:
@@ -31,3 +32,26 @@ jobs:
           path: guardian360-report.json
           if-no-files-found: warn
           retention-days: 14
+  persist:
+    needs: monitor
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: guardian360-report
+      - name: Verify the ingestion endpoint denies unauthenticated writes
+        run: |
+          node --input-type=module -e 'const r=await fetch("https://snzbpzsuezieumkgjhyq.supabase.co/functions/v1/guardian-ingest",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});if(r.status!==401)throw Error("unauthorized ingestion returned "+r.status);console.log("GUARDIAN_UNAUTHENTICATED_DENIED")'
+      - name: Persist signed workload report
+        run: node scripts/guardian360-store.mjs
