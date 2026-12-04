@@ -6,6 +6,8 @@ on:
       - 'scripts/qa-complementary-pages.mjs'
       - 'scripts/complementary-enrichment.mjs'
       - 'scripts/complementary-parsers.mjs'
+      - 'scripts/complementary-lineups.mjs'
+      - 'lockers.js'
       - 'scripts/qa-complementary-enrichment.mjs'
       - '.github/workflows/qa-complementary-pages.yml'
 permissions:
@@ -21,5 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check lockers.js
       - run: node scripts/qa-complementary-pages.mjs
       - run: node scripts/qa-complementary-enrichment.mjs
