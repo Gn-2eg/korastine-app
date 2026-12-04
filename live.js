@@ -191,7 +191,7 @@ function KSMergeEgypt(primary,extra,comp){
  function key(x,side){return d(teamInComp(comp,x[side+"Raw"]||x[side]))}
  extra.matches.forEach(function(m){
   if(!m||m.comp!==comp||m.source!=="fotmob"||!/^fotmob:\d+$/.test(m.sourceId)||!Number.isFinite(m.date)||!m.home||!m.away||seen.has(m.sourceId))return;
-  var matches=out.filter(function(x){return Math.abs(x.date-m.date)<=18*3600000&&key(x,"home")===key(m,"home")&&key(x,"away")===key(m,"away")});
+  var matches=out.filter(function(x){return x.source!==m.source&&Math.abs(x.date-m.date)<=18*3600000&&key(x,"home")===key(m,"home")&&key(x,"away")===key(m,"away")});
   if(matches.length){
    if(matches.length===1&&matches[0].date===m.date){
     var hit=matches[0],scoreConflict=hit.status==="ft"&&m.status==="ft"&&Number.isInteger(hit.hs)&&Number.isInteger(hit.as)&&Number.isInteger(m.hs)&&Number.isInteger(m.as)&&(hit.hs!==m.hs||hit.as!==m.as);
