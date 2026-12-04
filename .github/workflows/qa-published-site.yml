@@ -1,0 +1,69 @@
+name: Published site smoke check
+on:
+  push:
+    branches: ['qa/post-release-smoke-2026-12-04']
+    paths: ['.github/workflows/qa-published-site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/qa/post-release-smoke-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify public deployed files against accepted build
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs/promises";
+          import assert from "node:assert/strict";
+          const base="https://korastine.de5.net/";
+          for(const file of ["index.html","app.js","live.js","mc.js","highlights.js","sw.js","scoreboards-slim/20261204.json"]){
+            const url=new URL(file,base);
+            const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(20000)});
+            assert.equal(r.status,200,file);
+            const actual=await r.text(),expected=await fs.readFile(file,"utf8");
+            assert.equal(actual.trim()===expected.trim(),true,"Published file differs: "+file);
+            console.log("PUBLIC_FILE_PASS",file);
+          }
+          const index=JSON.parse(await fs.readFile("logos/mirror-index.json","utf8"));
+          const sample=Object.values(index.urls).find(p=>/^logos\/mirror\/[a-f0-9]{24}\.(png|jpg|webp)$/.test(p));
+          const thumb=sample.replace(/^logos\/mirror\/([a-f0-9]{24})\..+$/,"logos/thumb-v2/$1.webp");
+          const image=await fetch(new URL(thumb,base),{signal:AbortSignal.timeout(20000)});
+          assert.equal(image.status,200);assert.match(image.headers.get("content-type")||"",/^image\//);
+          console.log("PUBLIC_THUMB_PASS",thumb);
+          JS
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Read-only browser smoke on official domain
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from "playwright";
+          import assert from "node:assert/strict";
+          const browser=await chromium.launch();
+          try{
+            const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:"Africa/Cairo"});
+            const page=await ctx.newPage(),errors=[];
+            page.on("pageerror",e=>errors.push(e.message));
+            await page.goto("https://korastine.de5.net/",{waitUntil:"domcontentloaded",timeout:45000});
+            await page.waitForFunction(()=>!!window.KS_LIVE&&document.documentElement.classList.contains("cssready"),null,{timeout:30000});
+            await page.locator(".match-row").first().waitFor({timeout:60000});
+            const today=await page.locator(".match-row").count();
+            await page.locator('#dayStrip [data-offset="-1"]').evaluate(b=>b.click());
+            await page.waitForFunction(()=>document.querySelector('#dayStrip [aria-current="date"]')?.dataset.offset==="-1"&&document.querySelectorAll(".match-row").length>0,null,{timeout:45000});
+            const previous=await page.locator(".match-row").count();
+            for(const tab of ["predict","highlights","leagues","more","scores"]){
+              await page.locator('nav.tabbar [data-nav="'+tab+'"]').click();
+              await page.locator("#view-"+tab).waitFor({state:"visible"});
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),tab+" overflow");
+            }
+            assert.deepEqual(errors,[]);
+            console.log("PUBLIC_BROWSER_PASS",JSON.stringify({today,previous,tabs:true,readOnly:true}));
+          }finally{await browser.close()}
+          JS
