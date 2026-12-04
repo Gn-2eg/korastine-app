@@ -9,13 +9,13 @@ export function verifiedLineup(fixtures,obs){
  const hits=fixtures.filter(m=>sameFixtureIdentity(m,obs));
  if(hits.length!==1)return null;
  const m=hits[0];
- if(m.status!=="ft"||!id(m.fotmobId)||m.sourceId!=="fotmob:"+m.fotmobId||!id(m.providerHomeId)||!id(m.providerAwayId)||m.providerHomeId===m.providerAwayId)return null;
+ if(m.status!=="ft"||!Number.isInteger(m.hs)||!Number.isInteger(m.as)||m.hs<0||m.as<0||!id(m.fotmobId)||m.sourceId!=="fotmob:"+m.fotmobId||!id(m.providerHomeId)||!id(m.providerAwayId)||m.providerHomeId===m.providerAwayId)return null;
  const sides=["home","away"].map(side=>obs.lineup[side]);
  if(sides.some((v,i)=>!v||!id(v.id)||v.name!==obs[i===0?"home":"away"]||!Array.isArray(v.starters)||v.starters.length!==11||!Array.isArray(v.substitutes)||v.substitutes.length>20)||sides[0].id===sides[1].id)return null;
  const players=sides.flatMap(s=>[...s.starters,...s.substitutes]);
  if(players.some(p=>!id(p?.id)||!name(p.name)||!Number.isInteger(p.number)||p.number<0||p.number>999)||new Set(players.map(p=>String(p.id))).size!==players.length)return null;
  const roster=s=>({starters:s.starters.map(p=>({id:String(p.id),name:p.name,n:p.number})),bench:s.substitutes.map(p=>({id:String(p.id),name:p.name,n:p.number}))});
- return {version:1,id:String(m.fotmobId),comp:m.comp,date:m.date,home:m.home,away:m.away,homeId:String(m.providerHomeId),awayId:String(m.providerAwayId),teams:{home:roster(sides[0]),away:roster(sides[1])}};
+ return {version:1,id:String(m.fotmobId),comp:m.comp,date:m.date,hs:m.hs,as:m.as,home:m.home,away:m.away,homeId:String(m.providerHomeId),awayId:String(m.providerAwayId),teams:{home:roster(sides[0]),away:roster(sides[1])}};
 }
 export async function saveVerifiedLineups(competitions,lineups,dir="provider-data/lineups"){
  const all=Object.values(competitions).flatMap(c=>c.matches??[]),saved=[];
