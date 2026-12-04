@@ -1,4 +1,4 @@
-import {activeToken,loadAccountPredictions,submitPick,isOpen} from "./prediction-account.js";
+import {activeToken,loadAccountPredictions,submitPick,isOpen,loadLeaderboard} from "./prediction-account.js";
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const button=(text,fn,cls="pd-btn")=>{const n=el("button",cls,text);n.type="button";n.addEventListener("click",fn);return n};
 const ar=n=>Number(n).toLocaleString("ar-EG");
@@ -48,7 +48,20 @@ function draw(data,token,gen){
   list.append(c);
  }
  if(!data.fixtures.length)list.append(el("p","pd-empty","لا توجد مباريات معتمدة للتوقع في اليوم ده حاليًا."));
- root.append(el("p","pd-note","التوقعات المحلية القديمة محفوظة على الجهاز ولا تُضاف إلى نقاط الحساب. الترتيب المشترك ليس متاحًا في هذه المرحلة."));
+ const board=el("div","pd-board"),rows=el("div"),heading=el("h3",null,"ترتيب المتصدرين");
+ board.append(heading,rows);root.append(board);
+ async function refreshBoard(){
+  rows.replaceChildren(el("p","pd-note","بنحمّل ترتيب المتصدرين…"));
+  try{const data=await loadLeaderboard(token);if(!current(token,gen))return;rows.replaceChildren();
+   if(!data.top.length)rows.append(el("p","pd-note","الترتيب هيبدأ بعد احتساب أول توقع مؤكد."));
+   function row(r){const item=el("div","pd-lb-row"+(r.me?" me":""));item.append(el("span","pd-rank",ar(r.rank)),el("span","pd-lb-name",r.name+(r.me?" (انت)":"")),el("b",null,ar(r.xp)+" XP"));rows.append(item)}
+   data.top.forEach(row);if(data.me&&!data.top.some(r=>r.me))row(data.me);
+   if(data.top.length)rows.append(el("p","pd-note",ar(data.total)+" مشارك • ترتيب حسب النقاط المعتمدة."));
+   if(!data.me)rows.append(el("p","pd-note","اسمك الظاهر لازم يكون مؤكد، ويكون عندك توقع تم احتسابه عشان تظهر في الترتيب."));
+  }catch{if(current(token,gen))rows.replaceChildren(el("p","pd-note","تعذر تحميل ترتيب المتصدرين."),button("إعادة تحميل الترتيب",refreshBoard,"pd-link"))}
+ }
+ refreshBoard();
+ root.append(el("p","pd-note","التوقعات المحلية القديمة محفوظة على الجهاز ولا تُضاف إلى نقاط الحساب."));
 }
 async function load(){const gen=++epoch,token=activeToken();if(!token){message("انتهت جلسة الحساب. سجّل الدخول من جديد.");return}root.replaceChildren(el("p","pd-empty","بنحمّل توقعات حسابك…"));try{const data=await loadAccountPredictions(off,token);draw(data,token,gen)}catch{if(current(token,gen))root.replaceChildren(el("p","pd-empty","تعذر تحميل توقعات الحساب. لم يتم تغيير بياناتك."),button("إعادة المحاولة",()=>load()),link("حسابي","./login/"))}}
 export function mount(node){root=node;off=0;notice="";load()}
