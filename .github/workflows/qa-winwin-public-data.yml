@@ -1,0 +1,21 @@
+name: Winwin public data verification
+on:
+  push:
+    branches: ['qa/fotmob-connection-2026-12-02']
+    paths:
+      - 'scripts/qa-winwin-public-data.mjs'
+      - '.github/workflows/qa-winwin-public-data.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-winwin-public-data.mjs
