@@ -66,6 +66,20 @@ async function saveMatchRatings(raw,m,key,dir,{lookbackDays=3,maxPerCompetition=
  if(rows.length>beforeCount){await save(dest,{source:"FotMob",competition:key,at:now,matches:rows});console.log("MATCH_RATING_COUNT",key,rows.length)}
  if(center.length>beforeCenter){await save(centerDest,{version:1,competition:key,at:now,matches:center});console.log("CENTER_EVENT_COUNT",key,center.length)}
 }
+// Match-center-only refresh: do not alter the competition, fixture or ranking snapshots.
+export async function refreshCenterOnly({targets,dir="provider-data",lookbackDays=14,maxPerCompetition=4,maxRequests=80}={}){
+ if(!Array.isArray(targets)||!targets.length||targets.some(k=>!Object.hasOwn(mapping,k))||!Number.isInteger(lookbackDays)||lookbackDays<1||lookbackDays>30||!Number.isInteger(maxPerCompetition)||maxPerCompetition<1||maxPerCompetition>12||!Number.isInteger(maxRequests)||maxRequests<1||maxRequests>80)throw Error("Invalid center refresh options");
+ await fs.mkdir(dir,{recursive:true});ratingRequests=0;
+ const results=[];
+ for(const key of [...new Set(targets)]){
+  if(reader.refused){results.push({key,status:"source-refused"});break}
+  if(ratingRequests>=maxRequests){results.push({key,status:"budget-exhausted"});continue}
+  try{const m=mapping[key],raw=await read(m);await saveMatchRatings(raw,m,key,dir,{lookbackDays,maxPerCompetition,maxRequests});results.push({key,status:"checked"})}
+  catch(e){results.push({key,status:"unavailable",reason:String(e.message).slice(0,150)})}
+ }
+ console.log("CENTER_REFRESH_SUMMARY",JSON.stringify({requests:ratingRequests,results,sourceRefused:reader.refused}));
+ return {requests:ratingRequests,results,sourceRefused:reader.refused};
+}
 export async function main({targets=null,dir="provider-data",lookbackDays=3,maxPerCompetition=8,maxRequests=80}={}){
  if(!Number.isInteger(lookbackDays)||lookbackDays<1||lookbackDays>30||!Number.isInteger(maxPerCompetition)||maxPerCompetition<1||maxPerCompetition>12||!Number.isInteger(maxRequests)||maxRequests<1||maxRequests>80)throw Error("Invalid bounded refresh options");
  ratingRequests=0;
