@@ -1,0 +1,30 @@
+name: Guardian persistent incident lifecycle QA
+on:
+  push:
+    branches: ['qa/guardian360-incident-lifecycle-2026-12-04']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: guardian_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify lifecycle and row policies in isolated database
+        env:
+          PGPASSWORD: guardian_test_only
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/qa-guardian360-incidents.sql
