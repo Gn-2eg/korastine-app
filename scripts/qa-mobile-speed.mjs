@@ -3,8 +3,9 @@ const root=process.cwd(),prefix="/korastine-app/",mime={".js":"application/javas
 const server=createServer(async(req,res)=>{try{const u=new URL(req.url,"http://localhost");if(!u.pathname.startsWith(prefix))throw Error("path");let p=resolve(root,decodeURIComponent(u.pathname.slice(prefix.length))||"index.html");if(!p.startsWith(root+sep))throw Error("path");if((await fs.stat(p)).isDirectory())p=resolve(p,"index.html");const b=await fs.readFile(p);res.writeHead(200,{"Content-Type":mime[extname(p)]||"application/octet-stream","Cache-Control":"no-store"});res.end(b)}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(8766,"127.0.0.1",r));const browser=await chromium.launch();
 try{const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:"Africa/Cairo",serviceWorkers:"allow"}),page=await ctx.newPage();// The archived scoreboard files were fetched after November 30. Never put the test clock before the snapshots.
-const fixtureClock=new Date("2026-12-01T18:40:00Z");
-for(const day of ["20261129","20261130","20261201"]){const snapshot=JSON.parse(await fs.readFile("scoreboards-slim/"+day+".json","utf8"));for(const b of Object.values(snapshot.boards))assert.ok(b.at<=fixtureClock.getTime(),"Snapshot must not be from the future: "+day);}
+const fixtureClock=new Date(process.env.KS_MOBILE_TEST_CLOCK||"2026-12-01T18:40:00Z");
+const cairoDay=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d).replace(/-/g,"");
+for(const day of [-2,-1,0].map(o=>cairoDay(new Date(fixtureClock.getTime()+o*86400000)))){const snapshot=JSON.parse(await fs.readFile("scoreboards-slim/"+day+".json","utf8"));for(const b of Object.values(snapshot.boards))assert.ok(b.at<=fixtureClock.getTime(),"Snapshot must not be from the future: "+day);}
 await page.clock.setFixedTime(fixtureClock);
 const pageErrors=[],responses=[];page.on("pageerror",e=>pageErrors.push(e.message));page.on("response",r=>{if(/scoreboards|sw\.js|thumb-v2/.test(r.url()))responses.push({url:r.url(),status:r.status()})});
 await page.route("**/*",async route=>{const u=new URL(route.request().url());if(u.hostname==="127.0.0.1")return route.continue();return route.fulfill({status:503,json:{}})});

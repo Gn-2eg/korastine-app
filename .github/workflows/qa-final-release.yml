@@ -1,0 +1,55 @@
+name: Final merged release acceptance
+on:
+  push:
+    branches: ['qa/release-integration-2026-12-04']
+    paths: ['.github/workflows/qa-final-release.yml','scripts/qa-final-predictions.mjs','scripts/qa-mobile-speed.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/release-integration-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify production ancestry and persisted data parity
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor origin/main HEAD
+          node scripts/qa-integrated-compact.mjs
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+          import {slimBoards} from "./scripts/build-slim-boards.mjs";
+          let n=0;
+          for(const f of fs.readdirSync("scoreboards").filter(f=>/^\d{8}\.json$/.test(f))){
+            assert.deepEqual(JSON.parse(fs.readFileSync("scoreboards-slim/"+f)),JSON.parse(JSON.stringify(slimBoards(JSON.parse(fs.readFileSync("scoreboards/"+f))))),f);n++;
+          }
+          console.log("PERSISTED_COMPACT_PASS",n);
+          JS
+      - name: Local predictions and live safety
+        run: |
+          node scripts/qa-final-predictions.mjs
+          node scripts/qa-smart-live.mjs
+          node scripts/qa-adaptive-live.mjs
+          node scripts/qa-center-pipeline.mjs
+          node scripts/qa-multi-source-dedup.mjs
+          node scripts/qa-favorite-logos.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Cold mobile load and persistent cache on merged snapshot
+        env:
+          KS_MOBILE_TEST_CLOCK: '2026-12-04T06:20:00Z'
+        run: node scripts/qa-mobile-speed.mjs
+      - name: Real historical match center
+        if: always()
+        run: node scripts/qa-center-browser.mjs
+      - name: Verify read-only test
+        run: git diff --exit-code
