@@ -1,0 +1,19 @@
+name: Guardian heartbeat adapter QA
+on:
+  push:
+    branches:
+      - qa/guardian360-watchdog-integration-2026-12-04
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/guardian360-heartbeat-read.mjs
+      - run: node scripts/guardian360-heartbeat-read.mjs --self-test
