@@ -33,12 +33,13 @@ jobs:
         run: node scripts/audit-h2h.mjs h2h-targets.json
       - name: Complete verified match-specific histories
         env:
-          KS_H2H_REQUEST_LIMIT: '1000'
+          KS_H2H_REQUEST_LIMIT: '80'
+          KS_H2H_ESPN_ONLY: '1'
         run: node scripts/enrich-h2h.mjs h2h-targets.json
       - name: Identify remaining missing histories
         run: node scripts/audit-h2h.mjs h2h-residual-targets.json
-      - name: Resolve residual pairs from team archives and alternate event anchors
-        run: node scripts/recover-h2h.mjs h2h-residual-targets.json
+      - name: Retain unresolved histories without calling retired endpoints
+        run: echo 'Unresolved pairs retain existing archived history; unavailable is not proof of no history.'
       - name: Audit all 37 competitions and 61 days
         run: node scripts/audit-h2h.mjs h2h-after.json
       - name: Prevent coverage regressions
