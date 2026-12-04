@@ -1,0 +1,37 @@
+name: Release integration dry run
+on:
+  push:
+    branches: ['qa/release-integration-2026-12-04']
+    paths: ['.github/workflows/qa-release-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    if: github.ref == 'refs/heads/qa/release-integration-2026-12-04'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect current production divergence without modifying either branch
+        run: |
+          git config user.name "korastine-qa"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin main
+          echo "PRODUCTION_HEAD $(git rev-parse origin/main)"
+          echo "CANDIDATE_HEAD $(git rev-parse HEAD)"
+          echo "COMMON_ANCESTOR $(git merge-base HEAD origin/main)"
+          git log --oneline HEAD..origin/main
+          git merge --no-commit --no-ff origin/main || true
+          echo "CONFLICTS_BEGIN"
+          git diff --name-only --diff-filter=U
+          echo "CONFLICTS_END"
+          echo "MERGE_STAGED_FILES_BEGIN"
+          git diff --cached --name-status
+          echo "MERGE_STAGED_FILES_END"
+          git merge --abort || true
+          test -z "$(git status --porcelain)"
+          echo "RELEASE_DRY_RUN_COMPLETE no pushes no deployment"
