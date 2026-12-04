@@ -5,6 +5,7 @@ import {pathToFileURL} from "node:url";
 import {retainVerifiedMetadata} from "./complementary-enrichment.mjs";
 import {complementRegional} from "./refresh-complementary.mjs";
 import {saveVerifiedLineups} from "./complementary-lineups.mjs";
+import {readCachedMetadata} from "./cached-source-evidence.mjs";
 export const leagues={egy:[519,"Premier League"],egylc:[10270,"League Cup"],egycup:[9941,"Egypt Cup"],egysuper:[10314,"Super Cup"],"tur.1":[71,"Süper Lig","TUR"],uae:[538,"Pro League","UAE"],"usa.1":[130,"MLS","USA"]};
 const aliases={"National Bank":"National Bank of Egypt","Wadi Degla FC":"Wadi Degla","Al Ahly SC":"Al Ahly","Al Sharkeyah-ENPPI":"Enppi","Petrojet-Suez":"Petrojet","Abo Qir Semad":"Abu Qair Semad","Asyut Petroleum":"Asyut Petrol","Al Mokawloon Al Arab":"El Mokawloon","Tala'ea El Gaish":"El Geish","Ghazl Al Mahalla":"Ghazl El Mehalla","Al Masry SC":"AL Masry","Al Qanah":"Olympic El Qanah","Al Qanah FC":"Olympic El Qanah","ZED FC":"Masr","Modern Sport FC":"Future FC","Al Ittihad Alexandria":"Al Ittihad"};
 const str=x=>typeof x==="string"?x.trim().slice(0,120):"";
@@ -49,7 +50,7 @@ export async function refresh(){
  try{
   const eligible=Object.fromEntries(Object.entries(competitions).filter(([k])=>refreshed.has(k)&&/^(egy|egylc|egycup|egysuper)$/.test(k)));
   if(Object.keys(eligible).length){
-   const result=await complementRegional(eligible);Object.assign(competitions,result.competitions);
+   const result=await complementRegional(eligible,{cached:await readCachedMetadata()});Object.assign(competitions,result.competitions);
    const lineups=await saveVerifiedLineups(result.competitions,result.lineups);
    console.log("VERIFIED_LINEUPS",JSON.stringify(lineups));
    console.log("COMPLEMENTARY_REFRESH",JSON.stringify({observations:result.observations,filled:result.filled,review:result.review}));
