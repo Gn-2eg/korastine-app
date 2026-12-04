@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/qa-complementary-pipeline.yml'
       - 'scripts/qa-complementary-pipeline.mjs'
+      - 'scripts/qa-regional-stale-fallback.mjs'
       - 'scripts/refresh-complementary.mjs'
       - 'scripts/complementary-enrichment.mjs'
       - 'scripts/fetch-egypt-fixtures.mjs'
@@ -29,5 +30,6 @@ jobs:
           node --check app.js
           node --check scripts/fetch-egypt-fixtures.mjs
           node scripts/qa-complementary-pipeline.mjs
+          node scripts/qa-regional-stale-fallback.mjs
           node scripts/qa-multi-source-dedup.mjs
           node scripts/qa-day-consistency.mjs
