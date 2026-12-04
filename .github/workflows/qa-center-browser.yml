@@ -1,0 +1,26 @@
+name: Match center browser integration
+on:
+  push:
+    branches: ['qa/fotmob-connection-2026-12-02']
+    paths:
+      - 'scripts/qa-center-browser.mjs'
+      - 'scripts/center-events.mjs'
+      - 'mc.js'
+      - '.github/workflows/qa-center-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/qa-center-browser.mjs
