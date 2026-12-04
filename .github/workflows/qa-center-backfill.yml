@@ -1,0 +1,23 @@
+name: Match center historical coverage QA
+on:
+  push:
+    branches: ['qa/fotmob-connection-2026-12-02']
+    paths:
+      - 'scripts/qa-center-backfill.mjs'
+      - '.github/workflows/qa-center-backfill.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-center-pipeline.mjs
+      - run: node scripts/qa-center-backfill.mjs
