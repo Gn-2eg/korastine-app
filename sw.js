@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "v135-mobile-speed";
+const CACHE = PREFIX + "qa-integrated-data-speed-1";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -9,13 +9,13 @@ const SHELL = [
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
   "./app.css?v=189",
-  "./live.js?v=173",
+  "./live.js?v=qa184",
   "./predict.js?v=134",
   "./highlights.js?v=124",
   "./lockers.js?v=99",
-  "./app.js?v=229",
+  "./app.js?v=qa234",
   "./mc.css?v=10",
-  "./mc.js?v=16",
+  "./mc.js?v=qa17",
   "./manifest.webmanifest",
   "./logos/as-roma.png",
   "./lg/egy-ora.svg",
@@ -81,7 +81,7 @@ self.addEventListener("fetch", event => {
       return response;
     })());return;
   }
-  if (/\/(?:fixtures|egypt-fixtures|tv|tables)\.json$/.test(url.pathname) || /\/scoreboards\/\d{8}\.json$/.test(url.pathname) || /\/logos\/mirror-index\.json$/.test(url.pathname) || /\/provider-data\/[a-z0-9.-]+\.json$/.test(url.pathname)) return;
+  if (/\/(?:fixtures|egypt-fixtures|tv|tables)\.json$/.test(url.pathname) || /\/scoreboards(?:-slim)?\/\d{8}\.json$/.test(url.pathname) || /\/logos\/mirror-index\.json$/.test(url.pathname) || /\/provider-data\/[a-z0-9.-]+\.json$/.test(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Serve the installed HTML and its exact asset versions together.
