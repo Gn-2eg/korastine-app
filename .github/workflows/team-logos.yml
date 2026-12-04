@@ -28,11 +28,15 @@ jobs:
         run: |
           node scripts/qa-day-consistency.mjs
           node -e 'const fs=require("fs"),m=require("./logos/mirror-index.json");for(const p of m.files)if(!fs.existsSync(p))throw Error(p);console.log("LOGO FILES PASS",m.files.length)'
+      - name: Generate and verify versioned small crests
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 scripts/build-logo-thumbs.py
       - name: Commit logo assets only
         run: |
           git config user.name "korastine-bot"
           git config user.email "korastine-bot@users.noreply.github.com"
-          git add logos/mirror/ logos/mirror-index.json scripts/logo-coverage.json
+          git add logos/thumb-v2/ logos/mirror/ logos/mirror-index.json scripts/logo-coverage.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Refresh verified team logo library"
           git pull --rebase origin "${GITHUB_REF_NAME}"
