@@ -2,7 +2,7 @@ name: Integrated release merge and verification
 on:
   push:
     branches: ['qa/release-integration-2026-12-04']
-    paths: ['.github/workflows/qa-release-merge.yml']
+    paths: ['.github/workflows/qa-release-merge.yml','index.html','sw.js','highlights.js']
   workflow_dispatch:
 permissions:
   contents: write
