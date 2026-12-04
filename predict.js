@@ -3,6 +3,17 @@
   var L = window.KS_LIVE;
   var root = document.getElementById("predictRoot");
   if (!L || !root) return;
+  // A signed-in account never reads or awards guest-only predictions.
+  function signedIn(){try{var s=JSON.parse(sessionStorage.getItem("ks_account_session_v1")||"null");return !!(s&&s.token&&!s.recovery&&s.expires>Date.now()+15000)}catch(e){return false}}
+  if(signedIn()){
+    var modulePromise=null;
+    function openAccount(){if(location.hash!=="#/predict")return;root.textContent="بنحمّل توقعات حسابك…";if(!modulePromise)modulePromise=import("./login/prediction-ui.js");modulePromise.then(function(m){if(location.hash==="#/predict")m.mount(root)}).catch(function(){root.textContent="تعذر تحميل نظام التوقعات. حدّث الصفحة."})}
+    window.addEventListener("hashchange",function(){if(location.hash==="#/predict")openAccount();else if(modulePromise)modulePromise.then(function(m){m.unmount()}).catch(function(){})});
+    window.addEventListener("pageshow",function(e){if(e.persisted){if(!signedIn())location.reload();else openAccount()}});
+    openAccount();return;
+  }
+  window.addEventListener("pageshow",function(e){if(e.persisted&&signedIn())location.reload()});
+
 
   var KEY = "ks_pred_v1";
   var AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
