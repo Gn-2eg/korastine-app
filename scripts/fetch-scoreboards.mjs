@@ -17,8 +17,11 @@ for(const {day,offset} of days){
   const b=boards[league];if(!b||!Array.isArray(b.events)||!Number.isFinite(b.at))return true;
   if(initial)return false;
   if(offset>=-2&&offset<=2)return true;
-  if(offset>2)return Date.now()-b.at>=6*3600000;
-  return b.events.some(e=>e.status?.type?.state==="in"||e.status?.type?.state==="pre")&&Date.now()-b.at>=6*3600000;
+  if(offset>2)return process.env.KS_REFRESH_FUTURE==="1"||Date.now()-b.at>=6*3600000;
+  const boardEnd=Date.UTC(Number(day.slice(0,4)),Number(day.slice(4,6))-1,Number(day.slice(6,8))+1,6);
+  // A historical board captured before the provider day ended cannot prove complete coverage, even if empty.
+  if(b.at<boardEnd&&Date.now()-b.at>=3600000)return true;
+  return b.events.some(e=>(e.status?.type?.state==="in"||e.status?.type?.state==="pre")&&!/CANCEL|POSTPON|ABANDON|FORFEIT/i.test(e.status?.type?.name||""))&&Date.now()-b.at>=6*3600000;
  });
  let index=0;
  await Promise.all(Array.from({length:6},async()=>{while(index<todo.length){const league=todo[index++];let last;

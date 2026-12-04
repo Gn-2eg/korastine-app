@@ -1,0 +1,68 @@
+name: Full calendar freshness recovery
+on:
+  push:
+    branches: ['qa/calendar-freshness-all-days-2026-12-04']
+    paths: ['scripts/fetch-scoreboards.mjs','scripts/qa-calendar-freshness-all.mjs','.github/workflows/qa-calendar-freshness-all.yml','live.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/calendar-freshness-all-days-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit all visible days before repair
+        run: node scripts/qa-calendar-freshness-all.mjs calendar-before.json
+      - name: Refresh regional and due international observations
+        env:
+          KS_REFRESH_FUTURE: '1'
+        run: |
+          node scripts/fetch-egypt-fixtures.mjs
+          node scripts/fetch-scoreboards.mjs
+          node scripts/build-slim-boards.mjs
+      - name: Verify full calendar and match identities
+        run: |
+          node scripts/qa-board-observations.mjs
+          node scripts/qa-integrated-compact.mjs
+          node scripts/qa-full-calendar.mjs
+          node scripts/qa-multi-source-dedup.mjs
+          node scripts/qa-day-consistency.mjs
+      - name: Audit all days after refresh
+        run: node scripts/qa-calendar-freshness-all.mjs calendar-after.json
+      - name: Check independent source coverage
+        run: node scripts/data-guardian.mjs
+      - name: Ensure no unexplained freshness or coverage regressions remain
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=JSON.parse(fs.readFileSync('calendar-before.json')),b=JSON.parse(fs.readFileSync('calendar-after.json'));
+          console.log("CALENDAR_FRESHNESS_COMPARISON",JSON.stringify({before:a.summary,after:b.summary}));
+          assert.ok(b.summary.daysWithErrors<=a.summary.daysWithErrors,"coverage regression");
+          assert.ok(b.summary.unverified<=a.summary.unverified,"unverified fixture regression");
+          assert.equal(b.summary.staleDays,0,"remaining stale days require investigation; never hide warning");
+          assert.equal(b.summary.daysWithErrors,0,"remaining source coverage failures");
+          JS
+      - name: Persist validated snapshots on QA only
+        run: |
+          test "$GITHUB_REF_NAME" = "qa/calendar-freshness-all-days-2026-12-04"
+          git config user.name "korastine-qa"
+          git config user.email "actions@users.noreply.github.com"
+          git add scoreboards/ scoreboards-slim/ egypt-fixtures.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then git commit -m "qa: refresh validated full calendar snapshots"; fi
+          git push origin HEAD:refs/heads/qa/calendar-freshness-all-days-2026-12-04
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-calendar-freshness
+          path: |
+            calendar-before.json
+            calendar-after.json
+            guardian-report.json
+          if-no-files-found: warn
