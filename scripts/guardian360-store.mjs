@@ -1,0 +1,12 @@
+import fs from "node:fs";import assert from "node:assert/strict";
+const endpoint="https://snzbpzsuezieumkgjhyq.supabase.co/functions/v1/guardian-ingest";
+const {ACTIONS_ID_TOKEN_REQUEST_URL:url,ACTIONS_ID_TOKEN_REQUEST_TOKEN:requestToken,GITHUB_RUN_ID:run,GITHUB_RUN_ATTEMPT:attempt}=process.env;
+assert.ok(url&&requestToken&&run&&attempt,"OIDC workload identity missing");
+const u=new URL(url);u.searchParams.set("audience",endpoint);
+const tr=await fetch(u,{headers:{Authorization:"Bearer "+requestToken},signal:AbortSignal.timeout(10000)});
+if(!tr.ok)throw Error("OIDC token request failed "+tr.status);
+const token=(await tr.json()).value;assert.ok(token);
+const report=fs.readFileSync("guardian360-report.json","utf8");
+const r=await fetch(endpoint,{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:report,signal:AbortSignal.timeout(15000)});
+if(!r.ok)throw Error("Guardian report storage failed "+r.status);
+const receipt=await r.json();assert.equal(receipt.run_key,"github:"+run+":"+attempt);console.log("GUARDIAN_REPORT_STORED",receipt.run_key);
