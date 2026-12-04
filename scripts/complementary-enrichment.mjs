@@ -45,6 +45,7 @@ export function retainVerifiedMetadata(fresh,prior){
   if(!old||!sameFixtureIdentity(m,old)||m.providerHomeId!==old.providerHomeId||m.providerAwayId!==old.providerAwayId)return m;
   const next={...m};
   for(const field of ["venue","commentator","channel","referee"])if(!valid(next[field])&&valid(old[field]))next[field]=old[field];
+  if(m.status==="ft"&&old.status==="ft"&&m.hs===old.hs&&m.as===old.as&&/^\d{1,18}$/.test(String(old.lineupRef??""))&&String(m.fotmobId)===String(old.lineupRef))next.lineupRef=String(old.lineupRef);
   return next;
  });
 }
