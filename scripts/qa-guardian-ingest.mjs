@@ -6,6 +6,9 @@ const now=1796390000000,t=Math.floor(now/1000),claims={iss:issuer,aud:audience,r
 const enc=x=>Buffer.from(JSON.stringify(x)).toString("base64url");
 async function sign(p=claims,h={alg:"RS256",kid:"test"}){const s=enc(h)+"."+enc(p);return s+"."+Buffer.from(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",kp.privateKey,Buffer.from(s))).toString("base64url")}
 const keys=async()=>({keys:[key]});
+assert.deepEqual(await authorize(await sign({...claims,event_name:"workflow_run"}),keys,now),{runKey:"github:123:1"});
+await assert.rejects(authorize(await sign({...claims,event_name:"workflow_run",ref:"refs/heads/untrusted"}),keys,now));
+await assert.rejects(authorize(await sign({...claims,event_name:"workflow_run",workflow_ref:"Gn-2eg/korastine-app/.github/workflows/other.yml@refs/heads/main"}),keys,now));
 assert.deepEqual(await authorize(await sign(),keys,now),{runKey:"github:123:1"});
 for(const p of [{aud:"wrong"},{repository_id:"0"},{repository_owner_id:"0"},{ref:"refs/heads/qa"},{workflow_ref:"other"},{event_name:"pull_request"},{exp:t-1},{iat:t-700},{nbf:t+60},{run_id:"bad"}])await assert.rejects(authorize(await sign({...claims,...p}),keys,now));
 const good=await sign();await assert.rejects(authorize(good.slice(0,good.lastIndexOf(".")+1)+Buffer.alloc(256).toString("base64url"),keys,now));

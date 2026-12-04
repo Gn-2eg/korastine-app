@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '19 * * * *'
   workflow_dispatch:
+  # Independent fallback when the existing two-hour data audit completes.
+  workflow_run:
+    workflows: ['KORASTINE Data Guardian']
+    types: [completed]
+    branches: ['main']
 permissions:
   contents: read
 concurrency:
@@ -13,12 +18,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/guardian360-core-2026-12-04'
+    if: >-
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/guardian360-core-2026-12-04') &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -34,7 +46,7 @@ jobs:
           retention-days: 14
   persist:
     needs: monitor
-    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && (needs.monitor.result == 'success' || needs.monitor.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 4
     permissions:
@@ -43,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
