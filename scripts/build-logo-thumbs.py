@@ -16,13 +16,13 @@ for src in originals:
     with Image.open(io.BytesIO(raw)) as im:
         im.load()
         image=im.convert("RGBA")
-        image.thumbnail((224,224),Image.Resampling.LANCZOS)
+        image.thumbnail((96,96),Image.Resampling.LANCZOS)
         out=io.BytesIO()
         image.save(out,format="WEBP",quality=83,method=6,alpha_quality=100,exact=True)
         result=out.getvalue()
     with Image.open(io.BytesIO(result)) as check:
         check.load()
-        assert check.size==image.size and max(check.size)<=224,src
+        assert check.size==image.size and max(check.size)<=96,src
         assert ImageChops.difference(check.convert("RGBA").getchannel("A"),image.getchannel("A")).getbbox() is None,src
     target=dest/(src.stem+".webp")
     if target.exists():
@@ -32,4 +32,4 @@ for src in originals:
     thumb_bytes+=len(result)
     assert src.read_bytes()==raw
 assert thumb_bytes<source_bytes
-print("THUMBNAIL BUILD VERIFIED",json.dumps({"count":len(originals),"originalBytes":source_bytes,"thumbBytes":thumb_bytes,"maxEdge":224,"originalsPreserved":True}))
+print("THUMBNAIL BUILD VERIFIED",json.dumps({"count":len(originals),"originalBytes":source_bytes,"thumbBytes":thumb_bytes,"maxEdge":96,"originalsPreserved":True}))
