@@ -1,0 +1,26 @@
+name: Fast calendar completion QA
+on:
+  push:
+    branches: ['qa/fast-calendar-completion-2026-12-04']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check live.js && node --check sw.js
+      - run: node scripts/qa-fast-calendar-completion.mjs
+      - run: node scripts/qa-full-calendar.mjs
+      - run: node scripts/qa-integrated-compact.mjs
+      - run: node scripts/qa-day-consistency.mjs
+      - run: node scripts/qa-regional-fixtures.mjs
+      - run: node scripts/qa-freshness-refresh-plan.mjs
+      - run: node scripts/qa-freshness-label.mjs
