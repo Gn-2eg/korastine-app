@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {verifiedLineup,saveVerifiedLineups} from "./complementary-lineups.mjs";
 import {performance} from "node:perf_hooks";
 import {parseBtolatDetail,parseBtolatLineup,inspectWinwin} from "./complementary-parsers.mjs";
 import {createPublicReader} from "./public-page-reader.mjs";
@@ -43,6 +46,33 @@ assert.equal(lineup.lineup.home.id,"23165");assert.equal(lineup.lineup.away.id,"
 assert.equal(lineup.lineup.home.name,"بيراميدز");assert.equal(lineup.lineup.away.name,"مودرن سبورت");
 console.log("LINEUP_IDENTITY_PASS",JSON.stringify({home:lineup.lineup.home.name,away:lineup.lineup.away.name,homeStarters:lineup.lineup.home.starters.length,awayStarters:lineup.lineup.away.starters.length}));
 console.log("LINEUP_EXTRACTED",JSON.stringify({id:lineup.id,sections:lineup.lineupSections.map(s=>({starters:s.starters.length,substitutes:s.substitutes.length,firstStarter:s.starters[0].name})),sideAssignment:"verified public teamHome/teamAway labels and IDs"}));
+const roster=verifiedLineup(rows,lineup);
+assert.ok(roster);assert.equal(roster.id,"6019557");assert.equal(roster.hs,4);assert.equal(roster.as,2);
+assert.equal(verifiedLineup(rows,{...lineup,date:lineup.date+86400000}),null);
+assert.equal(verifiedLineup([...rows,rows.find(m=>m.fotmobId==="6019557")],lineup),null);
+assert.equal(verifiedLineup(rows,{...lineup,lineup:{home:lineup.lineup.away,away:lineup.lineup.home}}),null);
+const temp=await fs.mkdtemp(path.join(os.tmpdir(),"ks-lineup-"));
+try{
+ const comp={egylc:{matches:rows.map(x=>({...x}))}};
+ assert.deepEqual(await saveVerifiedLineups(comp,[lineup],temp),["6019557"]);
+ const m=comp.egylc.matches.find(x=>x.fotmobId==="6019557");
+ assert.equal(m.lineupRef,"6019557");
+ const saved=JSON.parse(await fs.readFile(path.join(temp,"6019557.json"),"utf8"));
+ const win={KS_LIVE:{COMPS:[],teamIn:(c,x)=>x},addEventListener:()=>{}};
+ const node=()=>({appendChild:()=>{},addEventListener:()=>{},querySelector:()=>null,setAttribute:()=>{}});
+ const doc={getElementById:()=>node(),createElement:node,addEventListener:()=>{}};
+ new Function("window","document","location",await fs.readFile("lockers.js","utf8"))(win,doc,{hash:""});
+ const validate=win.KSLineup.validateSaved;
+ assert.equal(validate(m,saved).teams.home.starters.length,11);
+ assert.equal(validate(m,saved).teams.away.bench.length,9);
+ assert.equal(validate({...m,date:m.date+1},saved),null);
+ assert.equal(validate({...m,hs:3},saved),null);
+ assert.equal(validate({...m,home:"Other"},saved),null);
+ assert.equal(validate({...m,lineupRef:"../../secret"},saved),null);
+ const duplicate=structuredClone(saved);duplicate.teams.away.starters[0].id=duplicate.teams.home.starters[0].id;
+ assert.equal(validate(m,duplicate),null);
+ console.log("LINEUP_PIPELINE_PASS",JSON.stringify({id:saved.id,home:saved.home,away:saved.away,starters:22,substitutes:18,bytes:Buffer.byteLength(JSON.stringify(saved)),lazy:true}));
+}finally{await fs.rm(temp,{recursive:true,force:true})}
 const w=inspectWinwin(await read("https://www.winwin.com/كرة-قدم/مباراة/شباب-بلوزداد-ضد-الجمارك-2026-12-01"));
 console.log("WINWIN_SCHEMA",JSON.stringify(w));
 assert.ok(w.length===1,"Expected a public SportsEvent");
