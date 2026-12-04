@@ -1,5 +1,5 @@
 // Limited, server-side enrichment from explicitly matched public fixture cards.
-import {parseBtolatDetail} from "./complementary-parsers.mjs";
+import {parseBtolatDetail,parseBtolatLineup} from "./complementary-parsers.mjs";
 import {enrichExisting,sameFixtureIdentity} from "./complementary-enrichment.mjs";
 const origin="https://mobile.btolat.com";
 const decode=s=>String(s).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").trim();
@@ -19,11 +19,11 @@ export function selectPublicCards(html,fixtures,now=Date.now()){
  return [...result.values()].slice(0,8);
 }
 export async function complementRegional(competitions,{fetcher=fetch,now=Date.now(),pause=1500}={}){
- const flat=Object.values(competitions).flatMap(x=>x?.matches??[]),observations=[],issues=[];
+ const flat=Object.values(competitions).flatMap(x=>x?.matches??[]),observations=[],issues=[],lineups=[];
  let refused=false;
  async function read(path){
   if(refused)throw Error("Source denied requests");
-  if(path!=="/match-score"&&!/^\/matches\/details\/\d+$/.test(path))throw Error("Invalid public path");
+  if(path!=="/match-score"&&!/^\/matches\/(?:details|lineup)\/\d+$/.test(path))throw Error("Invalid public path");
   const r=await fetcher(origin+path,{redirect:"error",signal:AbortSignal.timeout(12000)});
   if([401,403,429].includes(r.status))refused=true;
   if(!r.ok)throw Error("HTTP "+r.status);
@@ -36,7 +36,15 @@ export async function complementRegional(competitions,{fetcher=fetch,now=Date.no
   for(const link of selected){
    if(refused)break;
    if(pause)await new Promise(r=>setTimeout(r,pause));
-   try{observations.push(parseBtolatDetail(await read(link.path),link.id))}
+   try{
+    const page=await read(link.path),obs=parseBtolatDetail(page,link.id);observations.push(obs);
+    const hits=flat.filter(f=>sameFixtureIdentity(f,obs));
+    const lineupPath="/matches/lineup/"+link.id;
+    if(hits.length===1&&hits[0].status==="ft"&&!hits[0].lineupRef&&page.includes('href="'+lineupPath+'"')){
+     if(pause)await new Promise(r=>setTimeout(r,pause));
+     try{lineups.push(parseBtolatLineup(await read(lineupPath),link.id))}catch(e){issues.push({id:link.id,reason:"lineup: "+e.message})}
+    }
+   }
    catch(e){issues.push({id:link.id,reason:e.message})}
   }
  }catch(e){issues.push({reason:e.message})}
@@ -46,5 +54,5 @@ export async function complementRegional(competitions,{fetcher=fetch,now=Date.no
   const n=entry.matches?.length??0;
   next[comp]={...entry,matches:result.rows.slice(offset,offset+n)};offset+=n;
  }
- return {competitions:next,filled:result.filled,review:[...issues,...result.review],observations:observations.length};
+ return {competitions:next,filled:result.filled,review:[...issues,...result.review],observations:observations.length,lineups};
 }
