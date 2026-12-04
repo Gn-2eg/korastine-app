@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "integrated-release-240";
+const CACHE = PREFIX + "integrated-release-241";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -67,7 +67,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
-  if (/^(?:scores\/|matches\/|sitemap\.xml$)/.test(url.pathname.slice(ROOT.pathname.length))) return;
+  if (/^(?:login\/|admin\/|scores\/|matches\/|sitemap\.xml$)/.test(url.pathname.slice(ROOT.pathname.length))) return;
   // Only content-addressed, immutable images survive shell-version changes.
   if (/^logos\/(?:mirror\/[a-f0-9]{24}\.(?:png|webp|jpg)|thumb-v2\/[a-f0-9]{24}\.webp)$/.test(url.pathname.slice(ROOT.pathname.length))&&!url.search) {
     event.respondWith((async()=>{

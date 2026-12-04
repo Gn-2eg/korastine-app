@@ -272,7 +272,7 @@ function wire() {
   window.addEventListener("hashchange", route);
   window.addEventListener("admin:refresh", route);
   window.addEventListener("pagehide",()=>{api.clearSession();dom.main.replaceChildren()});
-  window.addEventListener("pageshow",e=>{if(e.persisted)route()});
+  window.addEventListener("pageshow",async e=>{if(e.persisted){await api.finishGoogle();route()}});
 
   dom.menuBtn.addEventListener("click", () => {
     if (dom.app.classList.contains("nav-open")) closeDrawer();
