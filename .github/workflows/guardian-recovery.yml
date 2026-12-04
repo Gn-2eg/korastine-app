@@ -36,11 +36,15 @@ jobs:
         run: node scripts/repair-fixtures.mjs
       - name: Verify repaired snapshot
         run: |
+          node scripts/build-slim-boards.mjs
+          node scripts/qa-integrated-compact.mjs
           node scripts/qa-full-calendar.mjs
           node scripts/data-guardian.mjs
       - name: Package verified data changes
         if: success()
-        run: git diff --binary -- scoreboards/ egypt-fixtures.json > guardian-recovery.patch
+        run: |
+          git add -N scoreboards/ scoreboards-slim/ egypt-fixtures.json
+          git diff --binary -- scoreboards/ scoreboards-slim/ egypt-fixtures.json > guardian-recovery.patch
       - uses: actions/upload-artifact@v4
         if: always()
         with:

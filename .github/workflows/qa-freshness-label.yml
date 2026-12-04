@@ -5,7 +5,7 @@ on:
     paths: ['.github/workflows/qa-freshness-label.yml','scripts/qa-freshness-label.mjs','live.js','app.js']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     if: github.ref == 'refs/heads/qa/data-freshness-label-2026-12-04'
@@ -18,11 +18,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Refresh both fixture sources and rebuild aligned snapshots
+        run: |
+          node scripts/fetch-egypt-fixtures.mjs
+          node scripts/fetch-scoreboards.mjs
+          node scripts/build-slim-boards.mjs
       - name: Verify genuine stale and completed data cases
         run: |
           node --check live.js
           node --check app.js
+          node scripts/qa-board-observations.mjs
           node scripts/qa-freshness-label.mjs
+          node scripts/qa-fixture-safety.mjs
+          node scripts/qa-recovery-publication.mjs
+          node scripts/qa-data-guardian.mjs
           node scripts/qa-integrated-compact.mjs
           node scripts/qa-multi-source-dedup.mjs
           node scripts/qa-day-consistency.mjs
@@ -32,4 +41,21 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium webkit
       - run: node scripts/qa-browser.mjs
-      - run: git diff --exit-code
+      - name: Audit independent source coverage
+        run: node scripts/data-guardian.mjs
+      - name: Persist tested snapshots on QA only
+        run: |
+          test "$GITHUB_REF_NAME" = "qa/data-freshness-label-2026-12-04"
+          git config user.name "korastine-qa"
+          git config user.email "actions@users.noreply.github.com"
+          git add scoreboards/ scoreboards-slim/ egypt-fixtures.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then git commit -m "qa: verified per-fixture observations and synchronized snapshots"; fi
+          git push origin "HEAD:refs/heads/qa/data-freshness-label-2026-12-04"
+          echo "FRESHNESS_CANDIDATE $(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comprehensive-guardian-report
+          path: guardian-report.json
+          if-no-files-found: warn

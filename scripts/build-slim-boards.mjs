@@ -12,7 +12,7 @@ export function slimBoards(v,urlMap){
    leagues:Array.isArray(b.leagues)&&b.leagues[0]?[{logos:(b.leagues[0].logos||[]).slice(0,1).map(l=>({href:l&&loc(l.href)}))}]:b.leagues,
    events:b.events.map(e=>{
     const c=(e.competitions||[])[0]||{},s=e.status||{};
-    return {id:e.id,date:e.date,...(e.ksComplement?{ksComplement:e.ksComplement}:{}),
+    return {id:e.id,date:e.date,...(Number.isFinite(e.ksObservedAt)?{ksObservedAt:e.ksObservedAt}:{}),...(e.ksRetained===true?{ksRetained:true}:{}),...(e.ksComplement?{ksComplement:e.ksComplement}:{}),
      ...(e.ifNecessary===true?{ifNecessary:true}:{}),
      status:{...(s.displayClock?{displayClock:s.displayClock}:{}),type:s.type?{state:s.type.state,name:s.type.name,detail:s.type.detail,shortDetail:s.type.shortDetail,completed:s.type.completed}:{}},
      competitions:[{

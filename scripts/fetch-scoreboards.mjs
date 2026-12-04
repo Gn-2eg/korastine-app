@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import {assertSafeReplacement} from "./fixture-safety.mjs";
+import {mergeBoardObservations} from "./board-observations.mjs";
 import {reconcileScoreboards} from "./reconcile-scoreboards.mjs";
 import {applyWinwinChannel,refreshWinwinBoards} from "./winwin-enrichment.mjs";
 export const leagues=["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","ita.1","ger.1","fra.1","tur.1","uefa.europa","uefa.europa.conf","caf.champions","caf.confed","afc.champions","fifa.world","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","caf.nations","uefa.euro","conmebol.america","afc.asian.cup","uefa.nations","fifa.friendly","eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","usa.1"];
@@ -26,10 +26,10 @@ for(const {day,offset} of days){
  const response=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?dates="+day,{signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error("HTTP "+response.status);const v=await response.json();if(!Array.isArray(v.events))throw Error("invalid response");
  const events=v.events.map(e=>({id:e.id,date:e.date,status:e.status,ifNecessary:e.ifNecessary,competitions:(e.competitions||[]).slice(0,1).map(c=>({competitors:c.competitors,details:c.details,venue:c.venue,ifNecessary:c.ifNecessary}))}));
- assertSafeReplacement(boards[league]?.events,events,{id:m=>m.id,status:m=>m.status?.type?.state,terminal:v=>v==="post",active:v=>v==="pre"||v==="in"});
+ const observedAt=Date.now(),merged=mergeBoardObservations(boards[league],events,observedAt);if(merged.retained.length)console.log("RETAINED_OBSERVATIONS",day,league,JSON.stringify(merged.retained));
  const previous=new Map((boards[league]?.events??[]).map(e=>[String(e.id),e.ksComplement]));
- const enriched=events.map(e=>applyWinwinChannel(e,previous.get(String(e.id))));
- boards[league]={at:Date.now(),events:enriched,leagues:(v.leagues||[]).slice(0,1).map(l=>({logos:l.logos}))};ok++;last=null;break;
+ const enriched=merged.events.map(e=>applyWinwinChannel(e,previous.get(String(e.id))));
+ boards[league]={at:observedAt,events:enriched,leagues:(v.leagues||[]).slice(0,1).map(l=>({logos:l.logos}))};ok++;last=null;break;
  }catch(e){last=e;if(attempt===0)await new Promise(r=>setTimeout(r,350))}}
  if(last){errors++;console.log("SOURCE_SKIP",day,league,last.message)}
  }}));

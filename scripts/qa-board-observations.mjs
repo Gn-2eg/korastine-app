@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {mergeBoardObservations} from "./board-observations.mjs";
+const at=Date.parse("2026-12-04T11:00:00Z"),date="2026-12-03T14:00Z";
+const row=(id,state,hs=0,as=0)=>({id:String(id),date,status:{type:{state,name:state==="post"?"STATUS_FULL_TIME":"STATUS_SCHEDULED"}},competitions:[{competitors:[{homeAway:"home",team:{id:"11"},score:String(hs)},{homeAway:"away",team:{id:"22"},score:String(as)}]}]});
+const old={at:at-2*86400000,events:[row(1,"pre"),row(2,"post",2,1),row(3,"pre")]};
+const result=mergeBoardObservations(old,[row(1,"post",3,0),row(2,"pre"),row(4,"pre")],at);
+assert.equal(result.events.length,4);
+const by=id=>result.events.find(e=>e.id===String(id));
+assert.equal(by(1).status.type.state,"post");assert.equal(by(1).ksObservedAt,at);
+assert.equal(by(2).status.type.state,"post");assert.equal(by(2).ksObservedAt,old.at);
+assert.equal(by(3).ksRetained,true);assert.equal(by(3).ksObservedAt,old.at);
+assert.equal(by(4).ksObservedAt,at);assert.equal(result.retained.length,2);
+assert.throws(()=>mergeBoardObservations(old,[row(1,"pre"),row(1,"post")],at));
+assert.equal(old.events[0].status.type.state,"pre");
+console.log("INDEPENDENT_OBSERVATIONS_PASS: omissions retained, valid results advanced, no false freshness");

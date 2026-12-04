@@ -1,7 +1,7 @@
 import fs from "node:fs";import assert from "node:assert/strict";
 process.env.TZ="Africa/Cairo";
 const source=fs.readFileSync("live.js","utf8");
-const fixed=Date.parse("2026-12-04T13:00:00Z"),RealDate=Date;
+const fixed=Math.max(Date.parse("2026-12-04T13:00:00Z"),Date.now()+2*3600000),RealDate=Date;
 class FixedDate extends RealDate {constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}
 const mockFetch=async url=>{if(/^https:/.test(url))throw Error("external blocked");try{return {ok:true,json:async()=>JSON.parse(fs.readFileSync(url,"utf8"))}}catch{return {ok:false,status:404}}};
 const L=new Function("window","localStorage","fetch","Date",source+";return window.KS_LIVE")({}, {getItem:()=>null,setItem:()=>{}},mockFetch,FixedDate);
@@ -17,5 +17,5 @@ const matches=r.matches.filter(m=>["401900440","401900864","401900867"].includes
 assert.equal(matches.length,3);assert.ok(matches.every(m=>m.status==="ft"&&!m.ksStale));
 assert.ok(r.at<fixed&&r.at>0,"source time must be real observation, not page load time");
 console.log("YESTERDAY_FRESHNESS",JSON.stringify({stale:r.stale,errors:r.errors,at:new RealDate(r.at).toISOString(),checkedAt:new RealDate(r.checkedAt).toISOString(),rows:r.matches.map(m=>({comp:m.comp,status:m.status,stale:!!m.ksStale,at:m.ksBoardAt||0}))}));
-assert.equal(r.stale,false,"resolved historical day should not be marked stale");
+const mls=r.matches.filter(m=>m.comp==="usa.1"&&m.status==="ft");assert.ok(mls.length>=3,"independently observed MLS results must recover");assert.ok(mls.every(m=>!m.ksStale));assert.equal(r.stale,false,"resolved historical day should not be marked stale");
 console.log("FRESHNESS_SEMANTICS_PASS");

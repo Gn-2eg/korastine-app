@@ -26,12 +26,12 @@ export function reconcileSnapshots(snapshots,now=Date.now()){
   const id=identity(rows[0].event);
   // Do not remove played/live matches, unknown teams, conflicting identities, or past fixtures.
   if(!id||rows.some(x=>identity(x.event)!==id||state(x.event)!=="pre"||Date.parse(x.event.date)<now)){unresolved.push({key,reason:"identity/status/date conflict"});continue}
-  const ranked=rows.slice().sort((a,b)=>Number(placeholder(a.event))-Number(placeholder(b.event))||b.board.at-a.board.at);
+  const ranked=rows.slice().sort((a,b)=>Number(placeholder(a.event))-Number(placeholder(b.event))||(b.event.ksObservedAt||b.board.at)-(a.event.ksObservedAt||a.board.at));
   const best=ranked[0],second=ranked[1];
-  if(placeholder(best.event)||(!placeholder(second.event)&&best.board.at===second.board.at)){unresolved.push({key,reason:"no decisive observation"});continue}
+  if(placeholder(best.event)||(!placeholder(second.event)&&(best.event.ksObservedAt||best.board.at)===(second.event.ksObservedAt||second.board.at))){unresolved.push({key,reason:"no decisive observation"});continue}
   for(const x of ranked.slice(1)){
    // An explicitly scheduled observation outranks an old placeholder; otherwise require newer data.
-   if(!placeholder(x.event)&&best.board.at<=x.board.at){unresolved.push({key,reason:"non-older competing observation"});continue}
+   if(!placeholder(x.event)&&(best.event.ksObservedAt||best.board.at)<=(x.event.ksObservedAt||x.board.at)){unresolved.push({key,reason:"non-older competing observation"});continue}
    x.board.events=x.board.events.filter(e=>e!==x.event);
    dirty.add(x.snap);
    removed.push({key,from:x.snap.data.day,to:best.snap.data.day,date:best.event.date,provisional:true});
