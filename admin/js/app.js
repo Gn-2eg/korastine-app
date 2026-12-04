@@ -37,6 +37,7 @@ let prefs = loadPrefs();
 const moduleCache = new Map();
 let currentId = null;
 let renderVersion=0;
+let loginNotice=null;
 let toastTimer = null;
 
 /* ------------------------------------------------------------- preferences */
@@ -214,9 +215,9 @@ async function renderSection(id) {
   nodes.push(...renderLayout(blueprint.layout));
   nodes.push(contractsCard(section));
 
-  dom.main.replaceChildren(head,loginPanel(route),strip(stripItems),...nodes);
+  dom.main.replaceChildren(head,loginPanel(()=>{loginNotice=null;route()},loginNotice),strip(stripItems),...nodes);
   if(api.isConnected()){
-    try{const panels=await livePanels(meta.id);if(version!==renderVersion)return;if(panels.length)dom.main.replaceChildren(head,loginPanel(route),...panels,contractsCard(section));}catch{if(version!==renderVersion)return;dom.main.replaceChildren(head,loginPanel(route),note({tone:"gold",text:{ar:"تعذر تحميل البيانات الحقيقية",en:"Live data unavailable"}}),...nodes);}
+    try{const panels=await livePanels(meta.id);if(version!==renderVersion)return;if(panels.length)dom.main.replaceChildren(head,loginPanel(()=>{loginNotice=null;route()},loginNotice),...panels,contractsCard(section));}catch{if(version!==renderVersion)return;dom.main.replaceChildren(head,loginPanel(()=>{loginNotice=null;route()},loginNotice),note({tone:"gold",text:{ar:"تعذر تحميل البيانات الحقيقية",en:"Live data unavailable"}}),...nodes);}
   }
   if(version!==renderVersion)return;
 
@@ -270,6 +271,8 @@ function showToast(message) {
 function wire() {
   window.addEventListener("hashchange", route);
   window.addEventListener("admin:refresh", route);
+  window.addEventListener("pagehide",()=>{api.clearSession();dom.main.replaceChildren()});
+  window.addEventListener("pageshow",e=>{if(e.persisted)route()});
 
   dom.menuBtn.addEventListener("click", () => {
     if (dom.app.classList.contains("nav-open")) closeDrawer();
@@ -319,6 +322,7 @@ function wire() {
 /* -------------------------------------------------------------------- boot */
 
 async function boot() {
+  try{await api.finishGoogle()}catch{api.clearSession();loginNotice={ar:"تعذر إكمال دخول Google أو الحساب ليس مشرفًا",en:"Google sign-in failed or account is not an admin"};}
   applyPrefs();
   renderBanners();
   wire();

@@ -108,6 +108,35 @@ export async function signIn(email,password){
  clearSession();const response=await fetch(CONFIG.apiBase+'/auth/v1/token?grant_type=password',{method:'POST',credentials:'omit',cache:'no-store',headers:{apikey:CONFIG.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({email,password}),signal:AbortSignal.timeout(12000)});
  if(!response.ok)throw Error('SIGN_IN_FAILED');const data=await response.json();if(typeof data.access_token!=='string')throw Error('SIGN_IN_FAILED');accessToken=data.access_token;const probe=await probeSession();if(probe.state!=='ok'){clearSession();throw Error('ADMIN_ACCESS_DENIED');}return probe;
 }
+const PKCE_KEY="ks_admin_pkce_v1";
+const b64url=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+export async function startGoogle(){
+ clearSession();
+ const verifier=b64url(crypto.getRandomValues(new Uint8Array(48)));
+ const challenge=b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));
+ const redirect=location.origin+location.pathname;
+ sessionStorage.setItem(PKCE_KEY,JSON.stringify({verifier,created:Date.now(),redirect}));
+ const url=new URL(CONFIG.apiBase+"/auth/v1/authorize");
+ url.search=new URLSearchParams({provider:"google",redirect_to:redirect,code_challenge:challenge,code_challenge_method:"s256"}).toString();
+ location.assign(url.href);
+}
+export async function finishGoogle(){
+ const url=new URL(location.href),code=url.searchParams.get("code"),error=url.searchParams.get("error")||url.searchParams.get("error_code");
+ if(!code&&!error)return false;
+ const raw=sessionStorage.getItem(PKCE_KEY);sessionStorage.removeItem(PKCE_KEY);
+ for(const k of ["code","error","error_code","error_description"])url.searchParams.delete(k);
+ history.replaceState(null,"",url.pathname+url.search+url.hash);
+ if(error||!raw)throw Error("GOOGLE_CALLBACK_FAILED");
+ const saved=JSON.parse(raw);
+ if(typeof saved.verifier!=="string"||Date.now()-saved.created>600000||saved.redirect!==location.origin+location.pathname)throw Error("GOOGLE_CALLBACK_EXPIRED");
+ const r=await fetch(CONFIG.apiBase+"/auth/v1/token?grant_type=pkce",{method:"POST",credentials:"omit",cache:"no-store",headers:{apikey:CONFIG.publishableKey,"Content-Type":"application/json"},body:JSON.stringify({auth_code:code,code_verifier:saved.verifier}),signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error("GOOGLE_EXCHANGE_FAILED");
+ const data=await r.json();if(typeof data.access_token!=="string")throw Error("GOOGLE_EXCHANGE_FAILED");
+ accessToken=data.access_token;
+ if((await probeSession()).state!=="ok"){clearSession();throw Error("ADMIN_ACCESS_DENIED");}
+ return true;
+}
+
 const state = {
   apiBase: "",
   connected: false,

@@ -259,7 +259,7 @@ const gHonest = group("no fabricated data");
   ok(gHonest, "no table ships sample rows", tableWithRows.length === 0, tableWithRows.join(", "));
   ok(gHonest, "no invented metric value", numericValues.length === 0, numericValues.join(", "));
 
-  const jsFiles = ["app.js", "api.js", "ui.js", "render.js", "registry.js", "i18n.js", "config.js",
+  const jsFiles = ["app.js", "live-data.js", "api.js", "ui.js", "render.js", "registry.js", "i18n.js", "config.js",
     "sections/overview.js", "sections/guardian.js", "sections/editorial.js", "sections/people.js",
     "sections/growth.js", "sections/data.js", "sections/ops.js"];
   const fetchOutsideApi = jsFiles
@@ -270,7 +270,7 @@ const gHonest = group("no fabricated data");
   const stripComments = src => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
   const SVG_NS = "http://www.w3.org/2000/svg";
   const absoluteUrls = jsFiles.filter(f => {
-    const code = stripComments(readFileSync(join(ADMIN, "js", f), "utf8")).split(SVG_NS).join("");
+    const code = stripComments(readFileSync(join(ADMIN, "js", f), "utf8")).split(SVG_NS).join("").split("https://snzbpzsuezieumkgjhyq.supabase.co").join("");
     return /["'`]https?:\/\//.test(code);
   });
   ok(gHonest, "no hard-coded external endpoint", absoluteUrls.length === 0, absoluteUrls.join(", "));
@@ -281,7 +281,7 @@ const gShell = group("shell, CSP and isolation");
   const html = readFileSync(join(ADMIN, "index.html"), "utf8");
   ok(gShell, "CSP meta is present", /http-equiv="Content-Security-Policy"/.test(html));
   ok(gShell, "scripts are same-origin only", /script-src 'self'/.test(html));
-  ok(gShell, "connect-src is same-origin only", /connect-src 'self'/.test(html));
+  ok(gShell, "connect-src limits to same origin and approved API", /connect-src 'self' https:\/\/snzbpzsuezieumkgjhyq\.supabase\.co;/.test(html));
   ok(gShell, "the admin area is not indexable", /noindex/.test(html));
   ok(gShell, "no inline script", !/<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/.test(html));
   ok(gShell, "one module entrypoint", (html.match(/<script[^>]*type="module"/g) || []).length === 1);

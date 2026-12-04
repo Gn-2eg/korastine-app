@@ -2,16 +2,19 @@ import * as api from "./api.js";
 import {h,card,kpi,table,note} from "./ui.js";
 import {L,t} from "./i18n.js";
 const format=v=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Africa/Cairo"}):"—";
-export function loginPanel(onChange){
+export function loginPanel(onChange,notice){
  if(api.isConnected()){
  const logout=h("button",{type:"button",class:"btn",text:t(L("إنهاء جلسة الإدارة","End admin session"))});
  logout.addEventListener("click",()=>{api.clearSession();onChange()});
  return card({title:L("جلسة الإدارة متصلة","Admin session connected"),body:[logout]});}
  const email=h("input",{type:"email",autocomplete:"username",required:true,placeholder:"Email"}),password=h("input",{type:"password",autocomplete:"current-password",required:true,placeholder:t(L("كلمة المرور","Password"))}),message=h("p",{role:"status"});
+ const google=h("button",{type:"button",class:"btn",text:t(L("الدخول باستخدام Google","Continue with Google"))});
+ google.addEventListener("click",async()=>{google.disabled=true;try{await api.startGoogle()}catch{message.textContent=t(L("تعذر بدء دخول Google","Could not start Google sign-in"));google.disabled=false}});
+ if(notice)message.textContent=t(notice);
  const submit=h("button",{type:"submit",class:"btn",text:t(L("دخول المشرف","Admin sign in"))});
  const form=h("form",{class:"form-grid"},email,password,submit,message);
  form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;message.textContent=t(L("جار التحقق","Verifying"));try{await api.signIn(email.value,password.value);password.value="";onChange()}catch{password.value="";message.textContent=t(L("تعذر الدخول أو الحساب ليس مشرفًا","Sign-in failed or account is not an admin"));submit.disabled=false}});
- return card({title:L("دخول الإدارة بالبريد","Admin email sign-in"),desc:L("جلسة مؤقتة في الذاكرة فقط. لا تُحفظ كلمة المرور أو رمز الدخول.","Temporary in-memory session. Password and token are not stored."),body:[form]});
+ return card({title:L("دخول الإدارة بالبريد","Admin email sign-in"),desc:L("جلسة مؤقتة في الذاكرة فقط. لا تُحفظ كلمة المرور أو رمز الدخول.","Temporary in-memory session. Password and token are not stored."),body:[google,form]});
 }
 export async function livePanels(id){
  if(!api.isConnected())return [];
