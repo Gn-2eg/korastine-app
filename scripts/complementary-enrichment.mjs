@@ -10,7 +10,7 @@ function team(comp,name){
  const group=(groups[comp]??[]).find(g=>g.some(x=>clean(x)===n));
  return group?clean(group[0]):n;
 }
-function identity(a,b){
+export function sameFixtureIdentity(a,b){
  const comp=canonicalComp(a.comp);
  return comp===canonicalComp(b.comp)&&Number.isFinite(a.date)&&Number.isFinite(b.date)&&a.date===b.date&&team(comp,a.home)&&team(comp,a.away)&&team(comp,a.home)===team(comp,b.home)&&team(comp,a.away)===team(comp,b.away);
 }
@@ -20,7 +20,7 @@ export function enrichExisting(fixtures,observations){
  const candidates=new Map();
  for(const obs of observations){
   if(!["btolat","winwin"].includes(obs.source))continue;
-  const hits=rows.map((row,i)=>identity(row,obs)?i:-1).filter(i=>i>=0);
+  const hits=rows.map((row,i)=>sameFixtureIdentity(row,obs)?i:-1).filter(i=>i>=0);
   if(hits.length!==1){review.push({source:obs.source,id:obs.id,reason:hits.length?"ambiguous fixture":"unmatched fixture"});continue;}
   const i=hits[0],row=rows[i];
   if(row.status==="ft"&&Number.isInteger(obs.hs)&&Number.isInteger(obs.as)&&(obs.hs!==row.hs||obs.as!==row.as)){review.push({source:obs.source,id:obs.id,reason:"score conflict"});continue}
@@ -36,4 +36,15 @@ export function enrichExisting(fixtures,observations){
   if(!valid(row[field])){row[field]=value;filled.push({id:row.sourceId??row.eid,field,sources:[...new Set(arr.map(x=>x.source))]})}
  }
  return {rows,review,filled};
+}
+
+export function retainVerifiedMetadata(fresh,prior){
+ const byId=new Map((prior??[]).map(x=>[x.sourceId,x]));
+ return fresh.map(m=>{
+  const old=byId.get(m.sourceId);
+  if(!old||!sameFixtureIdentity(m,old)||m.providerHomeId!==old.providerHomeId||m.providerAwayId!==old.providerAwayId)return m;
+  const next={...m};
+  for(const field of ["venue","commentator","channel","referee"])if(!valid(next[field])&&valid(old[field]))next[field]=old[field];
+  return next;
+ });
 }
