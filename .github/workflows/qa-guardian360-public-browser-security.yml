@@ -1,0 +1,82 @@
+name: Guardian 360 production browser and passive security
+on:
+  push:
+    branches: ['qa/guardian360-public-browser-security-2026-12-04']
+    paths: ['.github/workflows/qa-guardian360-public-browser-security.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-device:
+    if: github.ref == 'refs/heads/qa/guardian360-public-browser-security-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Passive public security review
+        run: node scripts/guardian360-passive-security.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Measure live production without mocks or cache reuse
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium,webkit,devices} from "playwright";
+          import {performance} from "node:perf_hooks";
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+          const results=[];
+          const url="https://korastine.de5.net/";
+          for(const [name,engine,options] of [
+            ["desktop-chromium",chromium,{viewport:{width:1440,height:900}}],
+            ["mobile-chromium",chromium,devices["Pixel 7"]],
+            ["mobile-webkit",webkit,devices["iPhone 13"]]
+          ]){
+            const browser=await engine.launch();
+            try{
+              for(let trial=1;trial<=2;trial++){
+                const context=await browser.newContext({...options,timezoneId:"Africa/Cairo"});
+                const page=await context.newPage(),errors=[],network=[];
+                page.on("pageerror",e=>errors.push(String(e.message).replace(/(https?:\/\/[^\s?]+)\?[^\s]*/g,"$1?[redacted]").slice(0,500)));
+                page.on("requestfailed",r=>network.push({resource:r.resourceType(),origin:new URL(r.url()).origin,pathname:new URL(r.url()).pathname,reason:r.failure()?.errorText}));
+                await page.addInitScript(()=>{window.__ksLcp=null;try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__ksLcp=e.startTime}).observe({type:"largest-contentful-paint",buffered:true})}catch{}});
+                const t=performance.now();let result={name,trial};
+                try{
+                  const response=await page.goto(url,{waitUntil:"domcontentloaded",timeout:45000});
+                  result.http=response?.status();assert.equal(result.http,200);
+                  await page.locator(".match-row").first().waitFor({timeout:45000});
+                  result.firstMatchMs=Math.round(performance.now()-t);
+                  try{await page.waitForFunction(()=>{const a=[...document.querySelector(".match-row")?.querySelectorAll(".team img")||[]].slice(0,2);return a.length===2&&a.every(i=>i.complete&&i.naturalWidth>0&&!/unknown|placeholder|default-team-logo/i.test(i.src))},null,{timeout:20000});result.firstLogosMs=Math.round(performance.now()-t)}catch{result.firstLogosMs=null}
+                  result.today=await page.evaluate(()=>({rows:document.querySelectorAll(".match-row").length,overflow:document.documentElement.scrollWidth>innerWidth+1,status:document.querySelector("#dataStatus")?.textContent,lcpMs:window.__ksLcp}));
+                  const selected=page.locator("#dayStrip [aria-current=date]");
+                  const index=await selected.evaluate(e=>Array.from(e.parentElement.children).indexOf(e));
+                  const previous=page.locator("#dayStrip .day").nth(index-1);
+                  const before=await page.locator(".match-row").first().getAttribute("data-k");
+                  assert.ok(before,"match identity missing");
+                  const switchStart=performance.now();await previous.click();
+                  await page.waitForFunction(previousId=>{const r=document.querySelector(".match-row");return r&&r.getAttribute("data-k")&&r.getAttribute("data-k")!==previousId&&[...document.querySelectorAll(".match-row[data-d]")].every(row=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",dateStyle:"short"}).format(new Date(Number(row.dataset.d)))===new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",dateStyle:"short"}).format(new Date(Date.now()-86400000)))},before,{timeout:45000});
+                  result.previousDayMs=Math.round(performance.now()-switchStart);
+                  result.yesterdayRows=await page.locator(".match-row").count();
+                  await page.waitForFunction(()=>! /بنحمّل|بنحمل|جاري/.test(document.querySelector("#dataStatus")?.textContent||""),null,{timeout:45000});
+                  result.settledStatus=await page.locator("#dataStatus").textContent();
+                }catch(e){result.failure=String(e.message).slice(0,500)}
+                result.errors=errors;result.failedRequests=network.slice(0,30);
+                results.push(result);console.log("PUBLIC_DEVICE_SAMPLE",JSON.stringify(result));await context.close();
+              }
+            }finally{await browser.close()}
+          }
+          fs.writeFileSync("public-device-performance.json",JSON.stringify({url,scope:"real public site, cold Playwright contexts on CI; emulated mobile, no physical device; no network throttling",results},null,2));
+          assert.ok(results.every(r=>!r.failure&&r.firstMatchMs>0&&r.firstLogosMs>0&&r.previousDayMs>0&&!r.today.overflow&&!r.errors.length),"public browser regression or incomplete measurement");
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-device-performance
+          path: |
+            public-device-performance.json
+            guardian360-passive-security.json
+          if-no-files-found: warn
