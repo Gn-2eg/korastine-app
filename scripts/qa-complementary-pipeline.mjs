@@ -40,3 +40,19 @@ assert.equal(sameFixtureIdentity({comp:"egy",home:"Al Ahly",away:"National Bank 
 assert.equal(sameFixtureIdentity({comp:"ksa.1",home:"Al Ittihad",away:"Ceramica Cleopatra",date},{comp:"ksa.1",home:"الاتحاد السكندري",away:"Ceramica Cleopatra",date}),false);
 assert.equal(sameFixtureIdentity({comp:"egy",home:"Masr",away:"AL Masry",date},{comp:"egy",home:"المصري",away:"زد",date}),false);
 console.log("EGYPT_ALIAS_SCOPE_PASS",JSON.stringify({competitions:4,aliasPairs:aliases.length,distinctTeamsPreserved:true}));
+
+const app=fs.readFileSync("app.js","utf8"),ja=app.indexOf("function j(e){"),jb=app.indexOf("function P(",ja),ta=app.indexOf("function KSVerifiedTVMatch("),tb=app.indexOf("function KSTvLoad(",ta);
+assert.ok(ja>=0&&jb>ja&&ta>=0&&tb>ta,"TV selector available");
+const metadata=new Function(app.slice(ja,jb)+app.slice(ta,tb)+";return KSCardMetadata")();
+const names=(comp,name)=>L.teamIn(comp,name);
+const tv={home:"سيراميكا كليوباترا",away:"غزل المحلة",kick:date,fetchedAt:date-60000,ch:"ON Sport",cm:"Commentator"};
+const fixture={...base,homeRaw:"Ceramica Cleopatra",awayRaw:"Ghazl El Mehalla",home:"سيراميكا كليوباترا",away:"غزل المحلة"};
+assert.equal(metadata(fixture,[tv],date,names).channel,"ON Sport");
+assert.equal(metadata({...fixture,channel:"Verified channel"},[tv],date,names).channel,"Verified channel");
+assert.equal(metadata(fixture,[{...tv,home:tv.away,away:tv.home}],date,names).channel,null);
+assert.equal(metadata(fixture,[{...tv,kick:date+60000}],date,names).channel,null);
+assert.equal(metadata(fixture,[{...tv,fetchedAt:date-25*3600000}],date,names).channel,null);
+assert.equal(metadata(fixture,[tv,{...tv,ch:"Other"}],date,names).channel,null);
+assert.equal(metadata({...fixture,status:"ft"},[tv],date+86400000,names).channel,"ON Sport");
+assert.equal(metadata(fixture,[{...tv,fetchedAt:date+180000}],date,names).channel,null);
+console.log("CARD_TV_IDENTITY_PASS",JSON.stringify({exactKickoff:true,orderedTeams:true,verifiedFieldsPreserved:true,staleRejected:true,duplicatesRejected:true}));
