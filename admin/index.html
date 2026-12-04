@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#071120">
+<meta name="referrer" content="no-referrer">
+<title>مركز القيادة | KORASTINE COMMAND CENTER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Changa:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-v3-32.png">
+<script type="module" src="js/app.js?v=1"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="التنقل الرئيسي">
+    <a class="brand" href="#/dashboard">
+      <img class="brand-mark" src="../assets-brand.svg" alt="" width="38" height="38">
+      <span class="brand-text">
+        <b data-i18n="brand.name">كورهسطين</b>
+        <small>COMMAND CENTER</small>
+      </span>
+    </a>
+    <div class="sidebar-scroll" id="navRoot"></div>
+    <div class="sidebar-foot">
+      <div class="env-chip" id="envChip">
+        <span class="dot dot-unknown" aria-hidden="true"></span>
+        <span data-i18n="env.preview">معاينة</span>
+      </div>
+      <div class="ver" id="verLine">v1 · admin-ui</div>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="col">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <div class="topbar-title">
+        <span class="crumb" id="crumb">COMMAND CENTER</span>
+        <h1 id="pageTitle">لوحة القيادة</h1>
+      </div>
+
+      <div class="topbar-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:search.placeholder" placeholder="ابحث في الأقسام">
+        </label>
+
+        <div class="seg" role="group" aria-label="اللغة">
+          <button type="button" class="seg-btn" data-lang="ar" aria-pressed="true">ع</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل الوضع">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="themeIcon"><path d="M20 13.2A8.2 8.2 0 1 1 10.8 4a6.6 6.6 0 0 0 9.2 9.2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="banner-slot" id="bannerSlot"></div>
+
+    <main class="main" id="main" tabindex="-1"></main>
+
+    <footer class="foot">
+      <span>KORASTINE COMMAND CENTER · <bdi>كورهسطين</bdi></span>
+      <span class="foot-sep" aria-hidden="true">·</span>
+      <span data-i18n="foot.note">واجهة إدارية — لا تُنفّذ أي عملية قبل تأمينها على الخادم</span>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="noscript">هذه الواجهة تحتاج JavaScript. / This interface requires JavaScript.</p></noscript>
+</body>
+</html>
