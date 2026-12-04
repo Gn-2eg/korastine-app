@@ -1,0 +1,51 @@
+name: Integrated build comparative performance
+on:
+  push:
+    branches: ['qa/integrated-data-speed-2026-12-04']
+    paths:
+      - 'scripts/qa-integrated-performance.mjs'
+      - 'scripts/build-slim-boards.mjs'
+      - 'live.js'
+      - 'app.js'
+      - '.github/workflows/qa-integrated-performance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-integrated-performance
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/qa/integrated-data-speed-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare identical inputs and original data-only build
+        run: |
+          git worktree add --detach /tmp/ks-data-baseline 65fb02c470eff7bf65f1bb44e4f16c0b5d4c8fb4
+          node scripts/qa-integrated-compact.mjs
+          node scripts/build-slim-boards.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Measure gzip transfer and paired cold mobile navigation
+        run: |
+          set -o pipefail
+          node scripts/qa-integrated-performance.mjs | tee perf-output.log
+      - name: Summary
+        if: always()
+        run: grep -E 'INTEGRATED_PERF_COMPARISON|INTEGRATED_PERF_GATE|AssertionError' perf-output.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-perf-results
+          path: |
+            performance-baseline.json
+            perf-output.log
+          if-no-files-found: warn
