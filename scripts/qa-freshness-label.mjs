@@ -1,0 +1,21 @@
+import fs from "node:fs";import assert from "node:assert/strict";
+process.env.TZ="Africa/Cairo";
+const source=fs.readFileSync("live.js","utf8");
+const fixed=Date.parse("2026-12-04T13:00:00Z"),RealDate=Date;
+class FixedDate extends RealDate {constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}
+const mockFetch=async url=>{if(/^https:/.test(url))throw Error("external blocked");try{return {ok:true,json:async()=>JSON.parse(fs.readFileSync(url,"utf8"))}}catch{return {ok:false,status:404}}};
+const L=new Function("window","localStorage","fetch","Date",source+";return window.KS_LIVE")({}, {getItem:()=>null,setItem:()=>{}},mockFetch,FixedDate);
+const hr=3600000,base={date:fixed-4*hr,comp:"eng.1",home:"Home",away:"Away",status:"ft",hs:2,as:1};
+assert.equal(L.observationForQA({...base},fixed-2*hr,fixed).ksStale,false);
+assert.equal(L.observationForQA({...base,status:"live"},fixed-2*hr,fixed).status,"unverified");
+assert.equal(L.observationForQA({...base,status:"upcoming"},fixed-2*hr,fixed).status,"unverified");
+assert.equal(L.observationForQA({...base,status:"upcoming",date:fixed+hr},fixed-2*hr,fixed).ksStale,false);
+assert.equal(L.observationForQA({...base,status:"upcoming",date:fixed+hr},fixed-8*hr,fixed).ksStale,true);
+assert.equal(L.observationForQA({...base,hs:null},fixed-2*hr,fixed).ksStale,true);
+const day=new FixedDate(2026,11,3,12),r=await L.loadDay(day,false);
+const matches=r.matches.filter(m=>["401900440","401900864","401900867"].includes(String(m.eid)));
+assert.equal(matches.length,3);assert.ok(matches.every(m=>m.status==="ft"&&!m.ksStale));
+assert.ok(r.at<fixed&&r.at>0,"source time must be real observation, not page load time");
+console.log("YESTERDAY_FRESHNESS",JSON.stringify({stale:r.stale,errors:r.errors,at:new RealDate(r.at).toISOString(),checkedAt:new RealDate(r.checkedAt).toISOString(),rows:r.matches.map(m=>({comp:m.comp,status:m.status,stale:!!m.ksStale,at:m.ksBoardAt||0}))}));
+assert.equal(r.stale,false,"resolved historical day should not be marked stale");
+console.log("FRESHNESS_SEMANTICS_PASS");

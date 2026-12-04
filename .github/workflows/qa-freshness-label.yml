@@ -1,0 +1,35 @@
+name: Verify data freshness semantics
+on:
+  push:
+    branches: ['qa/data-freshness-label-2026-12-04']
+    paths: ['.github/workflows/qa-freshness-label.yml','scripts/qa-freshness-label.mjs','live.js','app.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/qa/data-freshness-label-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify genuine stale and completed data cases
+        run: |
+          node --check live.js
+          node --check app.js
+          node scripts/qa-freshness-label.mjs
+          node scripts/qa-integrated-compact.mjs
+          node scripts/qa-multi-source-dedup.mjs
+          node scripts/qa-day-consistency.mjs
+          node scripts/qa-adaptive-live.mjs
+          node scripts/qa-full-calendar.mjs
+          node scripts/qa-favorite-logos.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/qa-browser.mjs
+      - run: git diff --exit-code
