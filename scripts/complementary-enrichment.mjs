@@ -1,8 +1,32 @@
 import {chooseMetadata,metadataFields,validMetadata} from "./source-evidence.mjs";
 // Enrichment only: never create a fixture or change its identity, score or kickoff.
 const clean=s=>String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+// Reviewed club identities from the existing Egyptian fixture snapshots. Scope to Egyptian competitions.
+const egyptGroups=[
+ ["Pyramids","Pyramids FC","بيراميدز"],
+ ["Modern Sport FC","Modern Sport","Future FC","مودرن سبورت","فيوتشر","مودرن فيوتشر"],
+ ["Ceramica Cleopatra","سيراميكا كليوباترا"],
+ ["Ghazl Al Mahalla","Ghazl El Mahalla","Ghazl El Mehalla","غزل المحلة"],
+ ["Al Ahly","Al Ahly SC","Al Ahly Cairo","الأهلي","الأهلي المصري"],
+ ["Zamalek","Zamalek SC","الزمالك"],
+ ["Enppi","Al Sharkeyah-ENPPI","إنبي"],
+ ["Petrojet","Petrojet-Suez","بتروجيت"],
+ ["National Bank of Egypt","National Bank","البنك الأهلي"],
+ ["Al Ittihad Alexandria","Ittihad Alexandria","Al Ittihad","الاتحاد السكندري"],
+ ["El Geish","Tala'ea El Gaish","Talaea El Gaish","طلائع الجيش"],
+ ["El Gouna FC","El Gouna","الجونة"],
+ ["Wadi Degla FC","Wadi Degla","وادي دجلة"],
+ ["Smouha SC","Smouha","سموحة"],
+ ["Masr","ZED FC","ZED","زد","زد إف سي"],
+ ["AL Masry","Al Masry SC","المصري","المصري البورسعيدي"],
+ ["El Mokawloon","Al Mokawloon Al Arab","المقاولون العرب"],
+ ["Olympic El Qanah FC","Olympic El Qanah","El Qanah","القناة"],
+ ["Asyut Petrol","Asyut Petroleum","بترول أسيوط"],
+ ["Abu Qair Semad","Abo Qir Semad","Abu Qir Fertilizers","أبو قير للأسمدة"],
+ ["Kahrbaa Ismailia","Kahrabaa Ismailia","كهرباء الإسماعيلية"]
+];
 const groups={
- egylc:[["Pyramids","Pyramids FC","بيراميدز"],["Modern Sport FC","Modern Sport","Future FC","مودرن سبورت"],["Ceramica Cleopatra","سيراميكا كليوباترا"],["Ghazl Al Mahalla","Ghazl El Mahalla","Ghazl El Mehalla","غزل المحلة"]],
+ egy:egyptGroups,egylc:egyptGroups,egycup:egyptGroups,egysuper:egyptGroups,
  "caf.confed":[["CR Bélouizdad","CR Belouizdad","شباب بلوزداد"],["AS Douanes","Douanes","الجمارك"]]
 };
 const canonicalComp=s=>({"egycap":"egylc","كأس الرابطة المصرية":"egylc","كأس عاصمة مصر":"egylc","الدوري المصري":"egy","الدوري المصري الممتاز":"egy","كأس مصر":"egycup","كأس السوبر المصري":"egysuper","كأس الكونفيدرالية الأفريقية":"caf.confed","كأس الكونفيدرالية الإفريقية":"caf.confed"}[s]??s);
@@ -13,7 +37,7 @@ function team(comp,name){
 }
 export function sameFixtureIdentity(a,b){
  const comp=canonicalComp(a.comp);
- return comp===canonicalComp(b.comp)&&Number.isFinite(a.date)&&Number.isFinite(b.date)&&a.date===b.date&&team(comp,a.home)&&team(comp,a.away)&&team(comp,a.home)===team(comp,b.home)&&team(comp,a.away)===team(comp,b.away);
+ return comp===canonicalComp(b.comp)&&team(comp,a.home)!==team(comp,a.away)&&Number.isFinite(a.date)&&Number.isFinite(b.date)&&a.date===b.date&&team(comp,a.home)&&team(comp,a.away)&&team(comp,a.home)===team(comp,b.home)&&team(comp,a.away)===team(comp,b.away);
 }
 const valid=v=>typeof v==="string"&&v.trim().length>0&&v.length<=160&&!/[<>]/.test(v)&&!/^(?:unknown|tbd|غير محدد|لا يوجد)$/i.test(v.trim());
 export function enrichExisting(fixtures,observations,{audit={}}={}){
