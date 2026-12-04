@@ -24,3 +24,17 @@ jobs:
           node scripts/qa-source-resilience.mjs
           node scripts/qa-regional-stale-fallback.mjs
           node scripts/qa-adaptive-live.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps webkit
+      - run: node scripts/qa-calendar-navigation-webkit.mjs

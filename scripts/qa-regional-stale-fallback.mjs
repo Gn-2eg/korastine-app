@@ -11,7 +11,10 @@ const rows=L.regionalFallbackForQA(old,"uae",f,end,now);
 assert.equal(rows.length,4);
 assert.equal(rows.ksStale,true);
 for(const x of rows.slice(0,2)){assert.equal(x.status,"unverified");assert.ok(Number.isNaN(x.hs)&&Number.isNaN(x.as));assert.equal(x.minute,"");assert.equal(x.goalIds,null)}
-assert.equal(rows[2].status,"ft");assert.equal(rows[2].hs,3);assert.equal(rows[2].as,2);
+// An observation before kickoff cannot prove a final result.
+assert.equal(rows[2].status,"unverified");assert.ok(Number.isNaN(rows[2].hs)&&Number.isNaN(rows[2].as));
+const verified=L.regionalFallbackForQA({at:now-2*h,matches:[original[2]]},"uae",f,end,now);
+assert.equal(verified[0].status,"ft");assert.equal(verified[0].hs,3);assert.equal(verified[0].as,2);assert.equal(verified[0].ksStale,false);
 assert.equal(rows[3].status,"upcoming");
 const samePair=original.map(m=>({...m,home:"Al-Wahda",away:"Al-Wasl"}));
 assert.equal(L.regionalFallbackForQA({...old,matches:samePair},"uae",f,end,now).length,4,"distinct provider IDs must not be collapsed by same-team heuristic");assert.equal(original[1].status,"live");
@@ -21,8 +24,9 @@ assert.equal(L.regionalFallbackForQA({...old,at:now+5*60000},"uae",f,end,now),nu
 assert.equal(L.regionalFallbackForQA({...old,matches:[]},"uae",f,end,now).ksIncomplete,true);
 const saved=JSON.parse(fs.readFileSync("egypt-fixtures.json","utf8")).competitions.uae;
 const dec3Start=Date.parse("2026-12-02T22:00:00Z"),dec3End=Date.parse("2026-12-03T22:00:00Z");
-const real=L.regionalFallbackForQA(saved,"uae",dec3Start,dec3End,now);
+const realNow=Math.max(now,saved.at+1000);
+const real=L.regionalFallbackForQA(saved,"uae",dec3Start,dec3End,realNow);
 assert.ok(real&&real.length>=2);
 assert.equal(new Set(real.map(m=>m.sourceId)).size,real.length);
-assert.ok(real.every(m=>m.ksStale&&m.status!=="live"));
+assert.ok(real.every(m=>m.status!=="live"&&(m.status!=="ft"||m.ksStale===false&&saved.at>=m.date)));
 console.log("REGIONAL_STALE_FALLBACK_PASS",JSON.stringify({actualRows:real.length,fixtures:real.map(m=>({id:m.sourceId,home:m.home,away:m.away,status:m.status})),expiryDays:7,protectedResults:true}));
