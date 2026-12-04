@@ -4,7 +4,7 @@ const src=fs.readFileSync("live.js","utf8");
 const L=new Function("window","localStorage",src+";return window.KS_LIVE")({}, {getItem:()=>null,setItem:()=>{}});
 const now=Date.parse("2026-12-04T00:00:00Z"),h=3600000,day=24*h;
 const f=now-day,end=now+day;
-const row=(id,date,status,hs=null,as=null)=>({comp:"uae",source:"fotmob",sourceId:"fotmob:"+id,fotmobId:id,home:"Al-Wahda",away:"Al-Wasl",date,status,hs,as,minute:"57",goalIds:["x"]});
+const row=(id,date,status,hs=null,as=null)=>({comp:"uae",source:"fotmob",sourceId:"fotmob:"+id,fotmobId:id,home:"Test Home "+id,away:"Test Away "+id,date,status,hs,as,minute:"57",goalIds:["x"]});
 const original=[row("1",now-h,"upcoming"),row("2",now-2*h,"live",2,1),row("3",now-5*h,"ft",3,2),row("4",now+4*h,"upcoming")];
 const old={at:now-3*day,matches:original};
 const rows=L.regionalFallbackForQA(old,"uae",f,end,now);
