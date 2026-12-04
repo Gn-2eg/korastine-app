@@ -40,9 +40,10 @@ jobs:
             assert.ok(allowed.has(p),"Unexpected conflict: "+p);
             if(p===".github/workflows/qa-h2h-public-refresh.yml"){
               const a=git("show",":2:"+p),b=git("show",":3:"+p);
-              const normalize=s=>s.replaceAll("qa/release-integration-2026-12-04","QA_BRANCH").replaceAll("qa/h2h-hotfix-main-2026-12-04","QA_BRANCH");
-              assert.equal(normalize(a),normalize(b),"Unexpected H2H test differences");
-              fs.writeFileSync(p,a.replace("branches: ['qa/release-integration-2026-12-04']","branches: ['qa/release-integration-2026-12-04', 'qa/h2h-hotfix-main-2026-12-04']").replace("github.ref == 'refs/heads/qa/release-integration-2026-12-04'","github.ref == 'refs/heads/qa/release-integration-2026-12-04' || github.ref == 'refs/heads/qa/h2h-hotfix-main-2026-12-04'"));
+              const hotfix="qa/h2h-hotfix-main-2026-12-04",release="qa/release-integration-2026-12-04";
+              const expected=b.replace("branches: ['"+hotfix+"']","branches: ['"+release+"', '"+hotfix+"']").replace("github.ref == 'refs/heads/"+hotfix+"'","github.ref == 'refs/heads/"+release+"' || github.ref == 'refs/heads/"+hotfix+"'");
+              assert.equal(a,expected,"H2H workflow must already be reconciled by an authorized editor");
+              git("checkout","--ours","--",p);
             }else if(p==="index.html"||p==="sw.js")git("checkout","--ours","--",p);
             else if(p==="logos/mirror-index.json"){
               const a=JSON.parse(git("show",":2:"+p)),b=JSON.parse(git("show",":3:"+p));
@@ -100,6 +101,7 @@ jobs:
           git add scoreboards/ scoreboards-slim/ logos/thumb-v2/
           git status --short
           git diff --cached --check
+          git diff --cached --exit-code HEAD -- .github/workflows/
           if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
             git commit -m "qa: integrate current production and regenerate verified assets"
           elif ! git diff --cached --quiet; then

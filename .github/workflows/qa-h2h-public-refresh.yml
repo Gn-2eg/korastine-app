@@ -1,14 +1,14 @@
 name: H2H public refresh and history retention
 on:
   push:
-    branches: ['qa/release-integration-2026-12-04']
+    branches: ['qa/release-integration-2026-12-04', 'qa/h2h-hotfix-main-2026-12-04']
     paths: ['scripts/fetch-h2h.mjs','scripts/enrich-h2h.mjs','scripts/qa-h2h-public-refresh.mjs','.github/workflows/h2h.yml','.github/workflows/qa-h2h-public-refresh.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/qa/release-integration-2026-12-04'
+    if: github.ref == 'refs/heads/qa/release-integration-2026-12-04' || github.ref == 'refs/heads/qa/h2h-hotfix-main-2026-12-04'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
