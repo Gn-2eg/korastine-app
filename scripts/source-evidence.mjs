@@ -1,5 +1,5 @@
 // Evidence-based metadata selection. No hard-coded global provider priority.
-const providers=new Set(["espn","curva","btolat","winwin","fotmob"]);
+const providers=new Set(["espn","curva","btolat","winwin","fotmob","filgoal"]);
 export const metadataFields=["venue","commentator","channel","referee"];
 export const validMetadata=v=>typeof v==="string"&&v.trim().length>0&&v.length<=160&&!/[<>]/.test(v)&&!/^(?:unknown|tbd|tba|غير محدد|لا يوجد|غير متاح)$/i.test(v.trim());
 export const metadataKey=v=>String(v??"").normalize("NFKD").replace(/\p{M}/gu,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
@@ -32,7 +32,7 @@ export function chooseMetadata({comp,field,existing,existingSource,candidates=[]
  const top=ranked[0],second=ranked[1],oldKey=preserve?metadataKey(existing):null;
  const choose=(g,reason)=>({value:g.value,sources:[...g.sources].sort(),reason,changed:!preserve||oldKey!==g.key});
  if(preserve&&oldKey===top.key&&(!second||top.sources.length>second.sources.length))return {...choose(top,"existing value corroborated"),value:existing,changed:false};
- if(!preserve&&!second)return choose(top,top.sources.length>1?"multiple sources agree":"single matched source");
+ if(!preserve&&!second&&bySource.size===top.sources.length)return choose(top,top.sources.length>1?"multiple sources agree":"single matched source");
  // A consensus is evidence, not a guarantee. Require a strict lead and >=2 distinct providers.
  if(!preserve&&top.sources.length>=2&&top.sources.length>(second?.sources.length??0))return choose(top,"source consensus");
  // For disputed missing fields, use only sufficiently sampled reference-based accuracy, not invented scores.
