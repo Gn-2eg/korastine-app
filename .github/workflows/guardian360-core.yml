@@ -1,0 +1,33 @@
+name: Guardian 360 core monitoring
+on:
+  push:
+    branches: ['qa/guardian360-core-2026-12-04']
+  schedule:
+    - cron: '19 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: guardian360-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/guardian360-core-2026-12-04'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-guardian360.mjs
+      - run: node scripts/guardian360.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guardian360-report
+          path: guardian360-report.json
+          if-no-files-found: warn
+          retention-days: 14

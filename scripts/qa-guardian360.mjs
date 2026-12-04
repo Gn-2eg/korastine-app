@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";import {classify} from "./guardian360.mjs";
+const days=Array.from({length:61},(_,i)=>({day:"day-"+i,errors:0,staleRows:[],unverified:0}));
+const base={calendar:{days},identity:{independentSources:39,issues:[],warnings:[],discrepancies:[],identity:{matched:193,expected:193,findings:[]},pendingReference:[{day:"2026-12-11",comp:"usa.1",home:"Winner QF 1",away:"Winner QF 2"}]},checks:[{name:"calendar",ok:true}],probes:[{name:"homepage",ok:true,ms:100}],now:1796390000000};
+const healthy=classify(base);assert.equal(healthy.status,"healthy");assert.equal(healthy.counts.info,1);assert.equal(healthy.counts.error,0);
+const changed=structuredClone(base);changed.calendar.days[0].staleRows=[{id:"1",comp:"eng.1"}];changed.identity.independentSources=38;
+const warning=classify(changed);assert.equal(warning.status,"warning");assert.equal(warning.counts.warning,2);
+changed.now+=10000;assert.deepEqual(classify(changed).findings.map(f=>f.id),warning.findings.map(f=>f.id));
+changed.identity.identity.findings.push({kind:"final-score-differs",day:"day-0",comp:"eng.1",home:"A",away:"B"});assert.equal(classify(changed).status,"degraded");
+const broken=classify({...base,calendar:null,identity:null,checks:[{name:"calendar",ok:false}],probes:[{name:"homepage",ok:false,ms:100}]});assert.equal(broken.counts.critical,1);assert.equal(broken.counts.error,3);
+console.log("GUARDIAN360_CLASSIFICATION_PASS");
