@@ -1,0 +1,40 @@
+name: Prepare integrated QA assets
+on:
+  push:
+    branches: ['qa/integrated-data-speed-2026-12-04']
+    paths:
+      - '.github/workflows/qa-integrated-assets.yml'
+      - 'scripts/build-slim-boards.mjs'
+      - 'scripts/build-logo-thumbs.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: integrated-qa-assets
+  cancel-in-progress: false
+jobs:
+  assets:
+    if: github.ref == 'refs/heads/qa/integrated-data-speed-2026-12-04'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify and generate display assets
+        run: |
+          node scripts/qa-integrated-compact.mjs
+          node scripts/build-slim-boards.mjs
+          python3 -m pip install Pillow==11.3.0
+          python3 scripts/build-logo-thumbs.py
+      - name: Save derived assets on isolated QA branch
+        run: |
+          test "$GITHUB_REF_NAME" = "qa/integrated-data-speed-2026-12-04"
+          git add scoreboards-slim/ logos/thumb-v2/
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --name-only | awk '!/^(scoreboards-slim\/|logos\/thumb-v2\/)/ {bad=1} END {exit bad}'
+          git config user.name "korastine-qa"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "qa: persist validated compact scoreboards and small crests"
+          git push origin "HEAD:refs/heads/qa/integrated-data-speed-2026-12-04"
