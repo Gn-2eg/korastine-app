@@ -2,6 +2,7 @@
 import fs from "node:fs/promises";
 import {mapping,normalizeMatchRatings} from "./fetch-fotmob.mjs";
 import {createPublicReader} from "./public-page-reader.mjs";
+import {normalizeCenterEvents} from "./center-events.mjs";
 const reader=createPublicReader(),now=Date.now(),out=[];
 const code=await fs.readFile("live.js","utf8");
 const L=new Function("window","localStorage",code+";return window.KS_LIVE")({}, {getItem:()=>null,setItem:()=>{}});
@@ -32,7 +33,10 @@ for(const key of keys){
   if(!recent.length){out.push({key,reason:"no recent completed fixture"});continue}
   const m=recent[0],d=await reader.match(m),c=d.content??{},events=c.matchFacts?.events?.events??[],stats=c.stats?.Periods??{};
   let ratings=0;try{const r=normalizeMatchRatings(d,mapping[key],m,key);ratings=r.homePlayers.length+r.awayPlayers.length}catch(e){console.log("RATING_REVIEW",key,m.id,e.message)}
-  const record={key,id:String(m.id),date:m.status.utcTime,score:m.status.scoreStr,events:events.length,ratings,periods:Object.keys(stats),players:Object.keys(c.playerStats??{}).length};
+  let normalized=0;try{const e=normalizeCenterEvents(d,mapping[key],m,key);normalized=e?.events.rows.length??0;if(e)console.log("VERIFIED_EVENT_TIMELINE",JSON.stringify({key,id:e.id,rows:normalized,hs:e.hs,as:e.as,tally:e.events.tally}));}catch(e){console.log("EVENT_REVIEW",key,m.id,e.message)}
+  const groups=Array.isArray(stats.All?.stats)?stats.All.stats:[];
+  console.log("STAT_FIELDS",JSON.stringify({key,fields:groups.flatMap(g=>(Array.isArray(g.stats)?g.stats:[]).map(s=>({key:s.key,title:s.title,stats:s.stats,keys:Object.keys(s)}))).slice(0,65)}).slice(0,15000));
+  const record={normalized,key,id:String(m.id),date:m.status.utcTime,score:m.status.scoreStr,events:events.length,ratings,periods:Object.keys(stats),players:Object.keys(c.playerStats??{}).length};
   out.push(record);
   console.log("MATCH_DETAIL_COVERAGE",JSON.stringify(record));
   console.log("MATCH_DETAIL_SHAPE",JSON.stringify({key,id:m.id,general:shape(d.general,2),header:shape(d.header,2),events:shape(events,1),stats:shape(stats,0),eventTypes:[...new Set(events.map(e=>e.type))],eventExamples:events.filter((e,i,a)=>a.findIndex(x=>x.type===e.type)===i).slice(0,12).map(e=>shape(e,1)),lineup:shape(c.lineup,2)}).slice(0,23000));
