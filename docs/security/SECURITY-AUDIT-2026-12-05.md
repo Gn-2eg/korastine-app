@@ -18,7 +18,7 @@
 
 **أهم نتيجة عملية:** ثغرة Clickjacking حقيقية على لوحة الإدارة وصفحة الدخول، **مثبتة بصورة** (القسم 5). `frame-ancestors` داخل `<meta>` لا يعمل، ولوحة الإدارة تحملها الآن في الميتا منذ قبل هذا العمل، أي أن الحماية كانت وهمية. الإصلاح الحقيقي ترويسة، أي يحتاج مسار Cloudflare، أو بديلًا مؤقتًا مكتوبًا في التقرير.
 
-**نتيجة الاختبارات:** 0 انتهاك CSP على 9 مسارات، 0 صورة مكسورة، نفس عدد العقد والنصوص قبل وبعد التغيير، حقن HTML في ملفات البيانات لم يُنفَّذ وظهر كنص. تدقيق السياسات والملفات السرية: 0 إخفاق على 1034 ملفًا.
+**نتيجة الاختبارات (محليًا وعلى GitHub Actions معًا):** 0 انتهاك CSP على 9 مسارات، 0 صورة مكسورة، نفس عدد العقد والنصوص قبل وبعد التغيير، حقن HTML في ملفات البيانات لم يُنفَّذ وظهر كنص. تدقيق السياسات والملفات السرية: 0 إخفاق على 1034 ملفًا.
 
 ---
 
@@ -269,6 +269,8 @@ select proname, prosecdef, proconfig from pg_proc where proname='korastine_set_d
 
 - الفرع: https://github.com/Gn-2eg/korastine-app/tree/qa/security-hardening-instinct
 - Commit الكود: `376aa37` — https://github.com/Gn-2eg/korastine-app/commit/376aa37
-- تشغيل الفحوصات: تبويب Actions على الفرع (workflow: Security hardening QA)
+- تشغيل الفحوصات على GitHub Actions (نجح، المهمتان معًا): https://github.com/Gn-2eg/korastine-app/actions/runs/47445489659
+  - `SECURITY_HEADERS {"mode":"pages-only","files":1041,"pages":{"handMaintained":4,"generated":486,"generatedWithPolicy":0},"failures":0,"warnings":1}`
+  - `SECURITY_BROWSER {"routes":9,"violations":0,"injectionExecuted":null,"filesRewritten":7,"frameable":["/login/","/admin/","/"],"failures":0}`
 - ملفات الأدلة داخل المستودع: `security/README.md`، `security/cloudflare/response-headers.json`، `security/headers-baseline.json`
 - صور الأدلة: `qa-security-artifacts/framing.png` (تأطير اللوحة والدخول)، `home.png`، `injection.png` (مرفوعة كـartifacts من التشغيل).
