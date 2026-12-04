@@ -22,10 +22,15 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
+          import fs from "node:fs/promises";
           const base="https://korastine.de5.net/";
           async function read(p){const r=await fetch(base+p,{cache:"no-store",signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,p);return r.text()}
           assert.ok((await read("index.html")).includes("live.js?v=187"));
           assert.ok((await read("sw.js")).includes("integrated-release-238"));
+          for(const file of ["live.js?v=187","app.js?v=237","bootstrap.js?v=2","ui-init.js?v=1"]){
+            assert.equal((await read(file)).trim(),(await fs.readFile(file.split("?")[0],"utf8")).trim(),"Public asset mismatch: "+file);
+            console.log("PUBLIC_SCRIPT_PASS",file);
+          }
           for(const prefix of ["scoreboards","scoreboards-slim"]){
             const data=JSON.parse(await read(prefix+"/20261203.json"));
             const b=data.boards["ksa.1"];
@@ -49,14 +54,28 @@ jobs:
           try{
             const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:"Africa/Cairo"});
             const page=await ctx.newPage();
-            await page.goto("https://korastine.de5.net/",{waitUntil:"domcontentloaded",timeout:45000});
-            await page.locator('#dayStrip [data-offset="-1"]').evaluate(b=>b.click());
+            const errors=[],network=[],consoleErrors=[];
+            page.on("pageerror",e=>errors.push(e.message));
+            page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text().slice(0,300))});
+            page.on("requestfailed",r=>network.push({url:r.url(),failure:r.failure()?.errorText}));
+            page.on("response",r=>{if(r.status()>=400||/\.(?:js|css)(?:\?|$)/.test(r.url()))network.push({url:r.url(),status:r.status()})});
+            const response=await page.goto("https://korastine.de5.net/",{waitUntil:"domcontentloaded",timeout:45000});
+            console.log("PUBLIC_NAVIGATION",JSON.stringify({url:page.url(),status:response?.status(),title:await page.title()}));
+            try{
+              await page.waitForFunction(()=>!!window.KS_LIVE&&document.documentElement.classList.contains("cssready"),null,{timeout:45000});
+              await page.locator('#dayStrip [data-offset="-1"]').waitFor({state:"attached",timeout:45000});
+              await page.locator('#dayStrip [data-offset="-1"]').evaluate(b=>b.click());
+            }catch(e){
+              console.log("PUBLIC_UI_DIAGNOSTICS",JSON.stringify({url:page.url(),errors,consoleErrors:consoleErrors.slice(-20),network:network.slice(-40),dom:await page.evaluate(()=>({title:document.title,live:!!window.KS_LIVE,dayStrip:document.querySelector("#dayStrip")?.outerHTML?.slice(0,500),body:document.body?.innerText?.slice(0,600),scripts:[...document.scripts].map(s=>s.src).filter(Boolean)}))}));
+              throw e;
+            }
             const state=await page.waitForFunction(async()=>{
               const L=window.KS_LIVE;if(!L)return false;
               const r=await L.loadDay(new Date(2026,11,3,12),false);
               const m=r.matches.filter(x=>["401900440","401900864","401900867"].includes(String(x.eid)));
               return m.length===3&&m.every(x=>x.status==="ft")?{matches:m.map(x=>({id:x.eid,hs:x.hs,as:x.as})),status:document.querySelector("#dataStatus")?.textContent}:false;
             },null,{timeout:60000});
+            assert.deepEqual(errors,[]);
             console.log("PUBLIC_YESTERDAY_RESULTS_PASS",JSON.stringify(await state.jsonValue()));
           }finally{await browser.close()}
           JS
