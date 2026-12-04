@@ -1,0 +1,38 @@
+name: Persist verified QA match center snapshots
+on:
+  push:
+    branches: ['qa/fotmob-connection-2026-12-02']
+    paths:
+      - 'scripts/refresh-qa-center.mjs'
+      - '.github/workflows/refresh-qa-center.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: qa-center-snapshot
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/qa/fotmob-connection-2026-12-02'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-center-pipeline.mjs
+      - run: node scripts/refresh-qa-center.mjs
+      - name: Save QA snapshots only
+        run: |
+          test "$GITHUB_REF_NAME" = "qa/fotmob-connection-2026-12-02"
+          git add -- 'provider-data/center.*.json' 'provider-data/matches.*.json'
+          git diff --cached --name-only
+          if git diff --cached --quiet; then
+            echo "No validated snapshot changes"
+            exit 0
+          fi
+          git config user.name "korastine-qa"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "qa(data): verified match center snapshots"
+          git push origin "HEAD:refs/heads/qa/fotmob-connection-2026-12-02"
