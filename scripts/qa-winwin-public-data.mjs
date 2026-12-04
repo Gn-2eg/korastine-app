@@ -1,6 +1,8 @@
 // Read public HTML only. Do not call the hydration-state internal API URLs.
 import assert from "node:assert/strict";
 import {inspectWinwin} from "./complementary-parsers.mjs";
+import {parseWinwinMatch,matchWinwinEvent,applyWinwinChannel,winwinPublicLinks} from "./winwin-enrichment.mjs";
+import fs from "node:fs/promises";
 const origin="https://www.winwin.com";
 const day="/كرة-قدم/مواعيد-ونتائج-مباريات-اليوم-بث-مباشر";
 const match="/كرة-قدم/مباراة/شباب-بلوزداد-ضد-الجمارك-2026-12-01";
@@ -39,8 +41,35 @@ for(const [k,v] of Object.entries(st)){
  console.log("WINWIN_MATCH_SHAPE",JSON.stringify({key:k,shape:shape(v)}).slice(0,18000));
 }
 const espn=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/caf.confed/summary?event=401912490",{signal:AbortSignal.timeout(15000)});
+let independent;
 if(espn.ok){
- const j=await espn.json(),c=j.header?.competitions?.[0];
+ const j=await espn.json(),c=j.header?.competitions?.[0];independent=c;
  console.log("INDEPENDENT_MATCH",JSON.stringify({id:c?.id,date:c?.date,status:c?.status?.type?.state,teams:c?.competitors?.map(x=>({side:x.homeAway,name:x.team?.displayName,score:x.score})),venue:j.gameInfo?.venue?.fullName}));
 }
 console.log("WINWIN_PROBE_PASS",JSON.stringify({publicEvents:events.length,timezoneExplicit:/Z$|[+-]\d\d:\d\d$/.test(events[0].startDate||""),productionWrites:0}));
+
+const obs=parseWinwinMatch(html,match);
+assert.ok(obs,"Public final match identity missing");
+assert.equal(obs.id,"3352591");assert.equal(obs.comp,"caf.confed");
+assert.equal(obs.channel,"الجزائرية الأولى");assert.equal(obs.hs,6);assert.equal(obs.as,0);
+assert.equal(parseWinwinMatch(html,"/كرة-قدم/مباراة/other"),null);
+
+assert.ok(independent,"Missing independent completed fixture");
+const event={id:independent.id,date:independent.date,status:independent.status,competitions:[{competitors:independent.competitors,venue:{fullName:"Stade de Nelson Mandela"}}]};
+const ref=matchWinwinEvent([event],"caf.confed",obs);assert.ok(ref,"Independent fixture must corroborate the public match");
+const next=applyWinwinChannel(event,ref);
+assert.equal(next.ksComplement.channel,"الجزائرية الأولى");
+assert.deepEqual(next.competitions,event.competitions);assert.deepEqual(next.status,event.status);
+assert.equal(matchWinwinEvent([event,event],"caf.confed",obs),null);
+assert.equal(matchWinwinEvent([event],"caf.confed",{...obs,hs:5}),null);
+assert.equal(matchWinwinEvent([event],"caf.confed",{...obs,clock:"20:00"}),null);
+assert.equal(matchWinwinEvent([event],"caf.confed",{...obs,home:obs.away,away:obs.home}),null);
+assert.equal(matchWinwinEvent([event],"caf.champions",obs),null);
+assert.equal(applyWinwinChannel({...event,date:"2026-12-02T19:00Z"},ref).ksComplement,undefined);
+const changed=structuredClone(event);changed.competitions[0].competitors[0].score="5";
+assert.equal(applyWinwinChannel(changed,ref).ksComplement,undefined);
+const code=await fs.readFile("live.js","utf8");
+const L=new Function("window","localStorage",code+";return window.KS_LIVE")({}, {getItem:()=>null,setItem:()=>{}});
+assert.ok(L);
+console.log("WINWIN_ENRICHMENT_PASS",JSON.stringify({id:ref.id,channel:ref.channel,score:[ref.hs,ref.as],sourceLinks:winwinPublicLinks(today).length,fixtureCount:1,productionWrites:0,venuePreserved:true}));
+
