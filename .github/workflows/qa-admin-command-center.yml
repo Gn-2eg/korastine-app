@@ -1,31 +1,20 @@
-name: qa-admin-command-center
-
-# Interface QA for admin/. Structure only: no deploy, no Pages, no release.
+name: Command center read-only integration QA
 on:
   push:
-    branches:
-      - feature/admin-command-center
-      - 'qa/admin-command-center*'
-    paths:
-      - 'admin/**'
-      - 'scripts/qa-admin-command-center.mjs'
-      - '.github/workflows/qa-admin-command-center.yml'
-  pull_request:
-    paths:
-      - 'admin/**'
-      - 'scripts/qa-admin-command-center.mjs'
-  workflow_dispatch:
-
+    branches: ['qa/admin-guardian-readonly-2026-12-04']
 permissions:
   contents: read
-
 jobs:
-  structure:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - name: Admin interface QA (structure)
-        run: node scripts/qa-admin-command-center.mjs --no-browser
+          node-version: 22
+      - run: node scripts/qa-admin-command-center.mjs --no-browser
+      - run: node scripts/qa-admin-read.mjs
+      - run: node --check admin/js/app.js && node --check admin/js/live-data.js && node --check admin/js/api.js
