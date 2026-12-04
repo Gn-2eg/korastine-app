@@ -28,8 +28,8 @@ jobs:
         run: node scripts/fetch-scoreboards.mjs
       - name: Build and verify compact boards after reconciliation
         run: |
-          node scripts/qa-integrated-compact.mjs
           node scripts/build-slim-boards.mjs
+          node scripts/qa-integrated-compact.mjs
       - name: Verify refreshed full calendar coverage with direct ESPN blocked
         run: node scripts/qa-full-calendar.mjs
       - name: Commit data only
