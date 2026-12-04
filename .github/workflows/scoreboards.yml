@@ -26,12 +26,12 @@ jobs:
         env:
           KS_INITIAL: ${{ github.event_name == 'push' && '1' || '0' }}
         run: node scripts/fetch-scoreboards.mjs
-      - name: Verify full calendar coverage with direct ESPN blocked
-        run: node scripts/qa-full-calendar.mjs
       - name: Build and verify compact boards after reconciliation
         run: |
           node scripts/qa-integrated-compact.mjs
           node scripts/build-slim-boards.mjs
+      - name: Verify refreshed full calendar coverage with direct ESPN blocked
+        run: node scripts/qa-full-calendar.mjs
       - name: Commit data only
         run: |
           git config user.name "korastine-bot"
