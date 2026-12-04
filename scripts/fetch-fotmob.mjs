@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import {createPublicReader} from "./public-page-reader.mjs";
+import {normalizeCenterEvents} from "./center-events.mjs";
 import {pathToFileURL} from "node:url";
 export const mapping={"eng.1":{"id":47,"country":"ENG","name":"Premier League"},"egy":{"id":519,"country":"EGY","name":"Premier League"},"esp.1":{"id":87,"country":"ESP","name":"LaLiga"},"ita.1":{"id":55,"country":"ITA","name":"Serie A"},"ger.1":{"id":54,"country":"GER","name":"Bundesliga"},"fra.1":{"id":53,"country":"FRA","name":"Ligue 1"},"ksa.1":{"id":536,"country":"KSA","name":"Saudi Pro League"},"uefa.champions":{"id":42,"country":"INT","name":"Champions League"},"uefa.europa":{"id":73,"country":"INT","name":"Europa League"},"uefa.europa.conf":{"id":10216,"country":"INT","name":"Conference League"},"usa.1":{"id":130,"country":"USA","name":"MLS"},"afc.champions":{"id":525,"country":"INT","name":"AFC Champions League Elite"},"caf.champions":{"id":526,"country":"INT","name":"CAF Champions League"},"caf.confed":{"id":9468,"country":"INT","name":"CAF Confed Cup"},"caf.supercup":{"id":9467,"country":"INT","name":"CAF Super Cup"},"egycup":{"id":9941,"country":"EGY","name":"Egypt Cup"},"egysuper":{"id":10314,"country":"EGY","name":"Super Cup"},"eng.fa":{"id":132,"country":"ENG","name":"FA Cup"},"esp.copa_del_rey":{"id":138,"country":"ESP","name":"Copa del Rey"},"ita.coppa_italia":{"id":141,"country":"ITA","name":"Coppa Italia"},"ksa.kings.cup":{"id":9942,"country":"KSA","name":"King's Cup"},"fifa.world":{"id":77,"country":"INT","name":"World Cup"},"caf.nations":{"id":289,"country":"INT","name":"Africa Cup of Nations"},"uefa.euro":{"id":50,"country":"INT","name":"EURO"},"afc.asian.cup":{"id":290,"country":"INT","name":"Asian Cup"},"conmebol.america":{"id":44,"country":"INT","name":"Copa America"},"uae":{"id":538,"country":"UAE","name":"Pro League"},"eng.league_cup":{"id":133,"country":"ENG","name":"EFL Cup"},"fifa.worldq.caf":{"id":10196,"country":"INT","name":"World Cup Qualification CAF"},"fifa.worldq.uefa":{"id":10195,"country":"INT","name":"World Cup Qualification UEFA"},"fifa.worldq.afc":{"id":10197,"country":"INT","name":"World Cup Qualification AFC"},"fifa.worldq.conmebol":{"id":10199,"country":"INT","name":"World Cup Qualification CONMEBOL"},"arab.cup":{"id":10242,"country":"INT","name":"FIFA Arab Cup"},"egylc":{"id":10270,"country":"EGY","name":"League Cup"},"tur.1":{"id":71,"country":"TUR","name":"Süper Lig"},"uefa.nations.a":{"id":9806,"country":"INT","name":"UEFA Nations League A"},"uefa.nations.b":{"id":9807,"country":"INT","name":"UEFA Nations League B"},"uefa.nations.c":{"id":9808,"country":"INT","name":"UEFA Nations League C"},"uefa.nations.d":{"id":9809,"country":"INT","name":"UEFA Nations League D"}};
 const labels={rating_team:"تقييم الفرق",goals_team_match:"الأهداف لكل مباراة",goals_conceded_team_match:"الأهداف المستقبلة لكل مباراة",possession_percentage_team:"الاستحواذ (%)",clean_sheet_team:"الشباك النظيفة",expected_goals_team:"الأهداف المتوقعة (xG)",ontarget_scoring_att_team:"التسديدات على المرمى",big_chance_team:"الفرص الكبيرة",total_red_card_team:"البطاقات الحمراء"};
@@ -46,11 +47,24 @@ export function normalizeMatchRatings(v,m,fixture,key){
 }
 let ratingRequests=0;
 async function saveMatchRatings(raw,m,key,dir){
- const dest=dir+"/matches."+key+".json";let prior;try{prior=JSON.parse(await fs.readFile(dest,"utf8"))}catch{}
- const now=Date.now(),rows=(prior?.competition===key&&Array.isArray(prior.matches)?prior.matches:[]).filter(r=>r.competition===key&&r.date>=now-30*86400000&&r.date<=now);
- const seen=new Set(rows.map(r=>r.id));const beforeCount=rows.length;const candidates=(raw.fixtures?.allMatches||[]).filter(x=>x?.status?.finished===true&&Date.parse(x.status.utcTime)>=now-3*86400000&&Date.parse(x.status.utcTime)<=now&&!seen.has(String(x.id))).sort((a,b)=>Date.parse(b.status.utcTime)-Date.parse(a.status.utcTime)).slice(0,8);
- for(const fixture of candidates){if(ratingRequests>=80)break;ratingRequests++;try{rows.push(normalizeMatchRatings(await reader.match(fixture),m,fixture,key));}catch(e){console.log("MATCH_RATING_SKIP",key,fixture.id,e.message)}}
- if(rows.length>beforeCount){const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify({source:"FotMob",competition:key,at:now,matches:rows})+"\n");await fs.rename(tmp,dest);console.log("MATCH_RATING_COUNT",key,rows.length)}
+ const dest=dir+"/matches."+key+".json",centerDest=dir+"/center."+key+".json";
+ async function read(file){try{return JSON.parse(await fs.readFile(file,"utf8"))}catch{return null}}
+ const prior=await read(dest),previousCenter=await read(centerDest),now=Date.now();
+ const current=x=>x.competition===key&&x.date>=now-30*86400000&&x.date<=now;
+ const rows=(prior?.competition===key&&Array.isArray(prior.matches)?prior.matches:[]).filter(current);
+ const center=(previousCenter?.competition===key&&previousCenter.version===1&&Array.isArray(previousCenter.matches)?previousCenter.matches:[]).filter(current);
+ const seen=new Set(rows.map(r=>String(r.id))),seenCenter=new Set(center.map(r=>String(r.id)));
+ const beforeCount=rows.length,beforeCenter=center.length;
+ const candidates=(raw.fixtures?.allMatches||[]).filter(x=>x?.status?.finished===true&&Date.parse(x.status.utcTime)>=now-3*86400000&&Date.parse(x.status.utcTime)<=now&&(!seen.has(String(x.id))||!seenCenter.has(String(x.id)))).sort((a,b)=>Date.parse(b.status.utcTime)-Date.parse(a.status.utcTime)).slice(0,8);
+ for(const fixture of candidates){
+  if(ratingRequests>=80||reader.refused)break;ratingRequests++;let page;
+  try{page=await reader.match(fixture)}catch(e){console.log("MATCH_PAGE_SKIP",key,fixture.id,e.message);continue}
+  if(!seen.has(String(fixture.id)))try{rows.push(normalizeMatchRatings(page,m,fixture,key))}catch(e){console.log("MATCH_RATING_SKIP",key,fixture.id,e.message)}
+  if(!seenCenter.has(String(fixture.id)))try{const detail=normalizeCenterEvents(page,m,fixture,key);if(detail)center.push(detail)}catch(e){console.log("CENTER_EVENT_SKIP",key,fixture.id,e.message)}
+ }
+ async function save(file,data){const tmp=file+".tmp";await fs.writeFile(tmp,JSON.stringify(data)+"\n");await fs.rename(tmp,file)}
+ if(rows.length>beforeCount){await save(dest,{source:"FotMob",competition:key,at:now,matches:rows});console.log("MATCH_RATING_COUNT",key,rows.length)}
+ if(center.length>beforeCenter){await save(centerDest,{version:1,competition:key,at:now,matches:center});console.log("CENTER_EVENT_COUNT",key,center.length)}
 }
 export async function main({targets=null,dir="provider-data"}={}){
  await fs.mkdir(dir,{recursive:true});let ok=0;
