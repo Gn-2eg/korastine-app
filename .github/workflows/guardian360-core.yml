@@ -2,7 +2,7 @@ name: Guardian 360 core monitoring
 on:
   push:
     branches: ['main','qa/guardian360-core-2026-12-04']
-    paths: ['.github/workflows/guardian360-core.yml','scripts/guardian360.mjs','scripts/guardian360-store.mjs','supabase/functions/guardian-ingest/**']
+    paths: ['.github/workflows/guardian360-core.yml','scripts/guardian360.mjs','scripts/guardian360-store.mjs','supabase/functions/guardian-ingest/**','docs/guardian360-incident-lifecycle.sql']
   schedule:
     - cron: '19 * * * *'
   workflow_dispatch:
