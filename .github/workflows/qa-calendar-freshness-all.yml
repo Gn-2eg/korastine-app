@@ -27,6 +27,7 @@ jobs:
           node scripts/build-slim-boards.mjs
       - name: Verify full calendar and match identities
         run: |
+          node scripts/qa-reviewed-fixture-exclusions.mjs
           node scripts/qa-board-observations.mjs
           node scripts/qa-integrated-compact.mjs
           node scripts/qa-full-calendar.mjs

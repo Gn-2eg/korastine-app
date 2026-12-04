@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import {partitionReviewedRetained} from "./reviewed-fixture-exclusions.mjs";
 import {mergeBoardObservations} from "./board-observations.mjs";
 import {reconcileScoreboards} from "./reconcile-scoreboards.mjs";
 import {applyWinwinChannel,refreshWinwinBoards} from "./winwin-enrichment.mjs";
@@ -31,7 +32,8 @@ for(const {day,offset} of days){
  const events=v.events.map(e=>({id:e.id,date:e.date,status:e.status,ifNecessary:e.ifNecessary,competitions:(e.competitions||[]).slice(0,1).map(c=>({competitors:c.competitors,details:c.details,venue:c.venue,ifNecessary:c.ifNecessary}))}));
  const observedAt=Date.now(),merged=mergeBoardObservations(boards[league],events,observedAt);if(merged.retained.length)console.log("RETAINED_OBSERVATIONS",day,league,JSON.stringify(merged.retained));
  const previous=new Map((boards[league]?.events??[]).map(e=>[String(e.id),e.ksComplement]));
- const enriched=merged.events.map(e=>applyWinwinChannel(e,previous.get(String(e.id))));
+ const reviewed=partitionReviewedRetained(league,merged.events);if(reviewed.excluded.length)console.log("REVIEWED_FIXTURE_EXCLUSION",day,JSON.stringify(reviewed.excluded));
+ const enriched=reviewed.events.map(e=>applyWinwinChannel(e,previous.get(String(e.id))));
  boards[league]={at:observedAt,events:enriched,leagues:(v.leagues||[]).slice(0,1).map(l=>({logos:l.logos}))};ok++;last=null;break;
  }catch(e){last=e;if(attempt===0)await new Promise(r=>setTimeout(r,350))}}
  if(last){errors++;console.log("SOURCE_SKIP",day,league,last.message)}
