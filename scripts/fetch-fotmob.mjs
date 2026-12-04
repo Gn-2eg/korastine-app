@@ -38,6 +38,9 @@ export function normalizeMatchRatings(v,m,fixture,key){
  const id=String(fixture.id),date=Date.parse(fixture.status?.utcTime),g=v?.general,h=v?.header,l=v?.content?.lineup,ht=h?.teams?.[0],at=h?.teams?.[1],home=l?.homeTeam,away=l?.awayTeam;
  if(!Number.isFinite(date)||fixture.status?.finished!==true||h?.status?.finished!==true||String(g?.matchId)!==id||g?.leagueId!==m.id||String(l?.matchId)!==id||Date.parse(h.status.utcTime)!==date||String(g.homeTeam?.id)!==String(fixture.home?.id)||String(g.awayTeam?.id)!==String(fixture.away?.id)||String(home?.id)!==String(fixture.home?.id)||String(away?.id)!==String(fixture.away?.id)||String(ht?.id)!==String(home.id)||String(at?.id)!==String(away.id))throw Error("match identity mismatch");
  const hs=ht.score,as=at.score;if(!Number.isInteger(hs)||hs<0||!Number.isInteger(as)||as<0||!str(fixture.home?.name)||!str(fixture.away?.name))throw Error("invalid score or team");
+ // A completed public page must not attach ratings to a contradictory final score.
+ const fixtureScore=String(fixture.status?.scoreStr??"").trim();
+ if(fixtureScore){const score=/^(\d+)\s*-\s*(\d+)$/.exec(fixtureScore);if(!score||Number(score[1])!==hs||Number(score[2])!==as)throw Error("fixture score mismatch")}
  const seen=new Set();function players(team){return [...(Array.isArray(team.starters)?team.starters:[]),...(Array.isArray(team.subs)?team.subs:[])].flatMap(p=>{const rating=p?.performance?.rating;if(!Number.isSafeInteger(p?.id)||p.id<=0||seen.has(p.id)||!str(p.name)||typeof rating!=="number"||!Number.isFinite(rating)||rating<=0||rating>10)return [];seen.add(p.id);return [{id:p.id,name:str(p.name),rating,starter:(team.starters||[]).some(x=>x.id===p.id),best:p.performance?.playerOfTheMatch===true}]})}
  const hp=players(home),ap=players(away);if(!hp.length||!ap.length)throw Error("missing rated players");return {id,competition:key,date,home:str(fixture.home.name),away:str(fixture.away.name),hs,as,homePlayers:hp,awayPlayers:ap};
 }
