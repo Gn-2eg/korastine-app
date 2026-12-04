@@ -87,6 +87,8 @@
 
 GitHub Pages يضيفها لكل ملف. الموقع لا يستخدم كوكيز ولا يعرض بيانات خاصة، وكل ما يُقرأ عام بطبيعته، لذا ليست ثغرة. لكنها تسمح لأي موقع بقراءة ملفات JSON الخاصة بك (ومنها بيانات المباريات التي تجمعها). **لم أوصِ بإزالتها الآن** لأن سكربتات الفحص في المستودع تقرأ هذه الملفات عبر نطاقات مختلفة، وإزالتها تكسر أدواتك. أُدرجت في القرارات المفتوحة.
 
+**محدّث (5 ديسمبر 2026، 01:38 بتوقيت القاهرة):** أُغلق بقرارك — تبقى `access-control-allow-origin: *` للملفات العامة. لا تغيير في الكود، ولا حاجة لتعديل سكربتات الفحص. `admin-read` يبقى مقيّدًا بنطاقين كما هو.
+
 ### F-07 — إجراءات GitHub مثبّتة على وسوم لا على SHA — خطورة: منخفضة (سلسلة التوريد)
 
 **الدليل:** 116 استخدامًا: `actions/checkout@v4` (55)، `setup-node@v4` (50)، `upload-artifact@v4` (11)، `download-artifact@v4` (3). كلها إجراءات GitHub الرسمية، والوسم قابل للتحريك نظريًا.
@@ -98,6 +100,8 @@ GitHub Pages يضيفها لكل ملف. الموقع لا يستخدم كوكي
 **الدليل:** `supabase/account-favorites.sql` يحتوي RLS صحيحًا ومقيّدًا للمفضلة (تحققت منه: `auth.uid()` في select/insert/update، وقيود حجم). لكن تعريف جدول `profiles` وسياساته غير موجود في المستودع، ودالة `korastine_set_display_name` كذلك. `admin-read` يقرأ `profiles.role` بتوكن المستخدم نفسه، أي أن أي سياسة تسمح للمستخدم بتحديث صفّه بما فيه `role` تعني تصعيد صلاحية إلى `admin`.
 
 **ما لم أفعله:** لم أتصل بـSupabase ولم أعدّل شيئًا (قيود صريحة). المطلوب تحقق واحد من لوحة Supabase بالاستعلام الموجود في القسم 8.
+
+**محدّث (5 ديسمبر 2026، 01:38 بتوقيت القاهرة):** أُغلق بتحققك أنت في لوحة Supabase. لم أعد أطالب به كقرار مفتوح. الاستعلام في القسم 8 يبقى مرجعًا للفحص الدوري فقط، ولم أعدّل أي شيء في Supabase.
 
 ### F-09 — CSP تحتوي `'unsafe-inline'` في `style-src` — خطورة: منخفضة (مقايضة موثقة)
 
@@ -178,6 +182,40 @@ GitHub Pages يضيفها لكل ملف. الموقع لا يستخدم كوكي
 
 `/` و`/login/` و`/admin/`: كلها 200، بلا أي ترويسة أمنية، مع `access-control-allow-origin: *`. مسجّل في `security-report.json`.
 
+### و) الميزات التفاعلية على Chromium وWebKit (الاختبار الحاسم لسؤال «هل عطّلنا ميزة؟»)
+
+قبل هذا الاختبار دمجت أحدث ما على `main` (محرك التوقعات الجديد `supabase/account-prediction-engine.sql`، `login/prediction-ui.js`، `login/prediction-account.js`، `predict.js` v135، ورفع `sw.js`)، والدمج نظيف بلا تعارض. أي: ما اختُبر هو الكود الحالي مع تعديلات الأمان فوقه، لا نسخة قديمة.
+
+`scripts/qa-security-flows.mjs` يرفع الموقع على خادم محلي ويعترض طلبات Supabase بردود محلية مطابقة للعقود (`fixtures`, `picks`, `favorites`, `rpc`)، ثم ينفّذ عشر خطوات وظيفية على كل محرك. الاختبار يفشل عند أي انتهاك CSP، وعند أي خطوة لا تكتمل، وعند غياب النص المتوقع.
+
+| الخطوة | Chromium | WebKit |
+| --- | --- | --- |
+| عرض النتائج (18 عنصر نتيجة) | نجحت (18ms) | نجحت (30ms) |
+| التنقل بين الأيام | نجحت | نجحت |
+| فلتر البطولات | نجحت | نجحت |
+| فتح مركز المباراة | نجحت | نجحت |
+| توقع الزائر يُحفظ محليًا | نجحت | نجحت |
+| تسجيل الدخول يعرض الحساب | نجحت | نجحت |
+| تحميل توقعات الحساب | نجحت | نجحت |
+| توقع مقبول يُؤكَّد | نجحت | نجحت |
+| توقع مرفوض يظهر للمستخدم | نجحت | نجحت |
+| لوحة المفضلة تُفتح | نجحت | نجحت |
+
+النتيجة في CI (مهمة `flows` في التشغيل 47449185177): `SECURITY_FLOWS {"summary":{"chromium":"10/10 steps, violations 0","webkit":"10/10 steps, violations 0"},"failures":0}` — 20 خطوة ناجحة من 20، وصفر انتهاك CSP.
+
+**بصراحة:** WebKit لم يعمل على جهازي محليًا (مكتبات نظام ناقصة يطلبها Playwright)، لذلك دليل WebKit يأتي من GitHub Actions حيث تُثبَّت التبعيات بـ`--with-deps`. لا أدّعي أنني شغّلته على جهازي.
+
+### ز) هل تحجب السياسة الجديدة أي إطار أو فيديو؟ (تحقق من الكود، لا تخمين)
+
+طلبت مراجعة CSP مقابل الإطارات والفيديو. الفحص على كل كود التشغيل (JS وHTML غير المولّد):
+
+- لا يوجد `<iframe>` ولا `<video>` ولا `<audio>` في أي صفحة، ولا `createElement("iframe"|"video"|"audio")`، ولا `postMessage`، ولا `srcdoc`.
+- الصوت في `app.js` مبني على WebAudio (`AudioContext` + مذبذب داخل `beep()`)، أي لا ملف وسائط إطلاقًا، فلا حاجة لـ`media-src` أوسع من `'self'`.
+- «الأهداف» و«الملخصات» تعرض يوتيوب كروابط تنقّل (`https://www.youtube.com/watch?...`) تُفتح في تاب جديد، لا كتضمين، فلا يمسها `frame-src`.
+- حقل `streaming.rights` في لوحة الإدارة بيانات وصفية من الـAPI فقط، ولا يُبنى منه مشغّل.
+
+الخلاصة: `frame-src 'none'` و`media-src 'self'` لا يحجبان أي شيء قائم اليوم، وهذا مؤكد بالكود وبالاختبار التفاعلي أعلاه. الخطر يبدأ فقط إذا أضفت لاحقًا تضمين فيديو أو خريطة أو مشغّلًا: عندها يجب إضافة المصدر إلى `frame-src` في `scripts/security-policies.mjs` (مكان واحد يغذّي كل الصفحات وقواعد Cloudflare) وإلا سيُحجب بصمت. هذا هو الثمن الوحيد لـ`frame-src 'none'`، وهو ثمن مقبول ما دام لا يوجد تضمين.
+
 ---
 
 ## 6. دراسة إضافة Cloudflare أمام GitHub Pages
@@ -221,7 +259,23 @@ run("security-headers",["scripts/qa-security-headers.mjs"],120000)
 
 التصميم مقصود: الفحص يفشل فقط عند **تراجع** عن الحالة المسجلة في `security/headers-baseline.json`، لا عند غياب ترويسة لا يستطيع GitHub Pages إرسالها. لذلك لن يحوّل GUARDIAN 360 إلى أحمر بسبب قيد المنصة. وبعد تفعيل Cloudflare يكفي تغيير `mode` إلى `proxied` وملء `required`، فيصبح الفحص صارمًا على كل الترويسات تلقائيًا.
 
-ملاحظة تعاون: يوجد على الفرع `qa/guardian360-public-browser-security-2026-12-04` عمل سابق (`scripts/guardian360-passive-security.mjs`) يغطي فحص الأسرار وقراءة الترويسات. فحصي يغطيه ويتجاوزه (تطابق السياسات، تطابق إعداد البروكسي، فحص sinks، فحص المتصفح). عند الدمج يكفي الاحتفاظ بواحد منهما لتجنّب التكرار.
+### ما أضيفه وما يغطيه Guardian أصلًا (بلا فحص مكرّر)
+
+على الفرع `qa/guardian360-public-browser-security-2026-12-04` يوجد `scripts/guardian360-passive-security.mjs` (عمل سابق، ليس لي) يفحص الأسرار ويقرأ الترويسات. المقارنة الحقيقية:
+
+| الفحص | `guardian360-passive-security.mjs` | ما أضفته | القرار |
+| --- | --- | --- | --- |
+| أنماط الأسرار في الشجرة | نعم | نعم (نفس الفكرة) | **مكرّر — يبقى واحد فقط** |
+| قراءة الترويسات الحية | نعم | نعم، لكن يقارنها بخط الأساس ويفشل عند التراجع | **مكرّر جزئيًا — نسختي أقوى، والأفضل الاحتفاظ بواحدة** |
+| تطابق سياسة كل صفحة مع `scripts/security-policies.mjs` | لا | نعم | جديد |
+| تطابق `security/cloudflare/response-headers.json` مع المصدر | لا | نعم | جديد |
+| فحص sinks في كود التشغيل (`eval`, `innerHTML` الخطير، `javascript:`) | لا | نعم | جديد |
+| تأطير `/login/` و`/admin/` + عدّ انتهاكات CSP على 9 مسارات | لا | نعم (`qa-security-browser.mjs`) | جديد |
+| عشر خطوات تفاعلية على Chromium وWebKit | لا | نعم (`qa-security-flows.mjs`) | جديد |
+
+**تكلفة كل فحص (بالقياس، لا بالتقدير):** `passive-security` يقرأ ملفات محلية فقط، بلا شبكة وبلا متصفح، ثوانٍ. `qa-security-headers` يقرأ ملفات محلية ثم يطلب 3 مسارات من الموقع الحي (~2 ثانية)، ويمكن تشغيله `--offline` بلا شبكة أصلًا. `qa-security-browser` يشغّل Chromium واحدًا على 9 مسارات: 60–90 ثانية. `qa-security-flows` يشغّل محركين على خادم محلي بلا شبكة خارجية: ~90 ثانية في CI. الإجمالي أقل من أربع دقائق، ولا يستدعي أي خدمة خارجية جديدة ولا يستهلك أي حصة من Supabase أو Cloudflare.
+
+**الخلاصة العملية:** في GUARDIAN 360 يبقى سطر واحد فقط (`security-headers`)؛ الفحصان الثقيلان (browser وflows) مكانهما CI لا كل دورة GUARDIAN. وعند الدمج يُحذف المكرّر: إما الأسرار في `passive-security` أو في `qa-security-headers`، لا الاثنان.
 
 ---
 
@@ -229,9 +283,16 @@ run("security-headers",["scripts/qa-security-headers.mjs"],120000)
 
 **يحتاج قرارك (لا أستطيع تنفيذه):**
 
-1. **تفويض DNS لـ`korastine.de5.net`** إلى Cloudflare (أو تأكيد أن DNSHE لا تسمح، فيُغلق المسار).
-2. **الموافقة على خطة Cloudflare** كما هي، أو تعديلها (مثلًا X-Frame-Options SAMEORIGIN بدل DENY إن كنت تخطط لتضمين الموقع).
-3. **التحقق من RLS لجدول `profiles`** في Supabase بهذا الاستعلام:
+**حُسمت في ردّك (5 ديسمبر 2026، 01:38 بتوقيت القاهرة) — لا تحتاج شيئًا منك الآن:**
+
+| البند | الحالة |
+| --- | --- |
+| Cloudflare | الخطة مقبولة من حيث المبدأ مع `X-Frame-Options: DENY`. **لم أُنفّذ شيئًا**: التنفيذ مشروط بانتهاء الاختبارات النهائية وبكلمتك عندها. و`DENY` آمن هنا لأن التحقق في القسم 5 (ز) أثبت أنه لا يوجد أي إطار أو تضمين في الموقع. |
+| RLS لجدول `profiles` (F-08) | أُغلق بتحققك في لوحة Supabase. |
+| `access-control-allow-origin: *` (F-06) | أُغلق بقرارك: يبقى للملفات العامة. |
+| DNS | أنت تتحقق من إمكانية تغيير خوادم الأسماء في DNSHE. لم ألمس DNS ولن ألمسه. |
+
+**يبقى مرجعًا فقط (إن أردت إعادة الفحص لاحقًا):** استعلام RLS التالي، بلا أي إجراء مني:
 
 ```sql
 select schemaname, tablename, policyname, cmd, qual, with_check
@@ -240,8 +301,6 @@ select proname, prosecdef, proconfig from pg_proc where proname='korastine_set_d
 ```
 
 المطلوب أن لا توجد سياسة `UPDATE` على `profiles` تسمح بتغيير `role`، وأن تكون الدالة `security definer` مع `search_path` مقفل.
-
-4. **إزالة `access-control-allow-origin: *`** من عدمها (تحتاج تعديل سكربتات الفحص أولًا).
 
 **يحتاج تنفيذًا لاحقًا (ممكن على فرع منفصل):**
 
@@ -258,7 +317,7 @@ select proname, prosecdef, proconfig from pg_proc where proname='korastine_set_d
 | العمل على فرع مستقل `qa/security-hardening-instinct` | نعم، كل العمل عليه. |
 | عدم تعديل `main` أو النشر الرسمي | لم يُلمس `main`؛ الدفع على الفرع فقط. |
 | عدم تعديل DNS أو Cloudflare أو Supabase | لم يُلمس أي منها؛ كل ما يخصها مقترح مكتوب. |
-| عدم تعطيل أي ميزة | تحقق بالاختبار: 9 مسارات، نفس العرض، 0 انتهاك. إشعارات الأهداف محمية صراحة في إعداد Permissions-Policy. |
+| عدم تعطيل أي ميزة | تحقق بالاختبار: 9 مسارات بنفس العرض و0 انتهاك، ثم 10 خطوات تفاعلية (تسجيل دخول، توقعات، مفضلة) ناجحة على Chromium وWebKit، 20/20، 0 انتهاك. إشعارات الأهداف محمية صراحة في إعداد Permissions-Policy. |
 | عدم استخدام خدمات مدفوعة | كل ما نُفّذ مجاني. خطة Cloudflare المقترحة مجانية (10 قواعد، بلا regex). |
 | عدم حذف بيانات | لم يُحذف شيء. |
 | تجنّب التعارض مع المساعد الآخر | التغييرات على الكود في ملفات صغيرة ومحددة، وتعديل المولّد بدل 486 صفحة، وإضافة سطر واحد في `guardian360.mjs`، وعدم تثبيت SHA لكل الـworkflows. |
@@ -269,6 +328,9 @@ select proname, prosecdef, proconfig from pg_proc where proname='korastine_set_d
 
 - الفرع: https://github.com/Gn-2eg/korastine-app/tree/qa/security-hardening-instinct
 - Commit الكود: `376aa37` — https://github.com/Gn-2eg/korastine-app/commit/376aa37
+- Commit الاختبار التفاعلي ودمج أحدث `main`: `13cc42d` — https://github.com/Gn-2eg/korastine-app/commit/13cc42d
+- تشغيل الفحوصات بعد الدمج (ثلاث مهام ناجحة: policies، browser، flows): https://github.com/Gn-2eg/korastine-app/actions/runs/47449185177
+  - `SECURITY_FLOWS {"summary":{"chromium":"10/10 steps, violations 0","webkit":"10/10 steps, violations 0"},"failures":0}`
 - تشغيل الفحوصات على GitHub Actions (نجح، المهمتان معًا): https://github.com/Gn-2eg/korastine-app/actions/runs/47445489659
   - `SECURITY_HEADERS {"mode":"pages-only","files":1041,"pages":{"handMaintained":4,"generated":486,"generatedWithPolicy":0},"failures":0,"warnings":1}`
   - `SECURITY_BROWSER {"routes":9,"violations":0,"injectionExecuted":null,"filesRewritten":7,"frameable":["/login/","/admin/","/"],"failures":0}`
