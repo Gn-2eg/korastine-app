@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+const map=new Map();globalThis.sessionStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+const A=await import("../login/session.js");let calls=[];
+globalThis.fetch=async(url,o)=>{calls.push({url,o});const path=new URL(url).pathname;
+ assert.ok(o.headers.apikey.startsWith("sb_publishable_"));assert.equal(o.cache,"no-store");
+ if(path.endsWith("/token"))return Response.json({access_token:"test-account-token",refresh_token:"not-stored",expires_in:3600});
+ if(path.endsWith("/auth/v1/user"))return Response.json({id:"11111111-1111-4111-8111-111111111111",email:"qa@example.invalid",email_confirmed_at:"2026-12-04"});
+ if(path.endsWith("/profiles"))return Response.json([{id:"11111111-1111-4111-8111-111111111111",role:"fan",display_name:"QA user"}]);
+ if(path.endsWith("/logout"))return new Response(null,{status:204});throw Error("unexpected");
+};
+assert.equal(A.readSession(),null);await A.passwordSignIn("qa@example.invalid","test-only");
+assert.equal(A.readSession().token,"test-account-token");assert.ok(![...map.values()].join("").includes("not-stored"));assert.ok(![...map.values()].join("").includes("test-only"));
+const a=await A.account();assert.equal(a.profile.role,"fan");assert.equal(a.user.emailConfirmed,true);assert.ok(calls.find(x=>x.url.includes("/profiles?")&&x.o.headers.Authorization==="Bearer test-account-token"));
+await A.logout();assert.equal(A.readSession(),null);assert.ok(calls.at(-1).url.includes("/logout?scope=local"));
+A.storeSession({access_token:"recovery",expires_in:600},true);assert.equal(await A.account(),null);await assert.rejects(A.rename("test"),/SESSION_REQUIRED/);A.clearSession();
+console.log("UNIFIED_ACCOUNT_SESSION_PASS");
