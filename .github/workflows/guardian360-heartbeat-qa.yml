@@ -17,3 +17,6 @@ jobs:
           node-version: '22'
       - run: node --check scripts/guardian360-heartbeat-read.mjs
       - run: node scripts/guardian360-heartbeat-read.mjs --self-test
+
+      - run: node --check scripts/guardian360-heartbeat-lifecycle.mjs
+      - run: node scripts/guardian360-heartbeat-lifecycle.mjs --self-test
