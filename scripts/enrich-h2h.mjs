@@ -54,14 +54,16 @@ export async function enrich(reportPath="h2h-before.json"){
  }
  // Missing matches first, then partial histories. Never discard an older validated row on request failure.
  targets.sort((a,b)=>a.count-b.count||Math.abs(a.date-now)-Math.abs(b.date-now));
- const max=Number(process.env.KS_H2H_REQUEST_LIMIT||1000);let next=0;
+ const espnOnly=process.env.KS_H2H_ESPN_ONLY==="1",max=Math.min(1000,Math.max(0,Number(process.env.KS_H2H_REQUEST_LIMIT||1000)));let next=0,refused=false;
  async function job(m){
+  if(refused&&espnOnly){outcome.limited++;return}
   const group=byComp[m.comp];if(!group||!m.key||!Number.isFinite(m.date))return;
   const old=group.entries[m.key];if(old&&old.date===m.date&&now-old.at<(old.matches.length?86400000:7*86400000)){outcome.cached++;return}
   let anchor=null,url,key,h,a,mode;
   if(m.source==="espn"&&id(m.eid)&&id(m.homeId)&&id(m.awayId)&&/^[a-z0-9.]+$/.test(m.comp)){
    h=id(m.homeId);a=id(m.awayId);mode="espn";key="espn:"+m.comp+":"+m.eid;url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.comp+"/summary?event="+id(m.eid);
   }else{
+   if(espnOnly){outcome.noAnchor++;return}
    h=id(m.providerHomeId);a=id(m.providerAwayId);if(!h||!a||h===a){outcome.noAnchor++;return}
    const candidates=(anchors.get(pair(h,a))||[]).slice().sort((x,y)=>Math.abs(x.date-m.date)-Math.abs(y.date-m.date));
    anchor=candidates.find(x=>m.fotmobId&&x.id===String(m.fotmobId))||candidates[0];
@@ -76,9 +78,9 @@ export async function enrich(reportPath="h2h-before.json"){
    if(old&&old.matches.length>rows.length){outcome.cached++;return}
    group.entries[m.key]={source:m.source,date:m.date,home:m.home,away:m.away,homeId:h,awayId:a,anchor:mode==="espn"?id(m.eid):anchor.id,at:now,matches:rows,labels:parsed.labels};
    outcome.validated++;if(rows.length)outcome.nonempty++;else outcome.empty++;
-  }catch(e){outcome.failed++;if(errors.length<100)errors.push({comp:m.comp,key:m.key,error:e.message});}
+  }catch(e){if(espnOnly&&/HTTP (401|403|429)\b/.test(e.message))refused=true;outcome.failed++;if(errors.length<100)errors.push({comp:m.comp,key:m.key,error:e.message});}
  }
- await Promise.all(Array.from({length:4},async()=>{while(next<targets.length)await job(targets[next++])}));
+ await Promise.all(Array.from({length:espnOnly?1:4},async()=>{while(next<targets.length)await job(targets[next++])}));
  for(const [c,d] of Object.entries(byComp)){const f="provider-data/h2h-pairs."+c+".json";fs.writeFileSync(f+".tmp",JSON.stringify(d)+"\n");fs.renameSync(f+".tmp",f)}
  fs.writeFileSync("h2h-enrichment-report.json",JSON.stringify({at:new Date(now).toISOString(),targets:targets.length,outcome,errors},null,2)+"\n");
  console.log("H2H_ENRICHMENT",JSON.stringify({targets:targets.length,...outcome}));
