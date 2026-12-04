@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {planFreshness,LEAGUES,REGIONAL} from "./freshness-refresh-plan.mjs";
+import {planFreshness,LEAGUES,REGIONAL,verifyRefreshed} from "./freshness-refresh-plan.mjs";
 const now=Date.parse("2026-12-04T20:00:00Z"),hr=3600000,min=60000;
 const data=(day,at=now-5*min)=>({day,boards:Object.fromEntries(LEAGUES.map(k=>[k,{at,events:[]}]))});
 const regional=at=>({competitions:Object.fromEntries(REGIONAL.map(k=>[k,{at,matches:[]}]))});
@@ -14,3 +14,18 @@ const corrupt=regional(now-5*min);corrupt.competitions.uae.at=now+10*min;assert.
 const probe=run(undefined,undefined,true);assert.deepEqual(probe.boards,[{key:"20261204|eng.1",reason:"qa_probe"}]);assert.deepEqual(probe.regional,["uae"]);
 const source=fs.readFileSync("scripts/fetch-scoreboards.mjs","utf8");assert.deepEqual(JSON.parse(source.match(/export const leagues=(\[[^\n]+\]);/)[1]),LEAGUES);
 console.log("FRESHNESS_FALLBACK_PLAN_PASS");
+
+assert.doesNotThrow(()=>verifyRefreshed(probe,day=>data(day,now),regional(now),now));
+assert.throws(()=>verifyRefreshed(probe,day=>data(day,now-1),regional(now),now),/Target not refreshed/);
+assert.throws(()=>verifyRefreshed(probe,day=>data(day,now),regional(now-1),now),/Regional target not refreshed/);
+const src=fs.readFileSync("live.js","utf8");
+const L=new Function("window","localStorage","fetch",src+";return window.KS_LIVE")({}, {getItem:()=>null,setItem:()=>{}},async()=>{throw Error("offline")});
+const fresh=L.boardCoverageFreshForQA;
+assert.equal(fresh("20261204",now-6*min,now),true);
+assert.equal(fresh("20261204",now-46*min,now),false);
+assert.equal(fresh("20261205",now-5*hr,now),true);
+assert.equal(fresh("20261205",now-7*hr,now),false);
+assert.equal(fresh("20261201",Date.parse("2026-12-02T06:00:00Z"),now),true);
+assert.equal(fresh("20261201",Date.parse("2026-12-01T12:00:00Z"),now),false);
+assert.equal(fresh("20261204",now+10*min,now),false);
+console.log("COVERAGE_AGE_AND_TARGET_VERIFICATION_PASS");

@@ -29,10 +29,16 @@ export function planFreshness({now,readBoard,regional,leagues=LEAGUES,regions=RE
   if(!seen.has(key))boards.push({key,reason:"qa_probe"});
   if(!regionalTargets.includes("uae"))regionalTargets.push("uae");
  }
- return {boards,regional:regionalTargets,needed:!!(boards.length||regionalTargets.length)};
+ return {plannedAt:now,boards,regional:regionalTargets,needed:!!(boards.length||regionalTargets.length)};
+}
+export function verifyRefreshed(plan,readBoard,regional,now=Date.now()){
+ if(!Number.isFinite(plan.plannedAt)||plan.plannedAt>now+120000)throw Error("invalid plan timestamp");
+ for(const {key} of plan.boards){const [day,comp]=key.split("|"),b=readBoard(day)?.boards?.[comp];if(!valid(b,"events",now)||b.at<plan.plannedAt)throw Error("Target not refreshed: "+key)}
+ for(const comp of plan.regional){const b=regional?.competitions?.[comp];if(!valid(b,"matches",now)||b.at<plan.plannedAt)throw Error("Regional target not refreshed: "+comp)}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const read=path=>{try{return JSON.parse(fs.readFileSync(path,"utf8"))}catch{return null}};
+ if(process.argv.includes("--verify")){verifyRefreshed(read("freshness-plan.json"),day=>read("scoreboards/"+day+".json"),read("egypt-fixtures.json"));console.log("ALL_TARGETS_REFRESHED_PASS");process.exit(0)}
  const plan=planFreshness({now:Date.now(),readBoard:day=>read("scoreboards/"+day+".json"),regional:read("egypt-fixtures.json"),forceProbe:process.argv.includes("--qa-probe")});
  fs.writeFileSync("freshness-plan.json",JSON.stringify(plan,null,2)+"\n");
  console.log("FRESHNESS_PLAN",JSON.stringify({needed:plan.needed,boardCount:plan.boards.length,regional:plan.regional,reasonCounts:plan.boards.reduce((a,x)=>(a[x.reason]=(a[x.reason]||0)+1,a),{})}));
