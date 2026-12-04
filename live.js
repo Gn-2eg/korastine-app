@@ -147,6 +147,9 @@ function KSSameFixture(a,b){
  function hit(x,y){return Array.from(x).some(function(k){return !/^(tbd|tba|tbc|tbd home|tbd away|unknown|غير محدد)$/.test(k)&&y.has(k)})}
  return hit(ah,bh)&&hit(aa,ba);
 }
+function KSCopyLineupRef(target,source){
+ if(!target.lineupRef&&target.date===source.date&&target.status==="ft"&&source.status==="ft"&&Number.isInteger(target.hs)&&Number.isInteger(target.as)&&target.hs===source.hs&&target.as===source.as&&/^\d{1,18}$/.test(String(source.lineupRef||"")))target.lineupRef=String(source.lineupRef);
+}
 function KSUniqueFixtures(matches){
  var out=[],groups=new Map();
  matches.forEach(function(original){
@@ -164,6 +167,7 @@ function KSUniqueFixtures(matches){
      ["venue","commentator","channel","referee"].forEach(function(k){if((kept[k]==null||kept[k]==="")&&saved[k]!=null&&saved[k]!=="")kept[k]=saved[k]});
     }
    }
+   KSCopyLineupRef(kept,m);
    // Preserve the primary match identity and status. Add verified missing display metadata only.
    ["venue","commentator","channel","referee"].forEach(function(k){if((kept[k]==null||kept[k]==="")&&m[k]!=null&&m[k]!=="")kept[k]=m[k]});
    return;
@@ -196,6 +200,7 @@ function KSMergeEgypt(primary,extra,comp){
    if(matches.length===1&&matches[0].date===m.date){
     var hit=matches[0],scoreConflict=hit.status==="ft"&&m.status==="ft"&&Number.isInteger(hit.hs)&&Number.isInteger(hit.as)&&Number.isInteger(m.hs)&&Number.isInteger(m.as)&&(hit.hs!==m.hs||hit.as!==m.as);
     if(!scoreConflict)["venue","commentator","channel","referee"].forEach(function(k){if(!hit[k]&&typeof m[k]==="string"&&m[k].trim()&&m[k].length<=160&&!/[<>]/.test(m[k]))hit[k]=m[k]});
+    KSCopyLineupRef(hit,m);
    }
    return;
   }
