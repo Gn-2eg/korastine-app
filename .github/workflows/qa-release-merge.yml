@@ -35,10 +35,15 @@ jobs:
           import assert from "node:assert/strict";
           const git=(...a)=>execFileSync("git",a,{encoding:"utf8",maxBuffer:32*1024*1024});
           const conflicts=git("diff","--name-only","--diff-filter=U").trim().split("\n").filter(Boolean);
-          const allowed=new Set(["index.html","sw.js","logos/mirror-index.json","scoreboards/20261218.json","scoreboards/20261220.json"]);
+          const allowed=new Set([".github/workflows/qa-h2h-public-refresh.yml","index.html","sw.js","logos/mirror-index.json","scoreboards/20261218.json","scoreboards/20261220.json"]);
           for(const p of conflicts){
             assert.ok(allowed.has(p),"Unexpected conflict: "+p);
-            if(p==="index.html"||p==="sw.js")git("checkout","--ours","--",p);
+            if(p===".github/workflows/qa-h2h-public-refresh.yml"){
+              const a=git("show",":2:"+p),b=git("show",":3:"+p);
+              const normalize=s=>s.replaceAll("qa/release-integration-2026-12-04","QA_BRANCH").replaceAll("qa/h2h-hotfix-main-2026-12-04","QA_BRANCH");
+              assert.equal(normalize(a),normalize(b),"Unexpected H2H test differences");
+              fs.writeFileSync(p,a.replace("branches: ['qa/release-integration-2026-12-04']","branches: ['qa/release-integration-2026-12-04', 'qa/h2h-hotfix-main-2026-12-04']").replace("github.ref == 'refs/heads/qa/release-integration-2026-12-04'","github.ref == 'refs/heads/qa/release-integration-2026-12-04' || github.ref == 'refs/heads/qa/h2h-hotfix-main-2026-12-04'"));
+            }else if(p==="index.html"||p==="sw.js")git("checkout","--ours","--",p);
             else if(p==="logos/mirror-index.json"){
               const a=JSON.parse(git("show",":2:"+p)),b=JSON.parse(git("show",":3:"+p));
               assert.equal(a.version,b.version);
