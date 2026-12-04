@@ -1,0 +1,22 @@
+name: Egyptian match center complementary coverage
+on:
+  push:
+    branches: ['qa/fotmob-connection-2026-12-02']
+    paths:
+      - 'scripts/qa-egypt-center-complement.mjs'
+      - '.github/workflows/qa-egypt-center-complement.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-egypt-center-complement.mjs
