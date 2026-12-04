@@ -126,7 +126,7 @@ function Y(e){
    if(progressTimer)clearTimeout(progressTimer);
    if(!valid())return;
    if(d.errors&&prior&&prior.matches.length){d=KSRecoverDay(d,prior);}if(prior)d=KSKeepFastState(d,prior);if(C&&KSShownDay===key)d=KSKeepFastState(d,C);
-   KSShownDay=key;KSRS(d,true);if(window.KSGoalUpdate&&!d.stale)window.KSGoalUpdate(d.matches,KSGoalKey);
+   KSShownDay=key;KSRS(d,true);if(window.KSGoalUpdate&&!d.stale)window.KSGoalUpdate(d.matches,KSGoalKey);if(o===0&&!d.loading&&!d.errors&&!document.hidden&&n.warmPrevious)n.warmPrevious(day);
  }).catch(function(){
    if(progressTimer)clearTimeout(progressTimer);
    if(valid()){if(C&&KSShownDay===key)R(Object.assign({},C,{loading:false,stale:true,errors:Math.max(1,C.errors||0)}));a.textContent="مقدرتش أجيب الداتا. جرّب تاني."}
