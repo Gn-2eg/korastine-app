@@ -36,7 +36,7 @@ export function normalizeTotw(players,raw,round){
 }
 export function normalizeMatchRatings(v,m,fixture,key){
  const id=String(fixture.id),date=Date.parse(fixture.status?.utcTime),g=v?.general,h=v?.header,l=v?.content?.lineup,ht=h?.teams?.[0],at=h?.teams?.[1],home=l?.homeTeam,away=l?.awayTeam;
- if(!Number.isFinite(date)||fixture.status?.finished!==true||h?.status?.finished!==true||String(g?.matchId)!==id||g?.leagueId!==m.id||String(l?.matchId)!==id||Date.parse(h.status.utcTime)!==date||String(g.homeTeam?.id)!==String(fixture.home?.id)||String(g.awayTeam?.id)!==String(fixture.away?.id)||String(home?.id)!==String(fixture.home?.id)||String(away?.id)!==String(fixture.away?.id)||String(ht?.id)!==String(home.id)||String(at?.id)!==String(away.id))throw Error("match identity mismatch");
+ if(!Number.isFinite(date)||fixture.status?.finished!==true||h?.status?.finished!==true||String(g?.matchId)!==id||(g?.leagueId!==m.id&&g?.parentLeagueId!==m.id)||String(l?.matchId)!==id||Date.parse(h.status.utcTime)!==date||String(g.homeTeam?.id)!==String(fixture.home?.id)||String(g.awayTeam?.id)!==String(fixture.away?.id)||String(home?.id)!==String(fixture.home?.id)||String(away?.id)!==String(fixture.away?.id)||String(ht?.id)!==String(home.id)||String(at?.id)!==String(away.id))throw Error("match identity mismatch");
  const hs=ht.score,as=at.score;if(!Number.isInteger(hs)||hs<0||!Number.isInteger(as)||as<0||!str(fixture.home?.name)||!str(fixture.away?.name))throw Error("invalid score or team");
  // A completed public page must not attach ratings to a contradictory final score.
  const fixtureScore=String(fixture.status?.scoreStr??"").trim();
