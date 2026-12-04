@@ -22,3 +22,19 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium webkit
       - run: node scripts/qa-admin-read-browser.mjs
+      - name: Verify deployed admin API denies unauthorized reads and writes
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          const base="https://snzbpzsuezieumkgjhyq.supabase.co/functions/v1/admin-read", origin="https://korastine.de5.net";
+          const request=async(path,options={})=>fetch(base+path,{...options,signal:AbortSignal.timeout(12000),headers:{Origin:origin,...options.headers}});
+          for(const path of ["/session","/guardian/status","/guardian/incidents","/notifications"]){
+            const r=await request(path);assert.equal(r.status,401);assert.equal(r.headers.get("access-control-allow-origin"),origin);
+            const body=await r.json();assert.ok(body.error);assert.ok(!body.rows&&!body.metrics);
+          }
+          const invalid=await request("/guardian/status",{headers:{Authorization:"Bearer invalid-test-token"}});assert.equal(invalid.status,401);
+          const post=await request("/repair/run",{method:"POST"});assert.equal(post.status,405);
+          const cors=await request("/session",{method:"OPTIONS",headers:{"Access-Control-Request-Method":"GET","Access-Control-Request-Headers":"authorization,apikey"}});assert.equal(cors.status,204);assert.equal(cors.headers.get("access-control-allow-origin"),origin);
+          const denied=await request("/session",{headers:{Origin:"https://example.invalid"}});assert.equal(denied.status,403);assert.equal(denied.headers.get("access-control-allow-origin"),null);
+          console.log("ADMIN_DEPLOYED_DENIAL_AND_CORS_PASS");
+          JS
