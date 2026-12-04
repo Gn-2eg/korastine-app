@@ -1,0 +1,6 @@
+{
+  "name": "korastine-admin-command-center",
+  "private": true,
+  "type": "module",
+  "description": "Static admin interface for KORASTINE. No build step, no dependencies: the browser loads the modules directly, and the QA suite imports the same modules under Node."
+}
