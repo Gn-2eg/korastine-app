@@ -46,7 +46,7 @@ export function normalizeMatchRatings(v,m,fixture,key){
  const hp=players(home),ap=players(away);if(!hp.length||!ap.length)throw Error("missing rated players");return {id,competition:key,date,home:str(fixture.home.name),away:str(fixture.away.name),hs,as,homePlayers:hp,awayPlayers:ap};
 }
 let ratingRequests=0;
-async function saveMatchRatings(raw,m,key,dir){
+async function saveMatchRatings(raw,m,key,dir,{lookbackDays=3,maxPerCompetition=8,maxRequests=80}={}){
  const dest=dir+"/matches."+key+".json",centerDest=dir+"/center."+key+".json";
  async function read(file){try{return JSON.parse(await fs.readFile(file,"utf8"))}catch{return null}}
  const prior=await read(dest),previousCenter=await read(centerDest),now=Date.now();
@@ -55,9 +55,9 @@ async function saveMatchRatings(raw,m,key,dir){
  const center=(previousCenter?.competition===key&&previousCenter.version===1&&Array.isArray(previousCenter.matches)?previousCenter.matches:[]).filter(current);
  const seen=new Set(rows.map(r=>String(r.id))),seenCenter=new Set(center.map(r=>String(r.id)));
  const beforeCount=rows.length,beforeCenter=center.length;
- const candidates=(raw.fixtures?.allMatches||[]).filter(x=>x?.status?.finished===true&&Date.parse(x.status.utcTime)>=now-3*86400000&&Date.parse(x.status.utcTime)<=now&&(!seen.has(String(x.id))||!seenCenter.has(String(x.id)))).sort((a,b)=>Date.parse(b.status.utcTime)-Date.parse(a.status.utcTime)).slice(0,8);
+ const candidates=(raw.fixtures?.allMatches||[]).filter(x=>x?.status?.finished===true&&Date.parse(x.status.utcTime)>=now-lookbackDays*86400000&&Date.parse(x.status.utcTime)<=now&&(!seen.has(String(x.id))||!seenCenter.has(String(x.id)))).sort((a,b)=>Date.parse(b.status.utcTime)-Date.parse(a.status.utcTime)).slice(0,maxPerCompetition);
  for(const fixture of candidates){
-  if(ratingRequests>=80||reader.refused)break;ratingRequests++;let page;
+  if(ratingRequests>=maxRequests||reader.refused)break;ratingRequests++;let page;
   try{page=await reader.match(fixture)}catch(e){console.log("MATCH_PAGE_SKIP",key,fixture.id,e.message);continue}
   if(!seen.has(String(fixture.id)))try{rows.push(normalizeMatchRatings(page,m,fixture,key))}catch(e){console.log("MATCH_RATING_SKIP",key,fixture.id,e.message)}
   if(!seenCenter.has(String(fixture.id)))try{const detail=normalizeCenterEvents(page,m,fixture,key);if(detail)center.push(detail)}catch(e){console.log("CENTER_EVENT_SKIP",key,fixture.id,e.message)}
@@ -66,9 +66,11 @@ async function saveMatchRatings(raw,m,key,dir){
  if(rows.length>beforeCount){await save(dest,{source:"FotMob",competition:key,at:now,matches:rows});console.log("MATCH_RATING_COUNT",key,rows.length)}
  if(center.length>beforeCenter){await save(centerDest,{version:1,competition:key,at:now,matches:center});console.log("CENTER_EVENT_COUNT",key,center.length)}
 }
-export async function main({targets=null,dir="provider-data"}={}){
+export async function main({targets=null,dir="provider-data",lookbackDays=3,maxPerCompetition=8,maxRequests=80}={}){
+ if(!Number.isInteger(lookbackDays)||lookbackDays<1||lookbackDays>30||!Number.isInteger(maxPerCompetition)||maxPerCompetition<1||maxPerCompetition>12||!Number.isInteger(maxRequests)||maxRequests<1||maxRequests>80)throw Error("Invalid bounded refresh options");
+ ratingRequests=0;
  await fs.mkdir(dir,{recursive:true});let ok=0;
- const entries=Object.entries(mapping).filter(([key])=>!targets||targets.includes(key));
+ const entries=targets?[...new Set(targets)].filter(k=>Object.hasOwn(mapping,k)).map(k=>[k,mapping[k]]):Object.entries(mapping);
  for(const [key,m] of entries){try{
  const raw=await read(m);const data=normalize(raw,key);const dest=dir+"/"+key+".json";let prior;try{prior=JSON.parse(await fs.readFile(dest,"utf8"))}catch{}
  const availableIndex=data.availableSeasons.indexOf(data.season);const past=availableIndex>=0?data.availableSeasons.slice(availableIndex+1,availableIndex+3):[];data.past=[];for(const previous of past){
@@ -77,7 +79,7 @@ export async function main({targets=null,dir="provider-data"}={}){
  }
  if(data.past.length)data.previous=data.past[0];
  if(prior?.season===data.season&&prior?.totw?.players?.length===11)data.totw=prior.totw;
- try{await saveMatchRatings(raw,m,key,dir)}catch(e){console.log("MATCH_RATING_ERROR",key,e.message)}
+ try{await saveMatchRatings(raw,m,key,dir,{lookbackDays,maxPerCompetition,maxRequests})}catch(e){console.log("MATCH_RATING_ERROR",key,e.message)}
  if(prior?.season===data.season&&((prior.ratings?.length??0)>data.ratings.length||(prior.stats?.length??0)>data.stats.length||(prior.past?.length??0)>data.past.length||(prior.history?.length??0)>data.history.length)){console.log("PRESERVE_RICHER_SNAPSHOT",key,"current public page has less coverage");continue}
  const tmp=dest+".tmp";await fs.writeFile(tmp,JSON.stringify(data)+"\n");await fs.rename(tmp,dest);
  console.log("FOTMOB_VALIDATED",key,data.season,"ratings",data.ratings.length,"stats",data.stats.length,"history",data.history.length,"previous",data.previous?.season||"unavailable");ok++;
