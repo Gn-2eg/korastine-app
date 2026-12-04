@@ -1,7 +1,7 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
 const CACHE = PREFIX + "v138-iter11-thumpprefetch";
-const LOGO_CACHE = "korastine-immutable-logos-v1";
+const LOGO_CACHE = "korastine-immutable-logos-v2";
 const LOGO_LIMIT=256;
 const SHELL = [
   "./",
