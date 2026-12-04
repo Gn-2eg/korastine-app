@@ -38,6 +38,30 @@ var KSMC = (function () {
     var comps=m.comp==="uefa.nations"?["uefa.nations.a","uefa.nations.b","uefa.nations.c","uefa.nations.d"]:[m.comp];
     return Promise.all(comps.map(function(comp){var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},5000);return fetch("provider-data/matches."+comp+".json",{cache:"no-store",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("unavailable");return r.json()}).then(function(d){return d.source==="FotMob"&&d.competition===comp&&Array.isArray(d.matches)?d.matches:[]}).catch(function(){return []}).finally(function(){clearTimeout(timer)})})).then(function(rows){return chooseMatchRatings([].concat.apply([],rows),m)});
   }
+  function chooseSavedCenter(rows,m){
+    if(m.status!=="ft"||!Number.isFinite(m.date)||!Number.isInteger(m.hs)||!Number.isInteger(m.as))return null;
+    var h=ratingTeamKey(m.comp,m.homeRaw||m.home),a=ratingTeamKey(m.comp,m.awayRaw||m.away);
+    if(!h||!a||h===a)return null;
+    var hits=rows.filter(function(r){return r&&r.version===1&&(r.competition===m.comp||m.comp==="uefa.nations"&&/^uefa\.nations\.[abcd]$/.test(r.competition))&&/^\d{1,18}$/.test(String(r.id))&&r.date===m.date&&r.hs===m.hs&&r.as===m.as&&ratingTeamKey(m.comp,r.home)===h&&ratingTeamKey(m.comp,r.away)===a&&(!m.fotmobId||String(m.fotmobId)===String(r.id))&&(!m.providerHomeId||String(m.providerHomeId)===String(r.homeId))&&(!m.providerAwayId||String(m.providerAwayId)===String(r.awayId))});
+    if(hits.length!==1)return null;
+    var r=hits[0],ev=r.events,events=null,stats=null;
+    if(ev&&ev.tally===true&&ev.hs===m.hs&&ev.as===m.as&&Array.isArray(ev.rows)&&ev.rows.length>0&&ev.rows.length<=200){
+      var x=0,y=0,ok=ev.rows.every(function(e){if(!e||!["ht","goal","card","sub"].includes(e.k)||e.k!=="ht"&&!["home","away"].includes(e.side)||typeof e.label!=="string"||e.label.length>250||typeof e.min!=="string"||!/^\d{1,3}(?:\+\d{1,2})?′$/.test(e.min)||typeof e.sub!=="string"||e.sub.length>250)return false;if(e.k==="goal"){if(e.side==="home")x++;else y++;}return e.h===x&&e.a===y});
+      if(ok&&x===m.hs&&y===m.as)events=ev;
+    }
+    if(r.stats&&typeof r.stats==="object"&&!Array.isArray(r.stats)){
+      var v=r.stats,rows2=[],pos=null;
+      STATS.forEach(function(f){var p=v[f[0]];if(Array.isArray(p)&&p.length===2&&p.every(function(n){return Number.isInteger(n)&&n>=0&&n<=5000}))rows2.push({n:f[1],a:p[0],b:p[1]})});
+      var p=v.possessionPct;if(Array.isArray(p)&&p.length===2&&p.every(function(n){return Number.isInteger(n)&&n>=0&&n<=100})&&Math.abs(p[0]+p[1]-100)<=1)pos={h:p[0],a:p[1]};
+      if(rows2.length||pos)stats={rows:rows2,pos:pos};
+    }
+    return events||stats?{events:events,stats:stats}:null;
+  }
+  function fetchSavedCenter(m){
+    if(m.status!=="ft"||!/^([a-z0-9]+\.)*[a-z0-9]+$/.test(m.comp))return Promise.resolve(null);
+    var comps=m.comp==="uefa.nations"?["uefa.nations.a","uefa.nations.b","uefa.nations.c","uefa.nations.d"]:[m.comp];
+    return Promise.all(comps.map(function(comp){var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},5000);return fetch("provider-data/center."+comp+".json",{cache:"no-cache",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("unavailable");return r.json()}).then(function(d){return d.version===1&&d.competition===comp&&Array.isArray(d.matches)?d.matches:[]}).catch(function(){return []}).finally(function(){clearTimeout(tm)})})).then(function(rows){return chooseSavedCenter([].concat.apply([],rows),m)});
+  }
   function getSummary(m, force) {
     if (!m.eid) return Promise.resolve({ none: true });
     var k = m.comp + ":" + m.eid, c = cache[k];
@@ -463,7 +487,7 @@ var KSMC = (function () {
     }
 
     function paintEvents(box, d) {
-      var ev = parseEvents(d, m); box.innerHTML = "";
+      var ev = d&&d.ksVerifiedEvents?d.ksVerifiedEvents:parseEvents(d, m); box.innerHTML = "";
       if (!ev.rows.length) { state(box, "na", "مفيش أحداث متسجلة للماتش ده في المصدر."); return; }
       var sec = el("div", "mc-section");
       var th = el("div", "mc-team-head"); th.appendChild(el("span", "mc-green", m.home)); th.appendChild(el("span", "mc-muted", "الأحداث")); th.appendChild(el("span", "mc-blue", m.away)); sec.appendChild(th);
@@ -483,7 +507,7 @@ var KSMC = (function () {
     }
 
     function paintStats(box, d) {
-      var s = parseStats(d); box.innerHTML = "";
+      var s = d&&d.ksVerifiedStats?d.ksVerifiedStats:parseStats(d); box.innerHTML = "";
       if (!s) { state(box, "na", "الإحصائيات مش متاحة للماتش ده في المصدر."); return; }
       var sec = el("div", "mc-section");
       var th = el("div", "mc-team-head"); th.appendChild(el("span", "mc-green", "● " + m.home)); th.appendChild(el("span", "mc-blue", m.away + " ●")); sec.appendChild(th);
@@ -553,6 +577,7 @@ var KSMC = (function () {
       draw();
     }
 
+    var savedCenterPending=null;
     function ensure(k) {
       if (painted[k]) return; painted[k] = true;
       if (k === "lineup") { if (window.KSLineup) window.KSLineup.render(m, panels[k]); else state(panels[k], "na", "التشكيلة غير متاحة حالياً."); return; }
@@ -566,6 +591,31 @@ var KSMC = (function () {
         fetchMatchRatings(m).then(function(r){if(cur!==m||!box.isConnected)return;if(!r){needData(k,paintRatings);return}
           box.textContent="";box.appendChild(el("p","mc-note","تقييمات اللاعبين"));
           [[m.home,r.homePlayers],[m.away,r.awayPlayers]].forEach(function(team){var sec=el("section","mc-player-center");sec.appendChild(el("h3",null,team[0]));team[1].filter(function(p){return p&&typeof p.name==="string"&&Number.isFinite(p.rating)&&p.rating>0&&p.rating<=10}).forEach(function(p){var row=el("div","mc-player-summary");row.appendChild(el("span","mc-caption",p.starter?"أساسي":"بديل"));row.appendChild(el("strong",null,p.name+(p.best?" · رجل المباراة":"")));row.appendChild(el("span","mc-green",p.rating.toFixed(1)));sec.appendChild(row)});box.appendChild(sec)});
+        });return;
+      }
+      if(m.status==="ft"&&(k==="events"||k==="stats")){
+        var panel=panels[k];state(panel,"load");
+        if(!savedCenterPending)savedCenterPending=fetchSavedCenter(m);
+        var summary=m.eid?load().then(function(v){return v.data||null}).catch(function(){return null}):Promise.resolve(null);
+        Promise.all([summary,savedCenterPending]).then(function(pair){
+          if(cur!==m||!panel.isConnected)return;
+          var d=pair[0],saved=pair[1];
+          if(k==="events"){
+            var primary=d?parseEvents(d,m):null;
+            // Prefer a goal-reconciled timeline; never combine timelines from different sources.
+            if(saved&&saved.events&&(!primary||!primary.rows.length||!primary.tally||primary.hs!==m.hs||primary.as!==m.as||saved.events.rows.length>primary.rows.length))paintEvents(panel,{ksVerifiedEvents:saved.events});
+            else if(primary&&primary.rows.length)paintEvents(panel,d);
+            else state(panel,"na","مفيش أحداث مؤكدة متاحة للماتش ده.");
+          }else{
+            var p=d?parseStats(d):null,q=saved&&saved.stats;
+            if(p&&q){
+              // Keep complete existing pairs; fill missing pairs only. Do not average incompatible counts.
+              var seen=new Set(p.rows.map(function(r){return r.n}));
+              paintStats(panel,{ksVerifiedStats:{rows:p.rows.concat(q.rows.filter(function(r){return !seen.has(r.n)})),pos:p.pos||q.pos}});
+            }else if(q)paintStats(panel,{ksVerifiedStats:q});
+            else if(p)paintStats(panel,d);
+            else state(panel,"na","الإحصائيات المؤكدة غير متاحة للماتش ده.");
+          }
         });return;
       }
       needData(k, k === "events" ? paintEvents : paintStats);
