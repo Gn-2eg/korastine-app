@@ -34,7 +34,16 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Compare identical fixture inputs and mobile network conditions
-        run: node scripts/qa-performance-baseline.mjs
+        run: |
+          set -o pipefail
+          node scripts/qa-performance-baseline.mjs | tee perf-output.log
+      - name: Publish the comparison in the run summary
+        if: always()
+        run: |
+          {
+            echo '### KORASTINE performance comparison'
+            grep -E 'PERF COMPARISON|PERFORMANCE GATE|AssertionError' perf-output.log || true
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
