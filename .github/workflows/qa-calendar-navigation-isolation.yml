@@ -1,0 +1,26 @@
+name: QA calendar navigation isolation
+on:
+  push:
+    branches: ['qa/calendar-navigation-2026-12-04']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check live.js
+          node --check app.js
+          node --check sw.js
+          node scripts/qa-calendar-navigation-isolation.mjs
+          node scripts/qa-day-consistency.mjs
+          node scripts/qa-source-resilience.mjs
+          node scripts/qa-regional-stale-fallback.mjs
+          node scripts/qa-adaptive-live.mjs
