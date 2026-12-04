@@ -33,7 +33,7 @@ for(const key of keys){
   if(!recent.length){out.push({key,reason:"no recent completed fixture"});continue}
   const m=recent[0],d=await reader.match(m),c=d.content??{},events=c.matchFacts?.events?.events??[],stats=c.stats?.Periods??{};
   let ratings=0;try{const r=normalizeMatchRatings(d,mapping[key],m,key);ratings=r.homePlayers.length+r.awayPlayers.length}catch(e){console.log("RATING_REVIEW",key,m.id,e.message)}
-  let normalized=0;try{const e=normalizeCenterEvents(d,mapping[key],m,key);normalized=e?.events.rows.length??0;if(e)console.log("VERIFIED_EVENT_TIMELINE",JSON.stringify({key,id:e.id,rows:normalized,hs:e.hs,as:e.as,tally:e.events.tally}));}catch(e){console.log("EVENT_REVIEW",key,m.id,e.message)}
+  let normalized=0;try{const e=normalizeCenterEvents(d,mapping[key],m,key);normalized=e?.events?.rows.length??0;if(e)console.log("VERIFIED_CENTER",JSON.stringify({key,id:e.id,rows:normalized,hs:e.hs,as:e.as,tally:e.events?.tally??false,stats:Object.keys(e.stats??{}).length}));}catch(e){console.log("EVENT_REVIEW",key,m.id,e.message)}
   const groups=Array.isArray(stats.All?.stats)?stats.All.stats:[];
   console.log("STAT_FIELDS",JSON.stringify({key,fields:groups.flatMap(g=>(Array.isArray(g.stats)?g.stats:[]).map(s=>({key:s.key,title:s.title,stats:s.stats,keys:Object.keys(s)}))).slice(0,65)}).slice(0,15000));
   const record={normalized,key,id:String(m.id),date:m.status.utcTime,score:m.status.scoreStr,events:events.length,ratings,periods:Object.keys(stats),players:Object.keys(c.playerStats??{}).length};
