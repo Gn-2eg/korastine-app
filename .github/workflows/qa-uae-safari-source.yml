@@ -1,0 +1,29 @@
+name: UAE Safari source verification
+on:
+  push:
+    branches: ['qa/uae-safari-source-2026-12-04']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check live.js
+      - run: node scripts/fetch-egypt-fixtures.mjs
+      - run: node scripts/qa-uae-browser-source.mjs
+      - run: node scripts/qa-regional-fixtures.mjs
+      - run: node scripts/qa-integrated-compact.mjs
+      - run: node scripts/qa-approved-logos.mjs
+      - run: node scripts/qa-full-calendar.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/qa-browser.mjs
+      - run: node scripts/qa-uae-real-browser.mjs
