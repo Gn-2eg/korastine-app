@@ -47,3 +47,39 @@ export function winwinPublicLinks(html){
  const state=parseWinwinState(html),p=state["page-info-/matches"];
  return [...new Set((Array.isArray(p?.structuredData)?p.structuredData:[]).filter(e=>e?.["@type"]==="SportsEvent"&&clean(e.organizer?.name)===clean("كأس الكونفيدرالية الإفريقية")).map(e=>publicPath(e.url)).filter(Boolean))].slice(0,8);
 }
+
+export function applyWinwinChannel(e,ref){
+ if(!ref||!valid(ref.channel)||ref.source!=="winwin"||String(e.id)!==ref.id||e.date!==ref.date||e.status?.type?.state!=="post"||e.status?.type?.completed!==true)return e;
+ const cs=e.competitions?.[0]?.competitors??[],h=cs.find(x=>x.homeAway==="home"),a=cs.find(x=>x.homeAway==="away");
+ if(String(h?.team?.id)!==ref.homeId||String(a?.team?.id)!==ref.awayId||String(h?.score)!==String(ref.hs)||String(a?.score)!==String(ref.as))return e;
+ if(e.ksComplement?.channel&&e.ksComplement.channel!==ref.channel)return e;
+ return {...e,ksComplement:ref};
+}
+export async function refreshWinwinBoards(dir,{fetcher=fetch,pause=1500}={}){
+ const fs=await import("node:fs/promises");
+ let blocked=false;
+ async function read(path){
+  if(blocked)throw Error("Source refused");
+  const r=await fetcher(origin+path,{redirect:"error",signal:AbortSignal.timeout(12000)});
+  if([401,403,429].includes(r.status))blocked=true;
+  if(!r.ok)throw Error("HTTP "+r.status);
+  const html=await r.text();if(Buffer.byteLength(html)>2_000_000)throw Error("Oversized public page");return html;
+ }
+ const day="/كرة-قدم/مواعيد-ونتائج-مباريات-اليوم-بث-مباشر";
+ const paths=winwinPublicLinks(await read(day)),filled=[],review=[];
+ for(const path of paths){
+  if(blocked)break;
+  if(pause)await new Promise(r=>setTimeout(r,pause));
+  try{
+   const obs=parseWinwinMatch(await read(path),path);if(!obs?.channel)continue;
+   const file=dir+"/"+obs.day.replaceAll("-","")+".json";
+   const data=JSON.parse(await fs.readFile(file,"utf8")),board=data.boards?.[obs.comp];
+   if(!Array.isArray(board?.events))continue;
+   const ref=matchWinwinEvent(board.events,obs.comp,obs);if(!ref){review.push(obs.id);continue}
+   let changed=false;
+   board.events=board.events.map(e=>{const next=applyWinwinChannel(e,ref);if(next!==e&&JSON.stringify(next)!==JSON.stringify(e))changed=true;return next});
+   if(changed){const tmp=file+".winwin.tmp";await fs.writeFile(tmp,JSON.stringify(data)+"\n");await fs.rename(tmp,file);filled.push(ref.id)}
+  }catch(e){review.push(String(e.message).slice(0,120))}
+ }
+ return {links:paths.length,filled,review};
+}
