@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "plan": "free",
+  "scope": "korastine.de5.net behind Cloudflare, origin stays GitHub Pages",
+  "note": "Cloudflare Free allows 10 active Transform Rules and no regex in rule expressions, so every filter below uses starts_with() on the path. The CSP values must stay byte-identical to scripts/security-policies.mjs; scripts/qa-security-headers.mjs fails when they drift.",
+  "prerequisites": [
+    "SSL/TLS > Overview > Encryption mode: Full (strict). GitHub Pages already serves a valid Let's Encrypt certificate for korastine.de5.net.",
+    "SSL/TLS > Edge Certificates > Always Use HTTPS: On.",
+    "SSL/TLS > Edge Certificates > Automatic HTTPS Rewrites: On.",
+    "Do not enable HSTS preload or includeSubDomains from the HSTS toggle before the certificate renewal in this file's caveats section is understood."
+  ],
+  "rules": [
+    {
+      "order": 1,
+      "name": "HSTS",
+      "expression": "true",
+      "headers": {
+        "strict-transport-security": "max-age=31536000; includeSubDomains"
+      }
+    },
+    {
+      "order": 2,
+      "name": "X-Content-Type-Options",
+      "expression": "true",
+      "headers": {
+        "x-content-type-options": "nosniff"
+      }
+    },
+    {
+      "order": 3,
+      "name": "X-Frame-Options",
+      "expression": "true",
+      "headers": {
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "order": 4,
+      "name": "Referrer-Policy",
+      "expression": "true",
+      "headers": {
+        "referrer-policy": "strict-origin-when-cross-origin"
+      }
+    },
+    {
+      "order": 5,
+      "name": "Permissions-Policy",
+      "expression": "true",
+      "headers": {
+        "permissions-policy": "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=()"
+      }
+    },
+    {
+      "order": 6,
+      "name": "CSP app",
+      "expression": "not starts_with(http.request.uri.path, \"/login/\") and not starts_with(http.request.uri.path, \"/admin/\")",
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://*.espncdn.com https://images.fotmob.com https://thumb.wikimedia.org https://upload.wikimedia.org https://semedia.filgoal.com https://www.thesportsdb.com; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co https://korastine-live-proxy.gn-acc.workers.dev https://korastine-scoreboard-pilot.gn-acc.workers.dev https://korastine-data-api-preview.gn-acc.workers.dev https://site.api.espn.com https://site.web.api.espn.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      }
+    },
+    {
+      "order": 7,
+      "name": "CSP login",
+      "expression": "starts_with(http.request.uri.path, \"/login/\")",
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      }
+    },
+    {
+      "order": 8,
+      "name": "CSP admin",
+      "expression": "starts_with(http.request.uri.path, \"/admin/\")",
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      }
+    },
+    {
+      "order": 9,
+      "name": "Cross-Origin-Opener-Policy",
+      "expression": "true",
+      "headers": {
+        "cross-origin-opener-policy": "same-origin"
+      }
+    },
+    {
+      "order": 10,
+      "name": "Cross-Origin-Resource-Policy",
+      "expression": "true",
+      "headers": {
+        "cross-origin-resource-policy": "same-origin"
+      }
+    }
+  ],
+  "deliberatelyOmitted": [
+    {
+      "header": "Cross-Origin-Embedder-Policy",
+      "reason": "require-corp blocks Google Fonts stylesheets and font files, which send CORS but not CORP headers; enabling it would break typography on every page."
+    },
+    {
+      "header": "Permissions-Policy: notifications=()",
+      "reason": "the app requests Notification permission for goal alerts (app.js). Closing the feature would disable an existing feature, which this work must not do."
+    },
+    {
+      "header": "access-control-allow-origin removal",
+      "reason": "GitHub Pages answers every request with access-control-allow-origin: *. The site serves no private data and sets no cookies, and the QA scripts in this repository probe the public JSON cross-origin, so removing it would break tooling without removing a real risk. securityheaders.com lists it as information, not a grading factor."
+    }
+  ],
+  "caveats": [
+    {
+      "risk": "GitHub Pages certificate renewal",
+      "detail": "GitHub issues and renews the Let's Encrypt certificate for the custom domain over HTTP-01 while the domain must look properly configured. With the record proxied, GitHub can report 'domain is not properly configured' and renewal can fail, which surfaces as a 526 from Cloudflare when Full (strict) is on.",
+      "mitigation": "Keep the origin certificate valid to 2027-02-28. Around 2027-02-01, set the record to DNS-only (grey cloud) for a few minutes, confirm GitHub shows the certificate renewed, then re-enable the proxy. scripts/qa-security-headers.mjs probes the live headers on every run, so a 526 or a missing header is visible immediately."
+    },
+    {
+      "risk": "DNS delegation prerequisite",
+      "detail": "korastine.de5.net is a CNAME to gn-2eg.github.io served by dnshe.org nameservers. A Cloudflare zone needs the subdomain delegated to Cloudflare's nameservers from the DNSHE panel (NS records for korastine.de5.net). Cloudflare's CNAME (partial) setup is a paid plan feature, so on Free the only route is a child zone with NS delegation.",
+      "mitigation": "Verify in the DNSHE panel that NS records can be set for the subdomain. If they cannot, this track is blocked and the meta-tag track is the only option on the current domain."
+    }
+  ],
+  "verification": [
+    "curl -sSI https://korastine.de5.net/ | grep -iE 'strict-transport-security|x-frame-options|x-content-type-options|referrer-policy|permissions-policy|content-security-policy|cross-origin'",
+    "node scripts/qa-security-headers.mjs   # after flipping security/headers-baseline.json to mode=proxied",
+    "https://securityheaders.com/?q=korastine.de5.net&followRedirects=on",
+    "https://clickjacktest.com/ and a manual iframe harness for /login/ and /admin/"
+  ],
+  "rollback": [
+    "Set the korastine.de5.net record back to DNS-only in Cloudflare (grey cloud): traffic returns to GitHub Pages immediately.",
+    "Disable the Transform Rules (toggle each rule off) if a header breaks a feature; the site keeps working because every policy also ships as a meta tag.",
+    "If GitHub reports the custom domain as improperly configured, remove and re-add the custom domain in the repository Pages settings, then re-enable HTTPS enforcement."
+  ]
+}

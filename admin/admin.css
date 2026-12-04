@@ -516,6 +516,7 @@ table.tbl td.mono{font-family:var(--mono);font-size:11.5px;direction:ltr}
 .gauge .g-track{stroke:var(--surface-3);stroke-width:9;fill:none}
 .gauge .g-val{stroke:var(--gold);stroke-width:9;fill:none;stroke-linecap:round;stroke-dasharray:2 8;opacity:.55}
 .gauge .g-txt{font-family:var(--display);font-size:15px;font-weight:800;fill:var(--muted);stroke:none}
+.gauge .g-txt.g-sub{font-size:9px}
 .gauge .g-meta{display:flex;flex-direction:column;gap:6px;min-width:0}
 
 /* -------------------------------------------------------------- gallery */

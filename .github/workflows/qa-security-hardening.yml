@@ -1,0 +1,62 @@
+name: Security hardening QA
+on:
+  push:
+    branches: ['qa/security-hardening-instinct']
+    paths:
+      - 'scripts/security-policies.mjs'
+      - 'scripts/qa-security-headers.mjs'
+      - 'scripts/qa-security-browser.mjs'
+      - 'security/**'
+      - '*.html'
+      - 'login/index.html'
+      - 'admin/index.html'
+      - 'admin/js/**'
+      - 'admin/admin.css'
+      - '.github/workflows/qa-security-hardening.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Policy, sink, secret and live header audit
+        run: node scripts/qa-security-headers.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-headers-report
+          path: security-report.json
+          if-no-files-found: warn
+          retention-days: 14
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+        continue-on-error: true
+      - name: CSP, injection and framing checks on a local copy
+        run: node scripts/qa-security-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-browser-report
+          path: |
+            qa-security-browser.json
+            qa-security-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

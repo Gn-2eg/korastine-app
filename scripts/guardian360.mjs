@@ -50,7 +50,8 @@ export async function main(){
  run("approved-logos",["scripts/qa-approved-logos.mjs"],30000),
  run("compact-parity",["scripts/qa-integrated-compact.mjs"],30000),
  run("calendar-freshness",["scripts/qa-calendar-freshness-all.mjs","guardian360-calendar.json"],60000),
- run("independent-fixture-audit",["scripts/data-guardian.mjs"],180000)];
+ run("independent-fixture-audit",["scripts/data-guardian.mjs"],180000),
+ run("security-headers",["scripts/qa-security-headers.mjs"],120000)];
  const probes=await Promise.all([probe("homepage","",s=>s.includes("KORASTINE")&&s.includes("live.js")),probe("service-worker","sw.js",s=>s.includes("korastine-app-")),probe("manifest","manifest.webmanifest",s=>{try{return !!JSON.parse(s).name}catch{return false}})]);
  const result=classify({calendar:report("guardian360-calendar.json"),identity:report("guardian-report.json"),checks,probes});
  const commit=process.env.GUARDIAN_SOURCE_COMMIT;
