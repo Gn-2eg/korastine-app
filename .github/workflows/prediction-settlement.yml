@@ -1,0 +1,32 @@
+name: Trusted prediction catalog and settlement
+on:
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/prediction-settlement.yml','scripts/prediction-catalog*.mjs','supabase/functions/prediction-ingest/**']
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: trusted-prediction-settlement
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-prediction-catalog.mjs
+      - run: node scripts/prediction-catalog.mjs
+      - run: node scripts/prediction-catalog-store.mjs
