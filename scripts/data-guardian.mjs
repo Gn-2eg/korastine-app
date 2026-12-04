@@ -4,7 +4,7 @@ import {createPublicReader} from "./public-page-reader.mjs";
 import {pathToFileURL} from "node:url";
 import {auditIdentity} from "./fixture-identity.mjs";
 export function compareCounts(expected,observed){return [...expected].flatMap(([key,count])=>{const actual=observed.get(key)||0;return actual<count?[{key,expected:count,actual}]:[]})}
-export function pendingName(n){return typeof n==="string"&&(/\/|\bTBD\b|\bTBA\b|\bTBC\b|\b(?:Winner|Loser) of\b|^\s*(?:Winner|Loser)\s+(?:QF|SF|R16|R32|R64|Quarter[\s-]?final|Semi[\s-]?final|Match|Game)\s*[-#]?\s*\d+\s*$|^\s*(?:Opponents?\s+)?(?:to be confirmed|to be determined)\s*$/i.test(n))}
+export function pendingName(n){return typeof n==="string"&&!/^bod[øo]\s*\/\s*glimt(?:\s+fk)?$/i.test(n.trim())&&(/\/|\bTBD\b|\bTBA\b|\bTBC\b|\b(?:Winner|Loser) of\b|^\s*(?:Winner|Loser)\s+(?:QF|SF|R16|R32|R64|Quarter[\s-]?final|Semi[\s-]?final|Match|Game)\s*[-#]?\s*\d+\s*$|^\s*(?:Opponents?\s+)?(?:to be confirmed|to be determined)\s*$/i.test(n))}
 export function pendingOpponent(row){return [row?.home?.name,row?.away?.name].some(pendingName)}
 export function addCount(map,key){map.set(key,(map.get(key)||0)+1)}
 const dayKey=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);

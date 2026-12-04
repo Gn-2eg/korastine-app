@@ -236,6 +236,14 @@
       [
         "Neftchi Fargona",
         "Neftchi Fergana"
+      ],
+      [
+        "Al Nassr FC",
+        "Al Nassr"
+      ],
+      [
+        "Shabab Al-Ahli Dubai FC",
+        "Shabab Al Ahli"
       ]
     ],
     "eng.fa": [
@@ -308,6 +316,154 @@
       [
         "Kasımpaşa",
         "Kasimpasa"
+      ]
+    ],
+    "egy": [
+      [
+        "National Bank",
+        "National Bank of Egypt"
+      ],
+      [
+        "Wadi Degla FC",
+        "Wadi Degla"
+      ],
+      [
+        "Al Sharkeyah-ENPPI",
+        "Enppi"
+      ],
+      [
+        "Petrojet-Suez",
+        "Petrojet"
+      ],
+      [
+        "Al Masry SC",
+        "AL Masry"
+      ],
+      [
+        "Abo Qir Semad",
+        "Abu Qair Semad"
+      ],
+      [
+        "Ghazl Al Mahalla",
+        "Ghazl El Mehalla"
+      ]
+    ],
+    "uefa.champions": [
+      [
+        "Viking",
+        "Viking FK"
+      ],
+      [
+        "Feyenoord",
+        "Feyenoord Rotterdam"
+      ],
+      [
+        "Bayern München",
+        "Bayern Munich"
+      ],
+      [
+        "Inter",
+        "Internazionale"
+      ],
+      [
+        "LASK",
+        "LASK Linz"
+      ],
+      [
+        "Bodø/Glimt",
+        "Bodo/Glimt"
+      ]
+    ],
+    "uefa.europa": [
+      [
+        "Sturm Graz",
+        "SK Sturm Graz"
+      ],
+      [
+        "Hapoel Beer Sheva",
+        "Hapoel Be'er"
+      ],
+      [
+        "Jagiellonia Białystok",
+        "Jagiellonia Bialystok"
+      ],
+      [
+        "Rennes",
+        "Stade Rennais"
+      ],
+      [
+        "Milan",
+        "AC Milan"
+      ],
+      [
+        "Lillestrøm",
+        "Lillestrom"
+      ],
+      [
+        "Salzburg",
+        "RB Salzburg"
+      ]
+    ],
+    "uefa.europa.conf": [
+      [
+        "Brann",
+        "SK Brann"
+      ],
+      [
+        "FC København",
+        "F.C. København"
+      ],
+      [
+        "Lugano",
+        "FC Lugano"
+      ],
+      [
+        "Inter Club d'Escaldes",
+        "Inter D'Escaldes"
+      ],
+      [
+        "FK Crvena Zvezda",
+        "Red Star Belgrade"
+      ],
+      [
+        "KuPS",
+        "KuPS Kuopio"
+      ],
+      [
+        "Lincoln Red Imps FC",
+        "Lincoln Red Imps"
+      ],
+      [
+        "FK Kauno Žalgiris",
+        "Kauno Zalgiris"
+      ],
+      [
+        "Nordsjælland",
+        "FC Nordsjælland"
+      ],
+      [
+        "Mjällby",
+        "Mjällby AIF"
+      ],
+      [
+        "Pafos FC",
+        "Pafos"
+      ],
+      [
+        "St.Truiden",
+        "Sint-Truidense"
+      ],
+      [
+        "Ajax",
+        "Ajax Amsterdam"
+      ],
+      [
+        "Thun",
+        "FC Thun"
+      ],
+      [
+        "Gent",
+        "KAA Gent"
       ]
     ]
   }

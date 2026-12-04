@@ -1,0 +1,38 @@
+name: Guardian identity verification
+on:
+  push:
+    branches: ['qa/guardian-identity-complete-2026-12-04']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-data-guardian.mjs
+      - run: node scripts/qa-reviewed-identities.mjs
+      - run: node scripts/qa-approved-logos.mjs
+      - run: node scripts/qa-full-calendar.mjs
+      - run: node scripts/data-guardian.mjs
+      - name: Report remaining identity issues
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";import assert from "node:assert/strict";
+          const r=JSON.parse(fs.readFileSync("guardian-report.json"));
+          console.log("IDENTITY_RECHECK",JSON.stringify({expected:r.identity.expected,matched:r.identity.matched,findings:r.identity.findings,unresolved:r.pendingReference,coverage:r.independentSources}));
+          assert.equal(r.independentSources,39,"independent coverage incomplete");
+          assert.equal(r.identity.findings.length,0,"remaining identity discrepancies require review");
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guardian-identity-report
+          path: guardian-report.json
+          if-no-files-found: warn
