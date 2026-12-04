@@ -1,0 +1,114 @@
+name: KORASTINE targeted freshness fallback
+on:
+  push:
+    branches: ['main','qa/freshness-fallback-2026-12-04']
+    paths: ['.github/workflows/freshness-fallback.yml','scripts/freshness-refresh-plan.mjs','scripts/qa-freshness-refresh-plan.mjs']
+  schedule:
+    - cron: '23,53 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['KORASTINE Data Guardian','KORASTINE Guardian safe recovery']
+    types: [completed]
+    branches: ['main']
+permissions:
+  contents: read
+concurrency:
+  group: freshness-fallback-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: >-
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/freshness-fallback-2026-12-04') &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event == 'schedule'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      needed: ${{ steps.plan.outputs.needed }}
+      base: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: node scripts/qa-freshness-refresh-plan.mjs
+      - id: plan
+        name: Select only due sources
+        run: |
+          if [ "$GITHUB_REF_NAME" = "qa/freshness-fallback-2026-12-04" ]; then
+            node scripts/freshness-refresh-plan.mjs --qa-probe
+          else
+            node scripts/freshness-refresh-plan.mjs
+          fi
+      - name: Fetch targeted regional observations
+        if: steps.plan.outputs.regional != '[]'
+        env:
+          KS_REPAIR_REGIONAL: ${{ steps.plan.outputs.regional }}
+        run: node scripts/fetch-egypt-fixtures.mjs
+      - name: Fetch targeted scoreboard observations
+        if: steps.plan.outputs.boards != '[]'
+        env:
+          KS_REPAIR_BOARDS: ${{ steps.plan.outputs.boards }}
+        run: node scripts/fetch-scoreboards.mjs
+      - name: Validate fresh calendar and independent identities
+        if: steps.plan.outputs.needed == 'true'
+        env:
+          KS_FRESHNESS_GATE: '1'
+        run: |
+          node scripts/build-slim-boards.mjs
+          node scripts/qa-integrated-compact.mjs
+          node scripts/qa-full-calendar.mjs
+          node scripts/qa-regional-fixtures.mjs
+          node scripts/qa-calendar-freshness-all.mjs
+          node scripts/data-guardian.mjs
+          node scripts/validate-recovery-publication.mjs report guardian-report.json
+          git add -N scoreboards/ scoreboards-slim/ egypt-fixtures.json
+          git diff --binary -- scoreboards/ scoreboards-slim/ egypt-fixtures.json > freshness.patch
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.needed == 'true'
+        with:
+          name: freshness-validated
+          path: |
+            freshness.patch
+            guardian-report.json
+            calendar-freshness-report.json
+            freshness-plan.json
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main' && needs.validate.outputs.needed == 'true'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.base }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: freshness-validated
+          path: verified-freshness
+      - name: Publish only validated data if main has not moved
+        run: |
+          set -euo pipefail
+          if [ ! -s verified-freshness/freshness.patch ]; then echo "No changes required"; exit 0; fi
+          node scripts/validate-recovery-publication.mjs report verified-freshness/guardian-report.json
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then echo "::warning::Newer main; skip stale publication"; exit 0; fi
+          git apply --check verified-freshness/freshness.patch
+          git apply --index verified-freshness/freshness.patch
+          node scripts/validate-recovery-publication.mjs staged
+          git config user.name "korastine-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "data: targeted freshness fallback"
+          git push origin HEAD:main
+          curl --fail-with-body -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds"

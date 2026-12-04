@@ -1,0 +1,40 @@
+import fs from "node:fs";
+import {pathToFileURL} from "node:url";
+export const LEAGUES=["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","ita.1","ger.1","fra.1","tur.1","uefa.europa","uefa.europa.conf","caf.champions","caf.confed","afc.champions","fifa.world","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","caf.nations","uefa.euro","conmebol.america","afc.asian.cup","uefa.nations","fifa.friendly","eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","usa.1"];
+export const REGIONAL=["egy","egylc","egycup","egysuper","tur.1","uae","usa.1"];
+const MIN=60000,HOUR=60*MIN,DAY=24*HOUR;
+const valid=(b,rows,now)=>b&&Array.isArray(b[rows])&&Number.isFinite(b.at)&&b.at>0&&b.at<=now+120000;
+const pending=e=>["pre","in"].includes(e?.status?.type?.state)&&!/CANCEL|POSTPON|ABANDON|FORFEIT/i.test(e?.status?.type?.name||"");
+export function planFreshness({now,readBoard,regional,leagues=LEAGUES,regions=REGIONAL,forceProbe=false}){
+ if(!Number.isFinite(now))throw Error("invalid clock");
+ const boards=[],regionalTargets=[],today=new Date(now),seen=new Set();
+ for(let offset=-32;offset<=32;offset++){
+  const date=new Date(today);date.setUTCDate(date.getUTCDate()+offset);
+  const day=date.toISOString().slice(0,10).replaceAll("-","");
+  const data=readBoard(day),end=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()+1,6);
+  for(const league of leagues){
+   const b=data?.day===day?data.boards?.[league]:null;let reason=null;
+   if(!valid(b,"events",now))reason="missing_or_invalid";
+   else if(offset>=-2&&offset<=2&&now-b.at>=45*MIN)reason="near_day_due";
+   else if(offset>2&&now-b.at>=5*HOUR)reason="future_due";
+   else if(offset< -2&&b.at<end&&now-b.at>=HOUR)reason="historical_coverage_due";
+   else if(offset< -2&&b.events.some(pending)&&now-b.at>=5*HOUR)reason="historical_pending_due";
+   if(reason){const key=day+"|"+league;boards.push({key,reason});seen.add(key)}
+  }
+ }
+ for(const comp of regions){const b=regional?.competitions?.[comp];if(!valid(b,"matches",now)||now-b.at>=40*MIN)regionalTargets.push(comp)}
+ if(forceProbe){
+  const day=today.toISOString().slice(0,10).replaceAll("-","");
+  const key=day+"|eng.1";
+  if(!seen.has(key))boards.push({key,reason:"qa_probe"});
+  if(!regionalTargets.includes("uae"))regionalTargets.push("uae");
+ }
+ return {boards,regional:regionalTargets,needed:!!(boards.length||regionalTargets.length)};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const read=path=>{try{return JSON.parse(fs.readFileSync(path,"utf8"))}catch{return null}};
+ const plan=planFreshness({now:Date.now(),readBoard:day=>read("scoreboards/"+day+".json"),regional:read("egypt-fixtures.json"),forceProbe:process.argv.includes("--qa-probe")});
+ fs.writeFileSync("freshness-plan.json",JSON.stringify(plan,null,2)+"\n");
+ console.log("FRESHNESS_PLAN",JSON.stringify({needed:plan.needed,boardCount:plan.boards.length,regional:plan.regional,reasonCounts:plan.boards.reduce((a,x)=>(a[x.reason]=(a[x.reason]||0)+1,a),{})}));
+ if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,"needed="+plan.needed+"\nboards="+JSON.stringify(plan.boards.map(x=>x.key))+"\nregional="+JSON.stringify(plan.regional)+"\n");
+}
