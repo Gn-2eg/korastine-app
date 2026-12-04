@@ -32,7 +32,7 @@ export function chooseMetadata({comp,field,existing,existingSource,candidates=[]
  const top=ranked[0],second=ranked[1],oldKey=preserve?metadataKey(existing):null;
  const choose=(g,reason)=>({value:g.value,sources:[...g.sources].sort(),reason,changed:!preserve||oldKey!==g.key});
  if(preserve&&oldKey===top.key&&(!second||top.sources.length>second.sources.length))return {...choose(top,"existing value corroborated"),value:existing,changed:false};
- if(!preserve&&!second&&bySource.size===top.sources.length)return choose(top,top.sources.length>1?"multiple sources agree":"single matched source");
+ if(!preserve&&!second)return choose(top,top.sources.length>1?"multiple sources agree":"single matched source");
  // A consensus is evidence, not a guarantee. Require a strict lead and >=2 distinct providers.
  if(!preserve&&top.sources.length>=2&&top.sources.length>(second?.sources.length??0))return choose(top,"source consensus");
  // For disputed missing fields, use only sufficiently sampled reference-based accuracy, not invented scores.
@@ -41,6 +41,9 @@ export function chooseMetadata({comp,field,existing,existingSource,candidates=[]
   const q=ranked.map(g=>({g,q:quality(g)})).sort((a,b)=>b.q-a.q);
   if(q[0].q>=.9&&q.slice(1).every(x=>x.q>=0&&q[0].q-x.q>=.15))return choose(q[0].g,"audited field accuracy");
  }
+ // For an empty field only, prefer an actual matched claim rather than an empty card.
+ // Stable ordering is a tie-break, not a measured accuracy claim; keep conflicts in the internal audit.
+ if(!preserve)return choose(top,"available matched source; unresolved conflict");
  // Broadcast regions/languages can legitimately differ, and an existing value may be untraceable.
  // Never silently replace conflicting existing metadata; record it for review.
  return keep("metadata conflict");
