@@ -53,6 +53,8 @@ export async function main(){
  run("independent-fixture-audit",["scripts/data-guardian.mjs"],180000)];
  const probes=await Promise.all([probe("homepage","",s=>s.includes("KORASTINE")&&s.includes("live.js")),probe("service-worker","sw.js",s=>s.includes("korastine-app-")),probe("manifest","manifest.webmanifest",s=>{try{return !!JSON.parse(s).name}catch{return false}})]);
  const result=classify({calendar:report("guardian360-calendar.json"),identity:report("guardian-report.json"),checks,probes});
+ const commit=process.env.GUARDIAN_SOURCE_COMMIT;
+ if(commit){if(!/^[a-f0-9]{40}$/.test(commit))throw Error("Invalid source commit");result.sourceCommit=commit;}
  fs.writeFileSync("guardian360-report.json",JSON.stringify(result,null,2)+"\n");
  console.log("GUARDIAN360_REPORT",JSON.stringify(result));
  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"## Guardian 360 — "+result.status+"\n\n"+JSON.stringify(result.counts)+"\n\n"+result.findings.map(f=>"- "+f.severity+" "+f.id+": "+f.message.replace(/[<>]/g,"")).join("\n")+"\n");

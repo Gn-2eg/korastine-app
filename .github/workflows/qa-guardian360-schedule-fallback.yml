@@ -1,0 +1,36 @@
+name: Guardian schedule fallback QA
+on:
+  push:
+    branches: ['qa/guardian360-current-head-fallback-2026-12-04']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-guardian-ingest.mjs
+      - run: node scripts/qa-guardian360.mjs
+      - name: Confirm fallback trust boundary
+        run: |
+          python - <<'PY'
+          import yaml
+          d=yaml.safe_load(open('.github/workflows/guardian360-core.yml'))
+          o=d.get('on',d.get(True))
+          assert o['workflow_run']['workflows']==['KORASTINE Data Guardian']
+          assert o['workflow_run']['branches']==['main']
+          cond=d['jobs']['monitor']['if']
+          assert all(s in cond for s in ["head_repository.full_name == github.repository","head_branch == 'main'","event == 'schedule'","conclusion == 'success'"])
+          assert "needs.monitor.result == 'success'" in d['jobs']['persist']['if']
+          refs={key:next(s['with']['ref'] for s in job['steps'] if s.get('uses','').startswith('actions/checkout')) for key,job in d['jobs'].items()}
+          assert refs['monitor']=="$"+"{{ github.ref == 'refs/heads/main' && 'main' || github.sha }}"
+          assert refs['persist']=="$"+"{{ github.sha }}"
+          assert 'GUARDIAN_SOURCE_COMMIT' in open('scripts/guardian360.mjs').read()
+          print('GUARDIAN_FALLBACK_TRUST_PASS')
+          PY
