@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import {buildCatalog,validateBatch} from "../supabase/functions/prediction-ingest/catalog.mjs";
+import {authorize,audience,issuer} from "../supabase/functions/prediction-ingest/auth.mjs";
+const now=Date.now(),day=new Date(now).toISOString().slice(0,10).replaceAll("-","");
+const event={id:"123",date:new Date(now+3600000).toISOString(),ksObservedAt:now,status:{type:{state:"pre",name:"STATUS_SCHEDULED",completed:false}},competitions:[{competitors:[{homeAway:"home",team:{id:"1",displayName:"Home"},score:"0"},{homeAway:"away",team:{id:"2",displayName:"Away"},score:"0"}]}]};
+const board=events=>({day,boards:{"eng.1":{at:now,events}}});
+const regional={competitions:{egy:{at:now,matches:[{comp:"egy",date:now+3600000,fotmobId:"123",providerHomeId:"3",providerAwayId:"4",home:"H",away:"A",status:"upcoming"}]}, "tur.1":{at:now,matches:[{comp:"tur.1",date:now+3600000,fotmobId:"123",providerHomeId:"3",providerAwayId:"4",home:"H",away:"A",status:"upcoming"}]}}};
+const x=buildCatalog([board([event])],regional,now);
+assert.equal(x.rows.length,2);assert.equal(new Set(x.rows.map(r=>r.fixture_key)).size,2);assert.ok(x.rows.every(r=>r.home_goals===null));
+assert.equal(validateBatch(x.rows,now).length,2);
+assert.throws(()=>validateBatch([x.rows[0],x.rows[0]],now));
+assert.throws(()=>validateBatch([{...x.rows[0],observed_at:new Date(now-7*3600000).toISOString()}],now));
+assert.equal(buildCatalog([board([{...event,ksRetained:true}])],null,now).rows.length,0);
+assert.equal(buildCatalog([board([{...event,ksObservedAt:now-7*3600000}])],null,now).rows.length,0);
+assert.equal(buildCatalog([board([event,{...event,date:new Date(now+7200000).toISOString()}])],null,now).rows.length,0);
+const final={...event,date:new Date(now-7200000).toISOString(),status:{type:{state:"post",completed:true,name:"STATUS_FULL_TIME"}}};
+assert.equal(buildCatalog([board([final])],null,now).rows[0].status,"final");
+assert.equal(buildCatalog([board([{...final,status:{type:{state:"post",completed:false}}}])],null,now).rows[0].status,"closed");
+assert.equal(buildCatalog([board([{...final,status:{type:{state:"post",completed:true,name:"STATUS_CANCELED"}}}])],null,now).rows[0].status,"closed");
+const pair=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+const jwk={...await crypto.subtle.exportKey("jwk",pair.publicKey),kid:"test",alg:"RS256",use:"sig"};
+const enc=v=>Buffer.from(JSON.stringify(v)).toString("base64url"),t=Math.floor(now/1000);
+const claim={iss:issuer,aud:audience,repository_id:"1474007864",repository_owner_id:"328501195",repository:"Gn-2eg/korastine-app",ref:"refs/heads/main",workflow_ref:"Gn-2eg/korastine-app/.github/workflows/prediction-settlement.yml@refs/heads/main",event_name:"schedule",exp:t+300,iat:t,nbf:t,run_id:"123",run_attempt:"1"};
+async function token(p){const v=enc({alg:"RS256",kid:"test"})+"."+enc(p);return v+"."+Buffer.from(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",pair.privateKey,new TextEncoder().encode(v))).toString("base64url")}
+assert.equal((await authorize(await token(claim),async()=>({keys:[jwk]}),now)).runKey,"github:123:1");
+for(const p of [{...claim,ref:"refs/heads/qa"},{...claim,event_name:"pull_request"},{...claim,aud:"wrong"},{...claim,workflow_ref:claim.workflow_ref.replace("prediction-settlement","guardian360-core")},{...claim,exp:t-1}])await assert.rejects(authorize(await token(p),async()=>({keys:[jwk]}),now));
+console.log("PREDICTION_CATALOG_AND_OIDC_PASS");
