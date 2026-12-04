@@ -1,0 +1,38 @@
+name: Integrated data and speed parity QA
+on:
+  push:
+    branches: ['qa/integrated-data-speed-2026-12-04']
+    paths:
+      - 'scripts/qa-integrated-compact.mjs'
+      - 'scripts/build-slim-boards.mjs'
+      - 'live.js'
+      - 'app.js'
+      - 'sw.js'
+      - 'index.html'
+      - '.github/workflows/qa-integrated-compact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check live.js
+          node --check app.js
+          node --check sw.js
+          node scripts/qa-integrated-compact.mjs
+          node scripts/qa-center-pipeline.mjs
+          node scripts/qa-source-evidence.mjs
+          node scripts/qa-complementary-pipeline.mjs
+          node scripts/qa-multi-source-dedup.mjs
+          node scripts/qa-day-consistency.mjs
+          node scripts/qa-regional-stale-fallback.mjs
+          node scripts/build-slim-boards.mjs
