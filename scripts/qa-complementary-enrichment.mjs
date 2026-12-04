@@ -67,7 +67,12 @@ try{
  assert.equal(validate(m,saved).teams.away.bench.length,9);
  assert.equal(validate({...m,date:m.date+1},saved),null);
  assert.equal(validate({...m,hs:3},saved),null);
- assert.equal(validate({...m,home:"Other"},saved),null);
+ // The display label may be translated; raw fixture identity and stable IDs must not change.
+ assert.ok(validate({...m,home:"بيراميدز"},saved));
+ assert.equal(validate({...m,home:"Other",homeRaw:"Other"},saved),null);
+ assert.equal(validate({...m,awayRaw:"Other"},saved),null);
+ assert.equal(validate({...m,providerHomeId:"999999999"},saved),null);
+ assert.equal(validate({...m,providerAwayId:"999999999"},saved),null);
  assert.equal(validate({...m,lineupRef:"../../secret"},saved),null);
  const duplicate=structuredClone(saved);duplicate.teams.away.starters[0].id=duplicate.teams.home.starters[0].id;
  assert.equal(validate(m,duplicate),null);
