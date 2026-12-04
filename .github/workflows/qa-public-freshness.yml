@@ -1,0 +1,62 @@
+name: Verify restored results on public site
+on:
+  push:
+    branches: ['qa/post-freshness-smoke-2026-12-04']
+    paths: ['.github/workflows/qa-public-freshness.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/qa/post-freshness-smoke-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate published results and asset versions
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          const base="https://korastine.de5.net/";
+          async function read(p){const r=await fetch(base+p,{cache:"no-store",signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,p);return r.text()}
+          assert.ok((await read("index.html")).includes("live.js?v=187"));
+          assert.ok((await read("sw.js")).includes("integrated-release-238"));
+          for(const prefix of ["scoreboards","scoreboards-slim"]){
+            const data=JSON.parse(await read(prefix+"/20261203.json"));
+            const b=data.boards["ksa.1"];
+            for(const [id,hs,as] of [["401900440",1,0],["401900864",2,1],["401900867",3,0]]){
+              const e=b.events.find(e=>String(e.id)===id);
+              assert.ok(e,id);assert.equal(e.status.type.state,"post");
+              assert.equal(Number(e.competitions[0].competitors.find(t=>t.homeAway==="home").score),hs);
+              assert.equal(Number(e.competitions[0].competitors.find(t=>t.homeAway==="away").score),as);
+            }
+            console.log("PUBLIC_RESULTS_PASS",prefix,new Date(b.at).toISOString());
+          }
+          JS
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify yesterday actual UI
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from "playwright";
+          import assert from "node:assert/strict";
+          const browser=await chromium.launch();
+          try{
+            const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,timezoneId:"Africa/Cairo"});
+            const page=await ctx.newPage();
+            await page.goto("https://korastine.de5.net/",{waitUntil:"domcontentloaded",timeout:45000});
+            await page.locator('#dayStrip [data-offset="-1"]').evaluate(b=>b.click());
+            const state=await page.waitForFunction(async()=>{
+              const L=window.KS_LIVE;if(!L)return false;
+              const r=await L.loadDay(new Date(2026,11,3,12),false);
+              const m=r.matches.filter(x=>["401900440","401900864","401900867"].includes(String(x.eid)));
+              return m.length===3&&m.every(x=>x.status==="ft")?{matches:m.map(x=>({id:x.eid,hs:x.hs,as:x.as})),status:document.querySelector("#dataStatus")?.textContent}:false;
+            },null,{timeout:60000});
+            console.log("PUBLIC_YESTERDAY_RESULTS_PASS",JSON.stringify(await state.jsonValue()));
+          }finally{await browser.close()}
+          JS
