@@ -4,6 +4,9 @@ on:
     branches: ['qa/fotmob-connection-2026-12-02']
     paths:
       - 'scripts/qa-center-source-coverage.mjs'
+      - 'scripts/center-events.mjs'
+      - 'scripts/qa-center-pipeline.mjs'
+      - 'mc.js'
       - '.github/workflows/qa-center-source-coverage.yml'
   workflow_dispatch:
 permissions:
@@ -19,4 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check mc.js
+      - run: node scripts/qa-center-pipeline.mjs
       - run: node scripts/qa-center-source-coverage.mjs
