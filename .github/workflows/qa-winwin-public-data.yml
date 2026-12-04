@@ -4,6 +4,7 @@ on:
     branches: ['qa/fotmob-connection-2026-12-02']
     paths:
       - 'scripts/qa-winwin-public-data.mjs'
+      - 'scripts/winwin-enrichment.mjs'
       - '.github/workflows/qa-winwin-public-data.yml'
 permissions:
   contents: read
@@ -18,4 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check live.js
+      - run: node --check scripts/fetch-scoreboards.mjs
       - run: node scripts/qa-winwin-public-data.mjs
