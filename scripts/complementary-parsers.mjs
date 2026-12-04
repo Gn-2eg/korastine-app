@@ -45,7 +45,19 @@ function divSections(html,className){
 }
 export function parseBtolatLineup(html,id){
  const obs=parseBtolatDetail(html,id);
- const starts=divSections(html,"palyersBasic"),subs=divSections(html,"playersAdditional");
+ const containers=["teamHome","teamAway"].map(name=>divSections(html,name));
+ if(containers.some(x=>x.length!==1))throw Error("Unverified lineup team containers");
+ const teamContainers=containers.map(x=>x[0]);
+ const named=teamContainers.map(x=>{
+  const headers=divSections(x.body,"teamTitle");if(headers.length!==1)throw Error("Missing lineup team header");
+  const a=headers[0].body.match(/<a\b[^>]*href=["']\/team\/(\d+)\/[^"']+["'][^>]*>([\s\S]*?)<\/a>/i);
+  if(!a)throw Error("Missing lineup team ID");
+  const labels=spanValues(a[2]);if(labels.length!==1)throw Error("Ambiguous lineup team name");
+  return {id:a[1],name:labels[0]};
+ });
+ if(named[0].name!==obs.home||named[1].name!==obs.away||named[0].id===named[1].id)throw Error("Lineup team identity mismatch");
+ const starts=teamContainers.flatMap(x=>divSections(x.body,"palyersBasic")),subs=teamContainers.flatMap(x=>divSections(x.body,"playersAdditional"));
+ if(teamContainers.some(x=>divSections(x.body,"palyersBasic").length!==1||divSections(x.body,"playersAdditional").length!==1))throw Error("Ambiguous lineup roster");
  function players(section){
   const p=[];
   for(const a of section.body.matchAll(/<a\b[^>]*href=["']([^"']*\/player\/(\d+)\/[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi)){
@@ -57,11 +69,11 @@ export function parseBtolatLineup(html,id){
   if(new Set(p.map(x=>x.id)).size!==p.length)throw Error("Duplicate player");
   return p;
  }
- if(starts.length!==2||subs.length!==2||!(starts[0].end<=subs[0].index&&subs[0].end<=starts[1].index&&starts[1].end<=subs[1].index))throw Error("Unverified lineup section order");
+ if(starts.length!==2||subs.length!==2||!(starts[0].end<=subs[0].index&&starts[1].end<=subs[1].index))throw Error("Unverified lineup section order");
  const sides=starts.map((s,i)=>({starters:players(s),substitutes:players(subs[i])}));
  if(sides.some(s=>s.starters.length!==11||s.substitutes.length>20))throw Error("Incomplete lineup");
  const all=sides.flatMap(s=>[...s.starters,...s.substitutes]);
  if(new Set(all.map(x=>x.id)).size!==all.length)throw Error("Overlapping lineup players");
- // Do not infer which side is home from block order. Caller must independently verify side labels.
- return {...obs,lineupSections:sides};
+ // Explicit side containers and independently matched team labels, never block order alone.
+ return {...obs,lineupSections:sides,lineup:{home:{...named[0],...sides[0]},away:{...named[1],...sides[1]}}};
 }
