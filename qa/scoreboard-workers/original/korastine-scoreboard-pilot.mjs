@@ -1,0 +1,27 @@
+const LEAGUES=new Set(["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","ita.1","ger.1","fra.1","uefa.europa","uefa.europa.conf","caf.champions","caf.confed","afc.champions","fifa.world","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","caf.nations","uefa.euro","conmebol.america","afc.asian.cup","uefa.nations","fifa.friendly","eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","usa.1","tur.1"]);
+const ORIGINS=new Set(["https://korastine.de5.net","https://gn-2eg.github.io"]);
+function reply(body,status,origin,extra={}){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Vary":"Origin",...(ORIGINS.has(origin)?{"Access-Control-Allow-Origin":origin}:{}),...extra}})}
+const inflight=new Map(), recent=new Map(), retries=new Map();
+const MAX_STALE=120000;
+const nowDay=()=>new Date().toISOString().slice(0,10).replaceAll("-","");
+function ttl(data,day,now){const events=data.events;if(events.some(e=>e.status?.type?.state==="in"))return 10000;if(events.some(e=>e.status?.type?.state==="pre"&&Math.abs(Date.parse(e.date)-now)<15*60000))return 20000;return day!==nowDay()?180000:60000}
+function safe(old,data){if(!data||!Array.isArray(data.events))throw Error("invalid payload");const ids=new Map();for(const e of data.events){if(!e.id||ids.has(String(e.id))||!Number.isFinite(Date.parse(e.date))||!e.status?.type?.state)throw Error("invalid fixture");ids.set(String(e.id),e)}for(const e of old?.data?.events||[]){const n=ids.get(String(e.id));if(!n)throw Error("unexpected omission");if(e.status?.type?.state==="post"&&["in","pre"].includes(n.status?.type?.state))throw Error("terminal regression")}return data}
+function emit(rec,origin,stale){return reply({...rec.data,ksFetchedAt:rec.at,ksStale:stale,ksCacheMs:rec.ttl},200,origin)}
+function failureCode(e){const msg=String(e?.message||"");return /^(?:upstream-http-[0-9]{3}|upstream-connection|upstream-json|invalid payload|invalid fixture|unexpected omission|terminal regression)$/.test(msg)?msg:(e?.name==="TimeoutError"||e?.name==="AbortError"?"upstream-timeout":"network-or-runtime-error")}
+function prune(map){if(map.size>128)map.delete(map.keys().next().value)}
+export default {async fetch(request,env,ctx){
+ const url=new URL(request.url),origin=request.headers.get("Origin")||"";
+ if(origin&&!ORIGINS.has(origin))return reply({error:"origin"},403,origin);
+ if(request.method!=="GET")return reply({error:"method"},405,origin);
+ if(url.pathname==="/health")return reply({ok:true,version:"adaptive-pilot-1",scope:"isolated test",cache:"per edge and isolate"},200,origin);
+ const m=/^\/scoreboard\/([a-z0-9.]+)$/.exec(url.pathname),day=url.searchParams.get("dates");
+ if(!m||!LEAGUES.has(m[1])||!/^20\d{6}$/.test(day||""))return reply({error:"invalid request"},400,origin);
+ const date=new Date(day.slice(0,4)+"-"+day.slice(4,6)+"-"+day.slice(6,8)+"T00:00:00Z");
+ if(!Number.isFinite(+date)||date.toISOString().slice(0,10).replaceAll("-","")!==day||Math.abs(Date.now()-+date)>35*86400000)return reply({error:"date range"},400,origin);
+ const key=m[1]+"|"+day,k=new Request(url.origin+"/scoreboard/"+m[1]+"?dates="+day),now=Date.now();
+ let old=recent.get(key);try{const hit=await caches.default.match(k);if(hit){const v=await hit.json();if(v&&Number.isFinite(v.at)&&Array.isArray(v.data?.events)&&(!old||v.at>old.at))old=v}}catch{}
+ if(old&&now-old.at<old.ttl)return emit(old,origin,false);
+ const retry=retries.get(key);if(retry&&now<retry.until)return old&&now-old.at<MAX_STALE?emit(old,origin,true):reply({error:"temporarily unavailable",reason:retry.reason},503,origin,{"Retry-After":"30"});
+ if(!inflight.has(key)){const p=(async()=>{try{let res;try{res=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m[1]+"/scoreboard?dates="+day,{signal:AbortSignal.timeout(8000),redirect:"follow",headers:{accept:"application/json"}})}catch(e){throw Error("upstream-connection")};if(!res.ok)throw Error("upstream-http-"+res.status);let payload;try{payload=await res.json()}catch{throw Error("upstream-json")};const data=safe(old,payload),at=Date.now(),rec={at,ttl:ttl(data,day,at),data};recent.set(key,rec);prune(recent);retries.delete(key);await caches.default.put(k,new Response(JSON.stringify(rec),{headers:{"Cache-Control":"public, max-age="+Math.max(120,Math.ceil(rec.ttl/1000)),"Content-Type":"application/json"}})).catch(()=>{});return rec}catch(e){console.warn("SCOREBOARD_PILOT",failureCode(e));const count=Math.min(4,(retry?.count||0)+1);retries.set(key,{count,reason:failureCode(e),until:Date.now()+Math.min(120000,15000*2**count)});prune(retries);throw e}finally{inflight.delete(key)}})();inflight.set(key,p)}
+ try{return emit(await inflight.get(key),origin,false)}catch(e){return old&&Date.now()-old.at<MAX_STALE?emit(old,origin,true):reply({error:"temporarily unavailable",reason:failureCode(e)},503,origin,{"Retry-After":"30"})}
+}};
