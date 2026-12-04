@@ -40,7 +40,7 @@ jobs:
                 const context=await browser.newContext({...options,timezoneId:"Africa/Cairo"});
                 const page=await context.newPage(),errors=[],network=[];
                 page.on("pageerror",e=>errors.push(e.message));
-                page.on("requestfailed",r=>network.push({resource:r.resourceType(),reason:r.failure()?.errorText}));
+                page.on("requestfailed",r=>network.push({resource:r.resourceType(),origin:new URL(r.url()).origin,pathname:new URL(r.url()).pathname,reason:r.failure()?.errorText}));
                 await page.addInitScript(()=>{window.__ksLcp=null;try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__ksLcp=e.startTime}).observe({type:"largest-contentful-paint",buffered:true})}catch{}});
                 const t=performance.now();let result={name,trial};
                 try{
@@ -48,16 +48,19 @@ jobs:
                   result.http=response?.status();assert.equal(result.http,200);
                   await page.locator(".match-row").first().waitFor({timeout:45000});
                   result.firstMatchMs=Math.round(performance.now()-t);
-                  try{await page.waitForFunction(()=>{const a=[...document.querySelectorAll(".match-row:first-of-type .team img")].slice(0,2);return a.length===2&&a.every(i=>i.complete&&i.naturalWidth>0&&!/unknown|placeholder|default-team-logo/i.test(i.src))},null,{timeout:20000});result.firstLogosMs=Math.round(performance.now()-t)}catch{result.firstLogosMs=null}
+                  try{await page.waitForFunction(()=>{const a=[...document.querySelector(".match-row")?.querySelectorAll(".team img")||[]].slice(0,2);return a.length===2&&a.every(i=>i.complete&&i.naturalWidth>0&&!/unknown|placeholder|default-team-logo/i.test(i.src))},null,{timeout:20000});result.firstLogosMs=Math.round(performance.now()-t)}catch{result.firstLogosMs=null}
                   result.today=await page.evaluate(()=>({rows:document.querySelectorAll(".match-row").length,overflow:document.documentElement.scrollWidth>innerWidth+1,status:document.querySelector("#dataStatus")?.textContent,lcpMs:window.__ksLcp}));
                   const selected=page.locator("#dayStrip [aria-current=date]");
                   const index=await selected.evaluate(e=>Array.from(e.parentElement.children).indexOf(e));
                   const previous=page.locator("#dayStrip .day").nth(index-1);
-                  const before=await page.locator(".match-row").first().getAttribute("data-id");
+                  const before=await page.locator(".match-row").first().getAttribute("data-k");
+                  assert.ok(before,"match identity missing");
                   const switchStart=performance.now();await previous.click();
-                  await page.waitForFunction(previousId=>{const r=document.querySelector(".match-row");return r&&r.getAttribute("data-id")!==previousId},before,{timeout:45000});
+                  await page.waitForFunction(previousId=>{const r=document.querySelector(".match-row");return r&&r.getAttribute("data-k")&&r.getAttribute("data-k")!==previousId&&[...document.querySelectorAll(".match-row[data-d]")].every(row=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",dateStyle:"short"}).format(new Date(Number(row.dataset.d)))===new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",dateStyle:"short"}).format(new Date(Date.now()-86400000)))},before,{timeout:45000});
                   result.previousDayMs=Math.round(performance.now()-switchStart);
                   result.yesterdayRows=await page.locator(".match-row").count();
+                  await page.waitForFunction(()=>! /بنحمّل|بنحمل|جاري/.test(document.querySelector("#dataStatus")?.textContent||""),null,{timeout:45000});
+                  result.settledStatus=await page.locator("#dataStatus").textContent();
                 }catch(e){result.failure=String(e.message).slice(0,500)}
                 result.errors=errors;result.failedRequests=network.slice(0,30);
                 results.push(result);console.log("PUBLIC_DEVICE_SAMPLE",JSON.stringify(result));await context.close();
