@@ -5,7 +5,7 @@ const groups={
  egylc:[["Pyramids","Pyramids FC","بيراميدز"],["Modern Sport FC","Modern Sport","Future FC","مودرن سبورت"],["Ceramica Cleopatra","سيراميكا كليوباترا"],["Ghazl Al Mahalla","Ghazl El Mahalla","Ghazl El Mehalla","غزل المحلة"]],
  "caf.confed":[["CR Bélouizdad","CR Belouizdad","شباب بلوزداد"],["AS Douanes","Douanes","الجمارك"]]
 };
-const canonicalComp=s=>({"egycap":"egylc","كأس الرابطة المصرية":"egylc","كأس عاصمة مصر":"egylc","كأس الكونفيدرالية الأفريقية":"caf.confed","كأس الكونفيدرالية الإفريقية":"caf.confed"}[s]??s);
+const canonicalComp=s=>({"egycap":"egylc","كأس الرابطة المصرية":"egylc","كأس عاصمة مصر":"egylc","الدوري المصري":"egy","الدوري المصري الممتاز":"egy","كأس مصر":"egycup","كأس السوبر المصري":"egysuper","كأس الكونفيدرالية الأفريقية":"caf.confed","كأس الكونفيدرالية الإفريقية":"caf.confed"}[s]??s);
 function team(comp,name){
  const n=clean(name);if(!n||/^(tbd|tba|tbc|unknown|غير محدد)$/.test(n))return null;
  const group=(groups[comp]??[]).find(g=>g.some(x=>clean(x)===n));
@@ -20,7 +20,7 @@ export function enrichExisting(fixtures,observations,{audit={}}={}){
  const rows=fixtures.map(m=>({...m})),review=[],filled=[];
  const candidates=new Map();
  for(const obs of observations){
-  if(!["btolat","winwin","espn","curva","fotmob"].includes(obs.source))continue;
+  if(!["btolat","winwin","espn","curva","fotmob","filgoal"].includes(obs.source))continue;
   const hits=rows.map((row,i)=>sameFixtureIdentity(row,obs)?i:-1).filter(i=>i>=0);
   if(hits.length!==1){review.push({source:obs.source,id:obs.id,reason:hits.length?"ambiguous fixture":"unmatched fixture"});continue;}
   const i=hits[0],row=rows[i];
