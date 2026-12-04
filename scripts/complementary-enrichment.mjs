@@ -58,7 +58,7 @@ export function enrichExisting(fixtures,observations,{audit={}}={}){
  for(const arr of candidates.values()){
   const {i,field}=arr[0],row=rows[i];
   const choice=chooseMetadata({comp:canonicalComp(row.comp),field,existing:row[field],existingSource:row.source,candidates:arr,audit});
-  if(choice.reason==="metadata conflict"||choice.reason==="conflicting source claims")review.push({id:row.sourceId??row.eid,field,reason:choice.reason});
+  if(choice.reason==="metadata conflict"||choice.reason==="conflicting source claims"||choice.reason==="available matched source; unresolved conflict")review.push({id:row.sourceId??row.eid,field,reason:choice.reason});
   if(choice.changed){row[field]=choice.value;filled.push({id:row.sourceId??row.eid,field,sources:choice.sources,reason:choice.reason})}
  }
  return {rows,review,filled};
