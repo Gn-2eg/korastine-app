@@ -1,6 +1,6 @@
 import fs from "node:fs";import assert from "node:assert/strict";
 process.env.TZ="Africa/Cairo";
-const src=fs.readFileSync("live.js","utf8");
+const src=fs.readFileSync("live.js","utf8").replace("if(q.v.ksStale)stale=true;","if(q.v.ksStale){stale=true;console.log(\"STALE_COMP\",l,a.id,JSON.stringify({cached:true,observedAt:q.v.ksObservedAt||null,rows:q.v.length}));}").replace("if(v.ksStale)stale=true;","if(v.ksStale){stale=true;console.log(\"STALE_COMP\",l,a.id,JSON.stringify({coverage:!!v.ksCoverageStale,observedAt:v.ksObservedAt||null,rows:v.length,staleRows:v.filter(m=>m.ksStale).length}));}");
 const requests={external:0,local:0};
 const fetchLocal=async url=>{if(/^https?:/.test(url)){requests.external++;throw Error("external blocked in snapshot audit")}requests.local++;try{return {ok:true,status:200,json:async()=>JSON.parse(fs.readFileSync(url,"utf8"))}}catch{return {ok:false,status:404,json:async()=>null}}};
 const L=new Function("window","localStorage","fetch",src+";return window.KS_LIVE")({}, {getItem:()=>null,setItem:()=>{}},fetchLocal);
