@@ -367,8 +367,12 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
 (function(){
   var LS="ks_favs";
   function key(s){return String(s==null?"":s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0623\u0625\u0622\u0671]/g,"\u0627").replace(/\u0649/g,"\u064a").replace(/\u0629/g,"\u0647").replace(/[|\u060C,.()\-\u2013\u2014]/g," ").replace(/\s+/g," ").trim().toLowerCase()}
-  function all(){try{var a=JSON.parse(localStorage.getItem(LS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
-  function save(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}}
+  function signedIn(){try{var s=JSON.parse(sessionStorage.getItem("ks_account_session_v1")||"null");return !!(s&&s.token&&!s.recovery&&s.expires>Date.now()+15000)}catch(e){return false}}
+  function guest(){try{var a=JSON.parse(localStorage.getItem(LS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function all(){return signedIn()?(window.KS_ACCOUNT_FAVORITES?window.KS_ACCOUNT_FAVORITES.snapshot().items:[]):guest()}
+  async function save(a){if(signedIn()){if(!window.KS_ACCOUNT_FAVORITES)throw Error("FAVORITES_LOADING");await window.KS_ACCOUNT_FAVORITES.save(a);return}localStorage.setItem(LS,JSON.stringify(a))}
+  function accountState(){return signedIn()?(window.KS_ACCOUNT_FAVORITES?window.KS_ACCOUNT_FAVORITES.snapshot().state:"loading"):"guest"}
+  var saving=false;
   function keys(){var o=[];all().forEach(function(x){var k=x.k||key(x.n);if(o.indexOf(k)<0)o.push(k);(x.a||[]).forEach(function(z){if(z&&o.indexOf(z)<0)o.push(z)})});return o}
   function redraw(){try{if(window.KSREDRAW){window.KSREDRAW();return}}catch(e){}try{location.reload()}catch(e){}}
   var rt=null;function redrawSoon(){clearTimeout(rt);rt=setTimeout(redraw,150)}
@@ -426,6 +430,11 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
     var x=document.createElement("button");x.type="button";x.className="fav-x";x.textContent="\u2715";x.setAttribute("aria-label","قفل");x.addEventListener("click",close);hd.appendChild(x);
     p.appendChild(hd);
     var note=document.createElement("div");note.className="fav-note";note.textContent="اختار فريق أو أكثر، والبانر هيعرض ماتشه. لو مفيش اختيار، هيفضل يعرض ماتش اليوم زي العادي.";p.appendChild(note);
+    if(signedIn()){
+      var ast=accountState(),syncNote=document.createElement("div");syncNote.className="fav-note";syncNote.setAttribute("role","status");syncNote.textContent=ast==="ready"?"المفضلة مرتبطة بحسابك":ast==="error"?"تعذر تحميل مفضلة الحساب. أعد المحاولة.":"بنحمّل مفضلة الحساب…";p.appendChild(syncNote);
+      if(ast==="error"){var retry=document.createElement("button");retry.type="button";retry.className="fav-row";retry.textContent="إعادة المحاولة";retry.onclick=function(){if(window.KS_ACCOUNT_FAVORITES)window.KS_ACCOUNT_FAVORITES.load(true).catch(function(){})};p.appendChild(retry)}
+      if(ast==="ready"&&guest().length){var imp=document.createElement("button");imp.type="button";imp.className="fav-row";imp.textContent="إضافة مفضلة الجهاز إلى حسابي";imp.onclick=async function(){if(saving)return;saving=true;imp.disabled=true;try{var merged=all(),keys=new Set(merged.map(function(x){return x.k}));guest().forEach(function(x){if(x.k&&!keys.has(x.k)){merged.push(x);keys.add(x.k)}});await save(merged);sync();render();redrawSoon()}catch(e){syncNote.textContent="تعذر الحفظ؛ لم تتغير مفضلة الجهاز."}finally{saving=false;imp.disabled=false}};p.appendChild(imp)}
+    }
     var inp=document.createElement("input");inp.className="fav-in";inp.type="search";inp.placeholder="دوّر على فريق…";inp.setAttribute("aria-label","بحث عن فريق");p.appendChild(inp);
     var box=document.createElement("div");box.className="fav-list";
     function paint(){
@@ -437,11 +446,13 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
         var row=document.createElement("button");row.type="button";row.className="fav-row"+(on?" on":"");
         if(t.l){var im=document.createElement("img");im.alt="";im.loading=on?"eager":"lazy";im.decoding="async";if(on)im.fetchPriority="high";im.src=t.l;row.appendChild(im)}else{var ph=document.createElement("span");ph.className="fav-ph";row.appendChild(ph)}var nm=document.createElement("span");nm.className="fav-nm";nm.textContent=t.n;row.appendChild(nm);if(t.e&&baseKey(t.e)!==baseKey(t.n)){var sb=document.createElement("small");sb.className="fav-en";sb.textContent=t.e;nm.appendChild(sb)}
         var st=document.createElement("span");st.className="fav-star";st.textContent=on?"\u2605":"\u2606";row.appendChild(st);
-        row.addEventListener("click",function(){
-          var i=cur.indexOf(t.k);if(i>=0)cur.splice(i,1);else cur.push(t.k);
+        row.addEventListener("click",async function(){
+          if(saving||signedIn()&&accountState()!=="ready")return;
+          var i=cur.indexOf(t.k);
           var a=all(),idx=-1;a.forEach(function(y,j){if((y.k||key(y.n))===t.k)idx=j});
           if(i>=0){if(idx>=0)a.splice(idx,1)}else if(idx<0)a.push({k:t.k,n:t.n,e:t.e,c:t.c,id:t.id,l:t.l||"",a:t.a||[t.k]});
-          save(a);sync();
+          saving=true;row.disabled=true;try{await save(a)}catch(e){note.textContent="تعذر حفظ الاختيار. أعد المحاولة.";return}finally{saving=false;row.disabled=false}
+          cur=cur0();sync();
           if(q){q="";lastQ="";inp.value=""}
           if(i<0){var tt=p.querySelector(".fav-toast");if(!tt){tt=document.createElement("div");tt.className="fav-toast";tt.setAttribute("role","status");p.appendChild(tt)}tt.textContent="تم الاختيار";tt.classList.remove("on");void tt.offsetWidth;tt.classList.add("on");clearTimeout(tt._t);tt._t=setTimeout(function(){tt.classList.remove("on")},1400)}
           paint();redrawSoon();
@@ -454,13 +465,13 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
       if(_g.nat.length){secHead("منتخبات","4px");_g.nat.forEach(addRow)}
       if(_g.club.length){if(_g.nat.length)secHead("أندية","16px");_g.club.forEach(addRow)}
       if(!shown){var e=document.createElement("div");e.className="fav-empty";e.textContent="مفيش فرق مطابقة";box.appendChild(e)}
-      if(cur.length){var cl=document.createElement("button");cl.type="button";cl.className="fav-row";cl.style.justifyContent="center";cl.textContent="مسح كل المفضلة";cl.addEventListener("click",function(){save([]);cur.length=0;sync();paint();redrawSoon()});box.appendChild(cl)}
+      if(cur.length){var cl=document.createElement("button");cl.type="button";cl.className="fav-row";cl.style.justifyContent="center";cl.textContent="مسح كل المفضلة";cl.addEventListener("click",async function(){if(saving||signedIn()&&accountState()!=="ready")return;saving=true;cl.disabled=true;try{await save([]);cur=cur0();sync();paint();redrawSoon()}catch(e){note.textContent="تعذر الحفظ. أعد المحاولة."}finally{saving=false;cl.disabled=false}});box.appendChild(cl)}
     }
     paint();
     inp.value=q;inp.addEventListener("input",function(){q=inp.value;lastQ=q;paint()});
     p.appendChild(box);ov.appendChild(p)
   }
-  function open(){render();var ov=sheet();ov.hidden=false;var before=ALL;if(!ALL&&!loadCache()){var nt=ov.querySelector(".fav-note");if(nt)nt.textContent="بنحمّل كل الفرق…";}loadAll().then(function(){var o2=document.getElementById("favSheet");if(o2&&!o2.hidden&&ALL!==before){var sc=o2.querySelector(".fav-list"),st=sc?sc.scrollTop:0,fv=o2.querySelector(".fav-in"),v=fv?fv.value:"";render();var l2=o2.querySelector(".fav-list");if(l2)l2.scrollTop=st}});document.body.classList.add("fav-open");var i=ov.querySelector(".fav-in");if(i&&window.matchMedia("(min-width:520px)").matches)try{i.focus()}catch(e){}}
+  function open(){if(signedIn()&&window.KS_ACCOUNT_FAVORITES)window.KS_ACCOUNT_FAVORITES.load(true).catch(function(){});render();var ov=sheet();ov.hidden=false;var before=ALL;if(!ALL&&!loadCache()){var nt=ov.querySelector(".fav-note");if(nt)nt.textContent="بنحمّل كل الفرق…";}loadAll().then(function(){var o2=document.getElementById("favSheet");if(o2&&!o2.hidden&&ALL!==before){var sc=o2.querySelector(".fav-list"),st=sc?sc.scrollTop:0,fv=o2.querySelector(".fav-in"),v=fv?fv.value:"";render();var l2=o2.querySelector(".fav-list");if(l2)l2.scrollTop=st}});document.body.classList.add("fav-open");var i=ov.querySelector(".fav-in");if(i&&window.matchMedia("(min-width:520px)").matches)try{i.focus()}catch(e){}}
   function mount(){
     var fr=document.querySelector(".filter-row");if(!fr)return;
     if(document.getElementById("favBtn")){sync();return}
@@ -472,6 +483,7 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
   function boot(){mount();var host=document.getElementById("leagueBlocks");if(host&&window.MutationObserver){var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,200)}).observe(host,{childList:true,subtree:true})}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
   document.addEventListener("keydown",function(e){if("Escape"===e.key)close()});
+  window.addEventListener("ks-account-favorites",function(){sync();var ov=document.getElementById("favSheet");if(ov&&!ov.hidden&&!saving)render();redrawSoon()});
   window.KSFAV={key:key,keys:keys,all:all,loadAll:loadAll,teams:teams};
 })();
 

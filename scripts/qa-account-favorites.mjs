@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {createFavoriteStore,cleanFavorites} from "../login/favorites-store.js";
+let token=null,calls=0,fail=false,conflict=false;
+const rows=new Map(),sample={k:"espn:1",n:"Test FC",e:"Test FC",a:["test"],l:"logos/test.png",id:"1"};
+const s=createFavoriteStore({session:()=>token?{token}:null,request:async(t,m,items,rev)=>{calls++;if(fail)throw Error("offline");if(m==="GET")return rows.has(t)?[rows.get(t)]:[];if(conflict)return [];const row={items,revision:rev+1};rows.set(t,row);return [row]}});
+assert.equal((await s.load()).state,"guest");assert.equal(calls,0);
+token="A";await s.load();await s.save([sample]);assert.equal(s.snapshot().revision,1);
+token="B";assert.deepEqual(s.snapshot().items,[]);await s.load();await s.save([{...sample,k:"B"}]);assert.equal(rows.get("A").items[0].k,"espn:1");token="A";await s.load();assert.equal(s.snapshot().items[0].k,"espn:1");
+conflict=true;await assert.rejects(s.save([]));assert.equal(s.snapshot().items.length,1);conflict=false;await s.load(true);
+fail=true;await assert.rejects(s.save([]));assert.equal(s.snapshot().items.length,1);fail=false;
+token=null;assert.deepEqual(s.snapshot().items,[]);assert.equal(s.snapshot().state,"guest");
+assert.throws(()=>cleanFavorites([sample,sample]));assert.throws(()=>cleanFavorites([{...sample,k:"__proto__"}]));assert.equal(cleanFavorites([{...sample,l:"https://evil.example/track"}])[0].l,"");
+console.log("ACCOUNT_FAVORITES_STORE_PASS");

@@ -1,0 +1,40 @@
+name: Account favorites and verified XP QA
+on:
+  push:
+    branches: ['qa/account-favorites-xp-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: qa-test-only
+          POSTGRES_DB: qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check app.js && node --check login/favorites.js && node --check login/page.js && node --check sw.js
+      - run: node scripts/qa-account-favorites.mjs
+      - run: PGPASSWORD=qa-test-only psql -h 127.0.0.1 -U postgres -d qa -f scripts/qa-account-favorites-rls.sql
+      - run: node scripts/qa-unified-account.mjs
+      - run: node scripts/qa-admin-read.mjs
+      - run: node scripts/qa-full-calendar.mjs
+      - run: node scripts/qa-integrated-compact.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/qa-unified-account-browser.mjs
