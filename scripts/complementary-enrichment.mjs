@@ -1,3 +1,4 @@
+import {chooseMetadata,metadataFields,validMetadata} from "./source-evidence.mjs";
 // Enrichment only: never create a fixture or change its identity, score or kickoff.
 const clean=s=>String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const groups={
@@ -15,25 +16,26 @@ export function sameFixtureIdentity(a,b){
  return comp===canonicalComp(b.comp)&&Number.isFinite(a.date)&&Number.isFinite(b.date)&&a.date===b.date&&team(comp,a.home)&&team(comp,a.away)&&team(comp,a.home)===team(comp,b.home)&&team(comp,a.away)===team(comp,b.away);
 }
 const valid=v=>typeof v==="string"&&v.trim().length>0&&v.length<=160&&!/[<>]/.test(v)&&!/^(?:unknown|tbd|غير محدد|لا يوجد)$/i.test(v.trim());
-export function enrichExisting(fixtures,observations){
+export function enrichExisting(fixtures,observations,{audit={}}={}){
  const rows=fixtures.map(m=>({...m})),review=[],filled=[];
  const candidates=new Map();
  for(const obs of observations){
-  if(!["btolat","winwin"].includes(obs.source))continue;
+  if(!["btolat","winwin","espn","curva","fotmob"].includes(obs.source))continue;
   const hits=rows.map((row,i)=>sameFixtureIdentity(row,obs)?i:-1).filter(i=>i>=0);
   if(hits.length!==1){review.push({source:obs.source,id:obs.id,reason:hits.length?"ambiguous fixture":"unmatched fixture"});continue;}
   const i=hits[0],row=rows[i];
   if(row.status==="ft"&&Number.isInteger(obs.hs)&&Number.isInteger(obs.as)&&(obs.hs!==row.hs||obs.as!==row.as)){review.push({source:obs.source,id:obs.id,reason:"score conflict"});continue}
-  for(const field of ["venue","commentator","channel","referee"]){
-   if(!valid(obs[field]))continue;
+  for(const field of metadataFields){
+   if(!validMetadata(obs[field]))continue;
    const key=i+"|"+field,arr=candidates.get(key)??[];
    arr.push({source:obs.source,value:obs[field].trim(),i,field});candidates.set(key,arr);
   }
  }
  for(const arr of candidates.values()){
-  const {i,field,value}=arr[0],row=rows[i];
-  if(new Set(arr.map(x=>clean(x.value))).size>1||(valid(row[field])&&clean(row[field])!==clean(value))){review.push({id:row.sourceId??row.eid,field,reason:"metadata conflict"});continue}
-  if(!valid(row[field])){row[field]=value;filled.push({id:row.sourceId??row.eid,field,sources:[...new Set(arr.map(x=>x.source))]})}
+  const {i,field}=arr[0],row=rows[i];
+  const choice=chooseMetadata({comp:canonicalComp(row.comp),field,existing:row[field],existingSource:row.source,candidates:arr,audit});
+  if(choice.reason==="metadata conflict"||choice.reason==="conflicting source claims")review.push({id:row.sourceId??row.eid,field,reason:choice.reason});
+  if(choice.changed){row[field]=choice.value;filled.push({id:row.sourceId??row.eid,field,sources:choice.sources,reason:choice.reason})}
  }
  return {rows,review,filled};
 }
