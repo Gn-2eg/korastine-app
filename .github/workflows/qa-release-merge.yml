@@ -1,0 +1,104 @@
+name: Integrated release merge and verification
+on:
+  push:
+    branches: ['qa/release-integration-2026-12-04']
+    paths: ['.github/workflows/qa-release-merge.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: qa-release-merge
+  cancel-in-progress: false
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/qa/release-integration-2026-12-04'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Merge production into isolated candidate
+        run: |
+          git config user.name "korastine-qa"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin main
+          echo "PRODUCTION_HEAD $(git rev-parse origin/main)"
+          git merge --no-commit --no-ff origin/main || true
+          git diff --name-only --diff-filter=U
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          import {execFileSync} from "node:child_process";
+          import assert from "node:assert/strict";
+          const git=(...a)=>execFileSync("git",a,{encoding:"utf8",maxBuffer:32*1024*1024});
+          const conflicts=git("diff","--name-only","--diff-filter=U").trim().split("\n").filter(Boolean);
+          const allowed=new Set(["index.html","sw.js","logos/mirror-index.json","scoreboards/20261218.json","scoreboards/20261220.json"]);
+          for(const p of conflicts){
+            assert.ok(allowed.has(p),"Unexpected conflict: "+p);
+            if(p==="index.html"||p==="sw.js")git("checkout","--ours","--",p);
+            else if(p==="logos/mirror-index.json"){
+              const a=JSON.parse(git("show",":2:"+p)),b=JSON.parse(git("show",":3:"+p));
+              assert.equal(a.version,b.version);
+              const d={...a,urls:{...a.urls,...b.urls},files:[...new Set([...a.files,...b.files])].sort()};
+              for(const f of [...d.files,...Object.values(d.urls)])assert.ok(fs.existsSync(f),"Missing logo "+f);
+              fs.writeFileSync(p,JSON.stringify(d)+"\n");
+            }else{
+              const a=JSON.parse(git("show",":2:"+p)),b=JSON.parse(git("show",":3:"+p));
+              assert.equal(a.day,b.day);
+              const d={...a,boards:{...a.boards}};
+              for(const [k,v] of Object.entries(b.boards)){
+                const old=d.boards[k];
+                assert.ok(Number.isFinite(v.at)&&Array.isArray(v.events));
+                if(!old||v.at>old.at)d.boards[k]=v;
+                else if(v.at===old.at){
+                  // Identical observation time: retain the already reconciled candidate.
+                  assert.ok(Array.isArray(old.events));
+                }
+              }
+              fs.writeFileSync(p,JSON.stringify(d)+"\n");
+            }
+            git("add","--",p);
+          }
+          assert.equal(git("diff","--name-only","--diff-filter=U").trim(),"");
+          console.log("MERGE_CONFLICTS_RESOLVED",JSON.stringify(conflicts));
+          JS
+          node --input-type=module -e 'import {reconcileScoreboards} from "./scripts/reconcile-scoreboards.mjs";const r=await reconcileScoreboards();console.log("RECONCILED",JSON.stringify({removed:r.removed.length,unresolved:r.unresolved.length}))'
+          node scripts/qa-integrated-compact.mjs
+          node scripts/build-slim-boards.mjs
+          python3 -m pip install Pillow==11.3.0
+          python3 scripts/build-logo-thumbs.py
+      - name: Validate data and match identity
+        run: |
+          node --check app.js
+          node --check live.js
+          node --check mc.js
+          node --check sw.js
+          node scripts/qa-h2h.mjs
+          node scripts/qa-h2h-enrichment.mjs
+          node scripts/qa-h2h-residual.mjs
+          node scripts/qa-day-consistency.mjs
+          node scripts/qa-smart-live.mjs
+          node scripts/qa-adaptive-live.mjs
+          node scripts/qa-calendar-loading.mjs
+          node scripts/qa-favorite-logos.mjs
+          node scripts/qa-integrated-compact.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Browser regression
+        run: node scripts/qa-browser.mjs
+      - name: Commit validated merge only on QA branch
+        run: |
+          test "$GITHUB_REF_NAME" = "qa/release-integration-2026-12-04"
+          git add scoreboards/ scoreboards-slim/ logos/thumb-v2/
+          git status --short
+          git diff --cached --check
+          if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+            git commit -m "qa: integrate current production and regenerate verified assets"
+          elif ! git diff --cached --quiet; then
+            git commit -m "qa: regenerate validated assets"
+          fi
+          git push origin "HEAD:refs/heads/qa/release-integration-2026-12-04"
+          echo "INTEGRATED_MERGE_VERIFIED $(git rev-parse HEAD)"
