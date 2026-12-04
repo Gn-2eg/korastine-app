@@ -12,7 +12,9 @@ assert.equal(rows.length,4);
 assert.equal(rows.ksStale,true);
 for(const x of rows.slice(0,2)){assert.equal(x.status,"unverified");assert.ok(Number.isNaN(x.hs)&&Number.isNaN(x.as));assert.equal(x.minute,"");assert.equal(x.goalIds,null)}
 assert.equal(rows[2].status,"ft");assert.equal(rows[2].hs,3);assert.equal(rows[2].as,2);
-assert.equal(rows[3].status,"upcoming");assert.equal(original[1].status,"live");
+assert.equal(rows[3].status,"upcoming");
+const samePair=original.map(m=>({...m,home:"Al-Wahda",away:"Al-Wasl"}));
+assert.equal(L.regionalFallbackForQA({...old,matches:samePair},"uae",f,end,now).length,4,"distinct provider IDs must not be collapsed by same-team heuristic");assert.equal(original[1].status,"live");
 assert.equal(L.statusLabel("unverified"),"الحالة غير مؤكدة");
 assert.equal(L.regionalFallbackForQA({...old,at:now-8*day},"uae",f,end,now),null);
 assert.equal(L.regionalFallbackForQA({...old,at:now+5*60000},"uae",f,end,now),null);
