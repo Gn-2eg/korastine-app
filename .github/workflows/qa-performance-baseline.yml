@@ -12,7 +12,7 @@ concurrency:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +36,7 @@ jobs:
       - name: Compare identical fixture inputs and mobile network conditions
         run: |
           set -o pipefail
-          node scripts/qa-performance-baseline.mjs | tee perf-output.log
+          PERF_TRIALS=5 node scripts/qa-performance-baseline.mjs | tee perf-output.log
       - name: Publish the comparison in the run summary
         if: always()
         run: |
