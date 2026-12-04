@@ -39,7 +39,10 @@ console.log("ACTUAL_ENRICHMENT",JSON.stringify({rows:rows.length,filled:result.f
 const lineup=parseBtolatLineup(await read("https://mobile.btolat.com/matches/lineup/235413"),"235413");
 assert.equal(lineup.date,rows.find(m=>m.fotmobId==="6019557").date);
 assert.deepEqual(lineup.lineupSections.map(s=>s.starters.length),[11,11]);
-console.log("LINEUP_EXTRACTED",JSON.stringify({id:lineup.id,sections:lineup.lineupSections.map(s=>({starters:s.starters.length,substitutes:s.substitutes.length,firstStarter:s.starters[0].name})),sideAssignment:"requires team label validation before automated integration"}));
+assert.equal(lineup.lineup.home.id,"23165");assert.equal(lineup.lineup.away.id,"34496");
+assert.equal(lineup.lineup.home.name,"بيراميدز");assert.equal(lineup.lineup.away.name,"مودرن سبورت");
+console.log("LINEUP_IDENTITY_PASS",JSON.stringify({home:lineup.lineup.home.name,away:lineup.lineup.away.name,homeStarters:lineup.lineup.home.starters.length,awayStarters:lineup.lineup.away.starters.length}));
+console.log("LINEUP_EXTRACTED",JSON.stringify({id:lineup.id,sections:lineup.lineupSections.map(s=>({starters:s.starters.length,substitutes:s.substitutes.length,firstStarter:s.starters[0].name})),sideAssignment:"verified public teamHome/teamAway labels and IDs"}));
 const w=inspectWinwin(await read("https://www.winwin.com/كرة-قدم/مباراة/شباب-بلوزداد-ضد-الجمارك-2026-12-01"));
 console.log("WINWIN_SCHEMA",JSON.stringify(w));
 assert.ok(w.length===1,"Expected a public SportsEvent");
