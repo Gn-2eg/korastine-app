@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {selectPublicCards,complementRegional} from "./refresh-complementary.mjs";
-import {retainVerifiedMetadata} from "./complementary-enrichment.mjs";
+import {retainVerifiedMetadata,sameFixtureIdentity} from "./complementary-enrichment.mjs";
 const date=Date.parse("2026-12-02T15:00:00Z");
 const base={comp:"egylc",source:"fotmob",sourceId:"fotmob:6019579",fotmobId:"6019579",providerHomeId:"608449",providerAwayId:"101752",home:"Ceramica Cleopatra",away:"Ghazl El Mehalla",date,status:"upcoming",hs:null,as:null};
 const html='<li id="m_123" title="مباراة سيراميكا كليوباترا و غزل المحلة فى كأس الرابطة المصرية"><a href="/matches/details/235418">match</a></li>';
@@ -28,3 +28,15 @@ assert.equal(conflicting[0].channel,undefined);
 const other=L.mergeRegionalForQA([primary],{at:date,matches:[{...row,date:date+3600000}]},"egylc");
 assert.equal(other[0].channel,undefined);
 console.log("METADATA_PIPELINE_PASS discovery, enrichment, refusal, identity, score preservation, metadata transfer");
+
+const aliases=[["Al Ittihad","الاتحاد السكندري"],["El Geish","طلائع الجيش"],["Al Ahly","الأهلي"],["National Bank of Egypt","البنك الأهلي"],["Abu Qair Semad","أبو قير للأسمدة"],["Enppi","إنبي"],["Masr","زد"],["AL Masry","المصري"],["Olympic El Qanah FC","القناة"],["Asyut Petrol","بترول أسيوط"],["Kahrbaa Ismailia","كهرباء الإسماعيلية"]];
+for(const comp of ["egy","egylc","egycup","egysuper"])for(const [en,ar] of aliases){
+ const a={comp,home:en,away:"Ceramica Cleopatra",date},b={comp,home:ar,away:"سيراميكا كليوباترا",date};
+ assert.ok(sameFixtureIdentity(a,b),comp+":"+en);
+ assert.equal(sameFixtureIdentity(a,{...b,date:date+60000}),false);
+ assert.equal(sameFixtureIdentity(a,{...b,home:b.away,away:b.home}),false);
+}
+assert.equal(sameFixtureIdentity({comp:"egy",home:"Al Ahly",away:"National Bank of Egypt",date},{comp:"egy",home:"البنك الأهلي",away:"الأهلي",date}),false);
+assert.equal(sameFixtureIdentity({comp:"ksa.1",home:"Al Ittihad",away:"Ceramica Cleopatra",date},{comp:"ksa.1",home:"الاتحاد السكندري",away:"Ceramica Cleopatra",date}),false);
+assert.equal(sameFixtureIdentity({comp:"egy",home:"Masr",away:"AL Masry",date},{comp:"egy",home:"المصري",away:"زد",date}),false);
+console.log("EGYPT_ALIAS_SCOPE_PASS",JSON.stringify({competitions:4,aliasPairs:aliases.length,distinctTeamsPreserved:true}));
