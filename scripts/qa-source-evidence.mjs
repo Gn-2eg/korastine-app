@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {chooseMetadata,auditReliability} from "./source-evidence.mjs";
+import {cachedMetadata} from "./cached-source-evidence.mjs";
+import {enrichExisting} from "./complementary-enrichment.mjs";
+const comp="egylc",field="venue";
+const a={source:"btolat",value:"Stadium A"},b={source:"curva",value:"Stadium B"},c={source:"winwin",value:"Stadium A"};
+const choose=(candidates,extra={})=>chooseMetadata({comp,field,candidates,...extra});
+assert.equal(choose([a]).value,"Stadium A");
+assert.equal(choose([a,b]).value,undefined);
+assert.equal(choose([a,b,a,a]).value,undefined,"repeated downloads cannot count as votes");
+assert.equal(choose([a,b,c]).value,"Stadium A");
+assert.equal(choose([a,b,c],{existing:"Stadium B"}).value,"Stadium B");
+assert.equal(choose([a,{...a,value:"Stadium B"},c]).value,undefined);
+assert.equal(choose([{source:"unknown",value:"fake"}]).value,undefined);
+assert.equal(choose([{...a,value:"<script>"}]).value,undefined);
+const samples=Array.from({length:20},(_,i)=>[
+ {source:"btolat",comp,field,fixtureKey:"match-"+i,referenceId:"ref-"+i,observed:"A",reference:"A"},
+ {source:"curva",comp,field,fixtureKey:"match-"+i,referenceId:"ref-"+i,observed:i<12?"B":"A",reference:"B"}
+]).flat();
+const audit=auditReliability(samples.concat(samples));
+assert.deepEqual(audit[JSON.stringify([comp,field,"btolat"])],{correct:20,total:20});
+assert.equal(choose([a,b],{audit}).reason,"audited field accuracy");
+assert.equal(choose([a,b],{audit}).value,"Stadium A");
+assert.equal(chooseMetadata({comp:"egy",field,candidates:[a,b],audit}).value,undefined);
+assert.equal(chooseMetadata({comp,field:"channel",candidates:[a,b],audit}).value,undefined);
+assert.equal(choose([a,b],{audit:auditReliability(samples.slice(0,4))}).value,undefined);
+const now=Date.parse("2026-12-04T04:00:00Z"),date=now-7200000;
+const base={source:"fotmob",sourceId:"fotmob:1",comp,home:"Pyramids FC",away:"Future FC",date,status:"ft",hs:4,as:2};
+const cache={curva:{source:"curvaegypt.com",updatedAt:new Date(now).toISOString(),matches:[{id:1,league:"League Cup",country:"Egypt",home:base.home,away:base.away,date,hs:4,as:2,status:"FT",venue:"Stadium A"}]},tv:{source:{name:"FilGoal"},matches:[{id:"2",lg:"كأس عاصمة مصر",home:"بيراميدز",away:"مودرن سبورت",kick:date,fetchedAt:now,ch:"ON Sport",cm:"Commentator"}]}};
+const observations=cachedMetadata(cache,now);
+assert.equal(observations.length,2);
+const obs={...base,source:"btolat",id:"3",venue:"Stadium A",channel:"ON Sport"};
+const result=enrichExisting([base],[...observations,obs]);
+assert.equal(result.rows.length,1);
+assert.equal(result.rows[0].venue,"Stadium A");
+assert.equal(result.rows[0].channel,"ON Sport");
+assert.equal(result.rows[0].commentator,"Commentator");
+assert.deepEqual(result.filled.find(x=>x.field==="venue").sources,["btolat","curva"]);
+assert.deepEqual(result.filled.find(x=>x.field==="channel").sources,["btolat","filgoal"]);
+for(const key of ["sourceId","comp","date","home","away","status","hs","as"])assert.equal(result.rows[0][key],base[key]);
+assert.equal(cachedMetadata(cache,now+48*3600000).length,0);
+assert.equal(enrichExisting([base],[{...obs,hs:3}]).filled.length,0);
+assert.equal(enrichExisting([base],[{...obs,date:date+1000}]).filled.length,0);
+const realCurva=JSON.parse(fs.readFileSync("fixtures.json","utf8")),realTV=JSON.parse(fs.readFileSync("tv.json","utf8"));
+const realAt=Date.parse(realCurva.updatedAt);
+const actual=cachedMetadata({curva:realCurva,tv:realTV},realAt);
+console.log("SOURCE_EVIDENCE_PASS",JSON.stringify({consensus:true,duplicateVotesRejected:true,competitionScopedAccuracy:true,identityPreserved:true,cachedSourceCount:observations.length,archivedObservations:actual.length,productionWrites:0}));
