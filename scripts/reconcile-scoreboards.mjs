@@ -2,6 +2,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 const state=e=>e.status?.type?.state;
+const postponed=e=>/POSTPON/i.test(e.status?.type?.name||"");
+const scheduled=e=>state(e)==="pre"&&!/POSTPON|CANCEL|ABANDON|FORFEIT|SUSPEND|UNVERIFIED/i.test(e.status?.type?.name||"")&&!placeholder(e);
 const placeholder=e=>/\b(?:TBD|TBA|TBC)\b|if necessary/i.test([e.status?.type?.detail,e.status?.type?.shortDetail].join(" "))||e.ifNecessary===true||e.competitions?.[0]?.ifNecessary===true;
 function identity(e){
  const teams=e.competitions?.[0]?.competitors;
@@ -24,6 +26,18 @@ export function reconcileSnapshots(snapshots,now=Date.now()){
  for(const [key,rows] of index){
   if(rows.length<2)continue;
   const id=identity(rows[0].event);
+  // A provider-confirmed new date can supersede an old explicitly postponed listing.
+  // Require ordered team identity, distinct dates and a strictly newer, non-retained observation.
+  if(id&&rows.length===2&&rows.every(x=>identity(x.event)===id)){
+   const old=rows.find(x=>postponed(x.event)),next=rows.find(x=>scheduled(x.event)&&x.event.ksRetained!==true&&Date.parse(x.event.date)>=now);
+   const observed=x=>x.event.ksObservedAt||x.board.at;
+   if(old&&next&&old!==next&&old.event.date!==next.event.date&&observed(next)>observed(old)&&observed(next)<=now+120000){
+    old.board.events=old.board.events.filter(e=>e!==old.event);dirty.add(old.snap);
+    removed.push({key,from:old.snap.data.day,to:next.snap.data.day,date:next.event.date,provisional:true,reason:"confirmed reschedule"});continue;
+   }
+  }
+  // Never treat an explicit cancellation or interruption as a normal future duplicate.
+  if(rows.some(x=>/POSTPON|CANCEL|ABANDON|FORFEIT|SUSPEND|UNVERIFIED/i.test(x.event.status?.type?.name||""))){unresolved.push({key,reason:"explicit status conflict"});continue;}
   // Do not remove played/live matches, unknown teams, conflicting identities, or past fixtures.
   if(!id||rows.some(x=>identity(x.event)!==id||state(x.event)!=="pre"||Date.parse(x.event.date)<now)){unresolved.push({key,reason:"identity/status/date conflict"});continue}
   const ranked=rows.slice().sort((a,b)=>Number(placeholder(a.event))-Number(placeholder(b.event))||(b.event.ksObservedAt||b.board.at)-(a.event.ksObservedAt||a.board.at));
