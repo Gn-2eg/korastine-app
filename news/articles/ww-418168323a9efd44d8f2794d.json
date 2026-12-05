@@ -1,0 +1,29 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "ww-418168323a9efd44d8f2794d",
+  "kind": "news",
+  "headline": "جدول مباريات اليوم الخميس 3 ديسمبر 2026 والقنوات الناقلة",
+  "summary": "متابعة لأحدث مستجدات كرة القدم.",
+  "competition": null,
+  "teams": [],
+  "source": {
+    "name": "winwin",
+    "url": "https://www.winwin.com/الأخبار/جدول-مباريات-اليوم-الخميس-3-ديسمبر-2026-القنوات-الناقلة-المعلقين"
+  },
+  "published_at": "2026-12-03T14:50:41.000Z",
+  "is_breaking": false,
+  "image": {
+    "thumb": "news/images/ww-418168323a9efd44d8f2794d-graphic-480.webp",
+    "hero": "news/images/ww-418168323a9efd44d8f2794d-graphic-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "متابعة لأحدث مستجدات كرة القدم."
+    }
+  ]
+}

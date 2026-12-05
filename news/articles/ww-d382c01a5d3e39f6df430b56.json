@@ -12,7 +12,14 @@
   },
   "published_at": "2026-12-05T16:22:13.000Z",
   "is_breaking": false,
-  "image": null,
+  "image": {
+    "thumb": "news/images/ww-d382c01a5d3e39f6df430b56-photo-480.webp",
+    "hero": "news/images/ww-d382c01a5d3e39f6df430b56-photo-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "عمر مرموش عام 2023 — صورة أرشيفية",
+    "credit": "Biso · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized"
+  },
   "body": [
     {
       "type": "paragraph",

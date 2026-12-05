@@ -40,7 +40,7 @@ for feed in sorted((root/"feed").glob("page-*.json")):
     for item in data["items"]:
         if item.get("image"):continue
         images=[im for t in item.get("teams",[])[:4] if (im:=badge(t)) is not None]
-        if not images:continue
+        # No suitable badge: use neutral original pitch artwork, not an unrelated photo.
         aid=item["id"]
         assert all(c.isascii() and (c.isalnum() or c in "-_") for c in aid)
         art=root/"articles"/(aid+".json");a=json.loads(art.read_text());assert a["id"]==aid

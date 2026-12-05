@@ -1,0 +1,52 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "ww-e193101b18d7cfd4c5d5f104",
+  "kind": "transfer",
+  "headline": "متابعة مستقبل إندريك في سوق الانتقالات",
+  "summary": "تطورات متداولة بشأن مستقبل اللاعب، دون تأكيد إتمام انتقال.",
+  "competition": null,
+  "teams": [
+    {
+      "id": "86",
+      "name": "ريال مدريد",
+      "name_en": "Real Madrid"
+    }
+  ],
+  "source": {
+    "name": "winwin",
+    "url": "https://www.winwin.com/الأخبار/ريال-مدريد-يحسم-موقفه-من-مغادرة-إندريك-في-الميركاتو-الشتوي"
+  },
+  "published_at": "2026-12-04T22:27:45.000Z",
+  "is_breaking": false,
+  "image": {
+    "thumb": "news/images/ww-e193101b18d7cfd4c5d5f104-photo-480.webp",
+    "hero": "news/images/ww-e193101b18d7cfd4c5d5f104-photo-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "إندريك مع بالميراس في أبريل 2024 — صورة أرشيفية",
+    "credit": "NullReason / Sepguilherme · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+  },
+  "transfer": {
+    "status": "rumour",
+    "player": {
+      "name": "إندريك"
+    },
+    "from_team": {
+      "id": "86",
+      "name": "ريال مدريد",
+      "name_en": "Real Madrid"
+    },
+    "to_team": null,
+    "type": "undisclosed"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "يدور الحديث حول مستقبل إندريك وإمكانية حدوث تغييرات في مسيرته خلال سوق الانتقالات."
+    },
+    {
+      "type": "paragraph",
+      "text": "لم يثبت صدور إعلان رسمي بإتمام صفقة انتقال، ولذلك يصنف الخبر ضمن التقارير غير المؤكدة."
+    }
+  ]
+}
