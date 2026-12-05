@@ -21,7 +21,7 @@ const PAGES = {
   "privacy/index.html": "docs"
 };
 const HEADERS = "security/cloudflare/response-headers.json";
-const CSP_RULES = {"CSP app": "app", "CSP login": "login", "CSP admin": "admin"};
+const CSP_RULES = {"CSP app": "app", "CSP docs": "docs", "CSP login": "login", "CSP admin": "admin"};
 
 const changes = [];
 
