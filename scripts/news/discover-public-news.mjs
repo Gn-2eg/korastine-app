@@ -49,3 +49,5 @@ for(const x of prior.items){
 await fs.mkdir('qa-output',{recursive:true});
 await fs.writeFile('qa-output/news-discovery.json',JSON.stringify({observed_at:new Date().toISOString(),candidates:queue,photos},null,2));
 console.log('NEWS_DISCOVERY_PASS',JSON.stringify({links:links.length,candidates:queue.length,photoCandidates:photos.filter(x=>x.candidate).length,approvedPhotos:0}));
+
+console.log('PHOTO_REVIEW',JSON.stringify(photos.map(x=>({id:x.id,host:x.candidate?new URL(x.candidate).hostname:null,credit:x.credit??null,error:x.error??null}))));
