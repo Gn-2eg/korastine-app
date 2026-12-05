@@ -34,7 +34,7 @@ export function transferFromArticle(headline,description,structured){
  return transfer;
 }
 export function isTransferTopic(s){return cue.test(norm(s))}
-export function transferCopy(t,headline){return {headline:"متابعة مستقبل "+t.player.name+" في سوق الانتقالات",summary:"تطورات متداولة بشأن مستقبل اللاعب، دون تأكيد إتمام انتقال.",body:[{type:"paragraph",text:"يدور الحديث حول مستقبل "+t.player.name+" وإمكانية حدوث تغييرات في مسيرته خلال سوق الانتقالات."},{type:"paragraph",text:"لم يثبت صدور إعلان رسمي بإتمام صفقة انتقال، ولذلك يصنف الخبر ضمن التقارير غير المؤكدة."}]}}
+export function transferCopy(t,headline){const from=t.from_team?.name,to=t.to_team?.name;const subject="متابعة مستقبل "+t.player.name;const details="تطورات متداولة بشأن مستقبل "+t.player.name+(from?" مع "+from:"")+(to?" واحتمال الانتقال إلى "+to:"")+". لا يوجد تأكيد لإتمام انتقال.";return {headline:subject+(to?" والانتقال المحتمل إلى "+to:" في سوق الانتقالات"),summary:details,body:[{type:"paragraph",text:details},{type:"paragraph",text:"لم يثبت صدور إعلان رسمي بإتمام صفقة انتقال، ولذلك يصنف الخبر ضمن التقارير غير المؤكدة."}]}}
 
 // A club's own dated signing announcement is the only automatic upgrade route.
 // No social links or press reports count as an official announcement.
@@ -46,7 +46,7 @@ export function officialConfirmation(transfer,url,article,now=Date.now()){
   if(!p||!dest||u.protocol!=="https:"||u.hostname!==officialHosts[dest.id]||u.username||u.password||u.port||u.search||u.hash||!/(?:news|noticias|actualites)\//i.test(u.pathname))return false;
   if(!article||!Number.isFinite(Date.parse(article.datePublished))||Date.parse(article.datePublished)>now||Date.parse(article.datePublished)<now-7*86400000)return false;
   const h=String(article.headline||"").toLowerCase(),name=p.toLowerCase();
-  return h.includes(name)&&/\b(signs|signing|signed|joins|welcome|transfer completed)\b/.test(h)&&!/\b(rumou?r|could|may|might|former|report|interest|target|would|if|will|linked)\b/.test(h);
+  return h.includes(name)&&/\b(signs|signed|joins|transfer completed)\b/.test(h)&&!/\b(rumou?r|could|may|might|former|report|interest|target|would|if|will|linked|not|denies|denied|rejects|extends)\b/.test(h);
  }catch{return false}
 }
 export function officialLinkAllowed(transfer,url){try{const u=new URL(url);return !!transfer.to_team&&u.protocol==="https:"&&u.hostname===officialHosts[transfer.to_team.id]&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&/(?:news|noticias|actualites)\//i.test(u.pathname)}catch{return false}}
