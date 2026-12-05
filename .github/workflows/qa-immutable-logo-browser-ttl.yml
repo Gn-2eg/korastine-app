@@ -1,0 +1,58 @@
+name: Immutable logo browser TTL QA
+on:
+  push:
+    branches: ['qa/immutable-logo-browser-ttl-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-cache-rule-policy.mjs
+      - name: Verify every mirrored original is content-addressed and indexed
+        run: |
+          python - <<'PY'
+          import hashlib,json,re,subprocess
+          from pathlib import Path
+          paths=[Path(p) for p in subprocess.check_output(['git','ls-files','logos/mirror','logos/thumb-v2'],text=True).splitlines()]
+          originals={p.stem for p in paths if p.parent.name=='mirror'}
+          for p in paths:
+              assert re.fullmatch(r'[a-f0-9]{24}',p.stem),p
+              if p.parent.name=='mirror':
+                  assert hashlib.sha256(p.read_bytes()).hexdigest()[:24]==p.stem,p
+              else:
+                  assert p.stem in originals,p
+          index=json.loads(Path('logos/mirror-index.json').read_text())
+          for p in index['urls'].values():
+              assert Path(p).is_file(),p
+          print('IMMUTABLE_ORIGINALS_PASS',len(originals),'tracked_assets',len(paths))
+          PY
+      - name: Verify existing thumbnails reproduce byte-for-byte
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 scripts/build-logo-thumbs.py
+          git diff --exit-code -- logos/mirror logos/thumb-v2
+      - name: Verify current HTTPS redirects and stage-one HSTS without changing it
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='korastine.de5.net';
+          for(const path of ['/','/login/','/admin/','/privacy/','/terms/','/egypt-fixtures.json','/sw.js']){
+            const r=await fetch('https://'+base+path,{redirect:'manual',cache:'no-store'});
+            assert.equal(r.status,200,path);
+            assert.equal(r.headers.get('strict-transport-security'),'max-age=300',path);
+            assert.match(r.headers.get('cache-control')||'',/no-cache/,path);
+            await r.body?.cancel();
+          }
+          const r=await fetch('http://'+base+'/',{redirect:'manual'});
+          assert.ok([301,302,307,308].includes(r.status));
+          assert.equal(new URL(r.headers.get('location')).protocol,'https:');
+          console.log('HSTS_STAGE_ONE_PREFLIGHT_PASS');
+          JS
