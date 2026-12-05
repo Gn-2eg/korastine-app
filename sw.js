@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "perf-v141-tabdefer-fonts-offline-cards";
+const CACHE = PREFIX + "perf-v142-mb8-thumbs";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -19,7 +19,7 @@ const SHELL = [
   "./predict.js?v=137",
   "./highlights.js?v=126",
   "./lockers.js?v=99",
-  "./app.js?v=241",
+  "./app.js?v=242",
   "./mc.css?v=10",
   "./mc.js?v=18",
   "./manifest.webmanifest",
