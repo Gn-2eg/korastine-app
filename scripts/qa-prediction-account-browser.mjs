@@ -16,6 +16,7 @@ try{for(const [engine,name,opts] of [[chromium,"chromium",{}],[webkit,"webkit",d
  if(u.pathname.endsWith("/korastine_prediction_fixtures"))return send(200,[fixture]);
  if(u.pathname.endsWith("/korastine_account_predictions"))return send(200,pick?[pick]:[]);
  if(u.pathname.endsWith("/profiles"))return send(200,[{display_name:"QA account",xp:7}]);
+ if(u.pathname.endsWith("/korastine_account_leaderboard"))return send(200,{top:[{rank:1,name:"QA leader",xp:12,me:false}],me:null,total:1});
  if(u.pathname.endsWith("/korastine_favorites"))return send(200,[]);
  if(u.pathname.endsWith("/korastine_save_account_pick")){const v=r.request().postDataJSON();saves++;assert.equal(v.p_key,key);assert.deepEqual(Object.keys(v).sort(),["p_away","p_home","p_key","p_outcome"]);if(fail)return send(400,{message:"closed"});pick={fixture_key:key,outcome:v.p_outcome,home_score:v.p_home,away_score:v.p_away,points:0,settled_at:null};return r.fulfill({status:204,headers})}
  return send(501,{error:"not connected"});
@@ -23,6 +24,7 @@ try{for(const [engine,name,opts] of [[chromium,"chromium",{}],[webkit,"webkit",d
  await p.route("**/*",async r=>{const u=new URL(r.request().url());if(u.protocol==="https:"&&u.hostname!=="snzbpzsuezieumkgjhyq.supabase.co")return r.abort();return r.fallback()});
  await p.goto("http://127.0.0.1:8768/#/predict",{waitUntil:"domcontentloaded"});
  await p.getByText("QA account",{exact:true}).waitFor({timeout:20000});
+ await p.getByText("QA leader",{exact:true}).waitFor();
  const card=p.locator("#predictRoot .pdc").first();
  await card.getByRole("button",{name:"تعادل",exact:true}).click();
  await card.getByRole("button",{name:"ثبّت توقعي",exact:true}).click();

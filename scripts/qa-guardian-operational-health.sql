@@ -1,0 +1,34 @@
+\set ON_ERROR_STOP on
+create schema auth;
+create schema cron;
+create role anon nologin;
+create role authenticated nologin;
+grant usage on schema auth,public to anon,authenticated;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+create table public.profiles(id uuid primary key,role text);
+insert into public.profiles values('00000000-0000-4000-8000-000000000001','admin'),('00000000-0000-4000-8000-000000000002','fan');
+create table cron.job(jobid bigint,jobname text,active boolean,command text);
+create table cron.job_run_details(jobid bigint,start_time timestamptz,end_time timestamptz,status text);
+create table public.guardian_scan_runs(received_at timestamptz);
+create table public.korastine_prediction_fixtures(observed_at timestamptz,status text,lock_at timestamptz);
+insert into cron.job values(1,'guardian360-independent-watchdog',true,'private command');
+insert into cron.job_run_details values(1,now()-interval '10 minutes',now()-interval '9 minutes','succeeded');
+insert into public.guardian_scan_runs values(now()-interval '3 hours');
+insert into public.korastine_prediction_fixtures values(now()-interval '2 hours','upcoming',now()+interval '2 hours');
+\i supabase/guardian-operational-health.sql
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+do $$ declare j jsonb:=public.korastine_admin_operational_health();begin if j->'watchdog'->>'state'<>'healthy' or j->'scan'->>'state'<>'stale' or j->'predictions'->>'state'<>'stale' or (j->'predictions'->>'openStale')::int<>1 or j::text like '%private command%' then raise exception 'false operational status or disclosure';end if;end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+do $$ begin begin perform public.korastine_admin_operational_health();raise exception 'fan accessed health';exception when insufficient_privilege then null;end;end $$;
+reset role;
+set role anon;
+do $$ begin begin perform public.korastine_admin_operational_health();raise exception 'anon accessed health';exception when insufficient_privilege then null;end;end $$;
+reset role;
+insert into cron.job_run_details values(1,now(),now(),'failed');
+insert into public.korastine_prediction_fixtures values(now(),'upcoming',now()+interval '2 hours');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+do $$ declare j jsonb:=public.korastine_admin_operational_health();begin if j->'watchdog'->>'state'<>'failed' or j->'predictions'->>'state'<>'partial' then raise exception 'failure masked';end if;end $$;
+reset role;
+select 'GUARDIAN_OPERATIONAL_HEALTH_PASS';

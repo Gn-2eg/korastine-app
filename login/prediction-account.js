@@ -36,3 +36,10 @@ export async function loadAccountPredictions(offset,token=activeToken()){
  return {fixtures,picks,profile:profiles[0]};
 }
 export function submitPick(key,outcome,h,a,token=activeToken()){return api("rpc/korastine_save_account_pick",token,pickBody(key,outcome,h,a))}
+
+export async function loadLeaderboard(token=activeToken()){
+ const result=await api("rpc/korastine_account_leaderboard",token,{});
+ function valid(r){return r&&Number.isSafeInteger(r.rank)&&r.rank>=1&&typeof r.name==="string"&&r.name.length<=150&&Number.isSafeInteger(r.xp)&&r.xp>=0&&typeof r.me==="boolean"}
+ if(!result||!Array.isArray(result.top)||result.top.length>50||!result.top.every(valid)||!Number.isSafeInteger(result.total)||result.total<result.top.length||result.me!==null&&(!valid(result.me)||!result.me.me))throw Error("INVALID_LEADERBOARD");
+ return {top:result.top,me:result.me,total:result.total};
+}
