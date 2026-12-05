@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "live-v3-client-2026-12-05-news-nosource-v3";
+const CACHE = PREFIX + "live-v3-client-2026-12-05-summaries-v1";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -9,7 +9,7 @@ const SHELL = [
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
   "./tab-loader.js?v=1",
-  "./app.css?v=192",
+  "./app.css?v=193",
   "./fonts.css?v=1",
   "./ks-extra.css?v=1",
   "./ks-offline.js?v=1",
@@ -18,7 +18,7 @@ const SHELL = [
   "./news.css?v=2",
   "./live.js?v=195",
   "./predict.js?v=137",
-  "./highlights.js?v=126",
+  "./highlights.js?v=127",
   "./lockers.js?v=99",
   "./news.js?v=4",
   "./app.js?v=244",

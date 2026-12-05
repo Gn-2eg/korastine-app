@@ -50,7 +50,9 @@ var KSHL = (function () {
     });
     return out.sort(function (a, b) { return b.join(" ").length - a.join(" ").length; });
   }
-  var HL = /(ملخص|اهداف|أهداف|highlights?|extended|goals)/i, SUM = /(ملخص|highlights?|extended)/i;
+  var HL = /(ملخص|اهداف|أهداف|highlights?|extended|goals|resumen)/i, SUM = /(ملخص|highlights?|extended|resumen)/i;
+  /* ad sports بتنزل الملخص بعنوان "فريق 1 - 1 فريق | الجولة N" من غير كلمة ملخص؛ لازم نتيجة + رقم جولة */
+  var RND = /(?:الجولة|الجوله)\s*\d+/;
   var BAD = /(مباشر|بث مباشر|live|مؤتمر صحفي|press conference|preview|reaction|رد فعل|تحليل|analysis|استوديو|الاستوديو|studio|full match|كامل|قبل المباراه|توقعات|prediction|ما بعد|post.?match)/i;
   function scoreOf(t) {
     var m = /(?:^|[^0-9])(\d{1,2})\s*[-–:]\s*(\d{1,2})(?![0-9])/.exec(String(t).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); }));
@@ -64,7 +66,8 @@ var KSHL = (function () {
     items.forEach(function (it) {
       if (it.p < m.date + 70 * 60000 || it.p > m.date + 96 * 3600000) return;
       var raw = it.t;
-      if (!HL.test(raw) || BAD.test(norm(raw).join(" ") + " " + raw)) return;
+      var rnd = RND.test(raw) && !!scoreOf(raw);
+      if (!(HL.test(raw) || rnd) || BAD.test(norm(raw).join(" ") + " " + raw)) return;
       var tt = norm(raw), hs = [], as = [];
       H.forEach(function (al) { spans(tt, al).forEach(function (s) { hs.push(s); }); });
       A.forEach(function (al) { spans(tt, al).forEach(function (s) { as.push(s); }); });
@@ -75,7 +78,7 @@ var KSHL = (function () {
         var x = [m.hs, m.as].sort().join(), y = sc.slice().sort().join();
         if (x !== y) return;
       }
-      var kind = SUM.test(raw) ? "sum" : "goals";
+      var kind = (SUM.test(raw) || (rnd && !HL.test(raw))) ? "sum" : "goals";
       if (!best[kind] || (sc && !best[kind].sc) || (it.p < best[kind].p && !!sc === !!best[kind].sc)) best[kind] = { c: it.c, i: it.i, t: it.t, p: it.p, sc: !!sc };
     });
     return best;
@@ -112,7 +115,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
     "uefa.champions": ["bein", "uefa"], "uefa.europa": ["bein", "uefa"], "uefa.europa.conf": ["bein", "uefa"], "uefa.nations": ["bein", "uefa"],
     "caf.champions": ["bein", "caf"], "caf.confed": ["bein", "caf"], "afc.champions": ["bein", "alkass", "afc"],
     "fifa.worldq.caf": ["bein", "fifa"], "fifa.worldq.uefa": ["bein", "fifa"], "fifa.worldq.afc": ["bein", "fifa"], "fifa.worldq.conmebol": ["bein", "fifa"],
-    "4678": ["ad", "dubai"], "usa.1": ["mls"]
+    "4678": ["ad", "dubai"], uae: ["ad", "dubai"], "usa.1": ["mls"]
   };
   var FEED = "https://korastine-live-proxy.gn-acc.workers.dev/highlights";
   var feed = { at: 0, items: [], ok: false }, REV = null, feedPending = null, feedRetryAt = 0;
@@ -146,7 +149,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
   function hhmm(ts) { try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
 
-  var off = 0, listBox = null, loadId = 0, renderedSig = null, renderedCount = 0, renderedMatches = [], feedStamp = 0;
+  var off = 0, fc = "all", chipBox = null, listBox = null, loadId = 0, renderedSig = null, renderedCount = 0, renderedMatches = [], feedStamp = 0;
   function dayDate(o) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d; }
 
   /* مركز المباراة: متقفل افتراضي لحد الموافقة؛ بيتفتح بـ ?mc=1 (والرابط بيفتكر الاختيار) */
@@ -213,7 +216,28 @@ if (typeof module !== "undefined") module.exports = KSHL;
   }
 
   window.KSHighlightCard = card;
+  /* فلتر الدوري: الافتراضي "الكل" فمفيش حاجة بتتخبى؛ الشيبس بتبان بس لو فيه أكتر من دوري في اليوم */
+  function paintChips(list) {
+    if (!chipBox) return;
+    chipBox.textContent = "";
+    var order = [], cnt = {};
+    list.forEach(function (m) { if (!cnt[m.comp]) { cnt[m.comp] = 0; order.push(m.comp); } cnt[m.comp]++; });
+    var idx = {}; L.COMPS.forEach(function (c, i) { idx[c.id] = i; });
+    order.sort(function (a, b) { return (idx[a] == null ? 999 : idx[a]) - (idx[b] == null ? 999 : idx[b]); });
+    if (order.length < 2) { fc = "all"; chipBox.hidden = true; return; }
+    if (fc !== "all" && !cnt[fc]) fc = "all";
+    chipBox.hidden = false;
+    function chip(id, label, n) {
+      var b = el("button", "pd-chip" + (fc === id ? " on" : ""), label + " · " + ar(n)); b.type = "button";
+      b.setAttribute("aria-pressed", fc === id ? "true" : "false");
+      b.addEventListener("click", function () { fc = id; paintChips(renderedMatches); paint(renderedMatches); });
+      chipBox.appendChild(b);
+    }
+    chip("all", "الكل", list.length);
+    order.forEach(function (c) { chip(c, compName[c] || c, cnt[c]); });
+  }
   function paint(list, msg) {
+    if (!msg && fc !== "all") list = list.filter(function (m) { return m.comp === fc; });
     listBox.textContent = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }
     if (!list.length) { listBox.appendChild(el("p", "pd-empty", off === 0 ? "لسه مفيش ماتشات خلصت النهارده." : "مفيش ماتشات خلصت في اليوم ده.")); return; }
@@ -225,13 +249,14 @@ if (typeof module !== "undefined") module.exports = KSHL;
     if(window.KSMC&&window.KSMC.releaseCards)window.KSMC.releaseCards(root);
     root.innerHTML = "";
     var strip = el("div", "pd-days");
-    [["إمبارح", -1], ["النهارده", 0]].forEach(function (d) {
+    [["قبل ٣ أيام", -3], ["قبل يومين", -2], ["إمبارح", -1], ["النهارده", 0]].forEach(function (d) {
       var b = el("button", "pd-day" + (off === d[1] ? " on" : ""), d[0]); b.type = "button";
-      b.addEventListener("click", function () { off = d[1]; build(); refresh(); });
+      b.addEventListener("click", function () { off = d[1]; fc = "all"; build(); refresh(); });
       strip.appendChild(b);
     });
     root.appendChild(strip);
     root.appendChild(el("p", "pd-rule", "ملخصات وأهداف الماتشات اللي خلصت، من القنوات الرسمية عند توفرها، أو رابط بحث يوتيوب. مواعيد نشر الفيديوهات بتختلف من دوري للتاني."));
+    chipBox = el("div", "pd-chips"); chipBox.hidden = true; root.appendChild(chipBox);
     listBox = el("div", "pd-list"); root.appendChild(listBox);
     paint([], "بنحمّل الماتشات…");
   }
@@ -247,7 +272,7 @@ if (typeof module !== "undefined") module.exports = KSHL;
         return;
       }
       if(sig===renderedSig)return;
-      renderedCount=fin.length;renderedSig=sig;renderedMatches=fin;feedStamp=feed.at;paint(fin);
+      renderedCount=fin.length;renderedSig=sig;renderedMatches=fin;feedStamp=feed.at;paintChips(fin);paint(fin);
     }
     // Start independent work concurrently; the video feed never blocks fixtures.
     var cached=L.peekDay&&L.peekDay(day);if(cached)render(cached);
