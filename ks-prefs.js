@@ -3,10 +3,27 @@
 (function () {
   "use strict";
   var KEY = "ks_notify_v1";
+  /* classic = الصوت الأصلي بالظبط (sine 680Hz، 0.3 ثانية، 0.07)؛ باقي النغمات إضافة بس */
+  var TONES = { classic: "الأصلي", bell: "جرس", whistle: "صافرة" };
+  var VOLS = { low: .5, normal: 1, high: 1.6 };
+  function playTone(ctx, name, volName) {
+    var v = VOLS[volName] || 1, t0 = ctx.currentTime;
+    function note(type, f, start, dur, gain) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f; g.gain.value = gain * v;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0 + start); o.stop(t0 + start + dur);
+      o.onended = function () { try { o.disconnect(); g.disconnect(); } catch (e) {} };
+    }
+    if (name === "bell") { note("sine", 880, 0, .22, .07); note("sine", 1175, .16, .3, .07); }
+    else if (name === "whistle") { note("triangle", 1500, 0, .12, .06); note("triangle", 1500, .18, .12, .06); note("triangle", 1900, .36, .28, .06); }
+    else note("sine", 680, 0, .3, .07);
+  }
   function read() {
     var o = {};
     try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { o = {}; }
-    return { sound: o.sound !== false, goals: o.goals !== false, teams: (o.teams && typeof o.teams === "object") ? o.teams : {} };
+    return { sound: o.sound !== false, goals: o.goals !== false, teams: (o.teams && typeof o.teams === "object") ? o.teams : {},
+      tone: TONES[o.tone] ? o.tone : "classic", vol: VOLS[o.vol] ? o.vol : "normal" };
   }
   function write(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); return true; } catch (e) { return false; } }
   function favs() { try { return window.KSFAV ? window.KSFAV.all() || [] : []; } catch (e) { return []; } }
@@ -19,6 +36,24 @@
   }
   window.KSPREFS = {
     sound: function () { return read().sound; },
+    tone: function () { return read().tone; },
+    vol: function () { return read().vol; },
+    play: function (ctx) { var p = read(); playTone(ctx, p.tone, p.vol); },
+    /* إشعار النظام: عن طريق الـ service worker لو متاح (بيشتغل في الـ PWA)، وإلا Notification عادي. مفيش طلب إذن هنا. */
+    show: function (body, tag) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      var o = { body: body, icon: "app-192.png", badge: "app-192.png", lang: "ar", dir: "rtl" };
+      if (tag) { o.tag = tag; o.renotify = true; }
+      function plain() { try { new Notification("كورهسطين", o); } catch (e) {} }
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (r) {
+            if (r && r.showNotification) return r.showNotification("كورهسطين", o);
+            plain();
+          }).catch(plain);
+        } else plain();
+      } catch (e) { plain(); }
+    },
     goals: function () { return read().goals; },
     /* true when a team playing in this match is a favourite whose alert is switched on */
     teamAlert: function (home, away) {
@@ -71,10 +106,8 @@
     try {
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
       var c = new C(); if (c.resume) c.resume();
-      var o = c.createOscillator(), g = c.createGain();
-      o.type = "sine"; o.frequency.value = 680; g.gain.value = .07;
-      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .3);
-      o.onended = function () { try { c.close(); } catch (e) {} };
+      var p = read(); playTone(c, p.tone, p.vol);
+      setTimeout(function () { try { c.close(); } catch (e) {} }, 1200);
       return true;
     } catch (e) { return false; }
   }
@@ -99,6 +132,21 @@
       tmsg.textContent = testSound() ? "" : "المتصفح ده مش بيدعم تشغيل الصوت.";
     });
     tr.appendChild(tb); tr.appendChild(tmsg); card.appendChild(tr);
+    function seg(label, map, cur, key, idp) {
+      var row = el("div", "ksn-row ksn-segrow"), txt = el("div", "ksn-txt");
+      txt.appendChild(el("span", "ksn-label", label));
+      var box = el("div", "ksn-seg"); box.setAttribute("role", "group"); box.setAttribute("aria-label", label);
+      Object.keys(map).forEach(function (k) {
+        var b = el("button", "ksn-btn" + (cur === k ? " on" : ""), typeof map[k] === "string" ? map[k] : ({ low: "واطي", normal: "عادي", high: "عالي" })[k]);
+        b.type = "button"; b.id = idp + k; b.setAttribute("aria-pressed", cur === k ? "true" : "false");
+        b.disabled = !p.goals || !p.sound;
+        b.addEventListener("click", function () { var q = read(); q[key] = k; write(q); lastSig = null; render(); testSound(); });
+        box.appendChild(b);
+      });
+      row.appendChild(txt); row.appendChild(box); return row;
+    }
+    card.appendChild(seg("نغمة الهدف", TONES, p.tone, "tone", "ksn-tone-"));
+    card.appendChild(seg("مستوى الصوت", VOLS, p.vol, "vol", "ksn-vol-"));
 
     var pr = el("div", "ksn-perm");
     var msg, btn = null;
