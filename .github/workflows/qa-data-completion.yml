@@ -1,0 +1,97 @@
+name: Data completion acceptance
+on:
+  push:
+    branches: ['qa/data-completion-2026-12-06']
+    paths: ['.github/workflows/qa-data-completion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node scripts/qa-data-completion.mjs
+          node scripts/qa-board-observations.mjs
+          node scripts/qa-freshness-refresh-plan.mjs
+          node scripts/qa-reconcile-scoreboards.mjs
+          node scripts/qa-tv-observation.mjs
+      - name: Measure actual metadata coverage
+        if: always()
+        run: node scripts/qa-metadata-coverage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: metadata-coverage
+          path: metadata-coverage-report.json
+  winwin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-winwin-coverage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winwin-coverage
+          path: winwin-coverage-report.json
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          try {
+            const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'Africa/Cairo'});
+            await page.addInitScript(()=>{
+              let current;window.__qaLive={matches:[],changes:[]};
+              Object.defineProperty(window,'KS_LIVE',{configurable:true,get(){return current},set(v){
+                current=v;const fn=v?.refreshLive;if(typeof fn!=='function')return;
+                v.refreshLive=async function(...args){const r=await fn.apply(this,args);
+                  if(Array.isArray(r?.matches))window.__qaLive.matches=r.matches.map(x=>({comp:x.comp,id:String(x.eid),home:x.home,away:x.away,hs:x.hs,as:x.as,status:x.status,minute:x.minute}));
+                  return r;
+                };
+              }});
+            });
+            const scores=new Map(),changes=[],pending=new Set(),clock=()=>Date.now();
+            page.on('response',r=>{
+              const url=new URL(r.url());if(!url.hostname.startsWith('korastine-data-api-preview.')||!url.pathname.startsWith('/v3/scoreboard/')||!r.ok())return;
+              const t=clock();const p=(async()=>{try{const j=await r.json();if(j.stale||!Array.isArray(j.matches))return;
+                for(const m of j.matches){if(!['live','ft'].includes(m.status))continue;const key=j.competition+'|'+m.id,prev=scores.get(key);if(prev&&prev.at<j.fetchedAt&&prev.status==='live'&&(m.homeScore!==prev.hs||m.awayScore!==prev.as)){
+                  changes.push({key,from:[prev.hs,prev.as],to:[m.homeScore,m.awayScore],apiAt:t,sourceObservedAt:j.fetchedAt,clock:m.clock,displayAt:null});
+                }
+                if(!prev||j.fetchedAt>prev.at)scores.set(key,{at:j.fetchedAt,hs:m.homeScore,as:m.awayScore,status:m.status});
+                }
+              }catch{}})();pending.add(p);p.finally(()=>pending.delete(p));
+            });
+            const res=await page.goto('https://korastine.de5.net/',{waitUntil:'domcontentloaded',timeout:25000});if(!res.ok())throw Error('Site unavailable');
+            const start=clock();
+            while(clock()-start<90000){
+              const snap=await page.evaluate(()=>({matches:window.__qaLive?.matches||[],rows:Array.from(document.querySelectorAll('.match-row')).map(r=>({teams:Array.from(r.querySelectorAll('.team')).map(t=>t.innerText.trim()),score:r.querySelector('.score-nums')?.innerText.replace(/\s/g,'')||''}))}));
+              for(const c of changes.filter(x=>!x.displayAt)){const m=snap.matches.find(x=>x.comp+'|'+x.id===c.key);if(!m)continue;const row=snap.rows.find(x=>x.teams.includes(m.home)&&x.teams.includes(m.away));if(row&&row.score===c.to.join('-')){c.displayAt=clock();console.log('REAL_SCORE_CHANGE_DISPLAY',JSON.stringify({...c,home:m.home,away:m.away,apiToDisplayMs:c.displayAt-c.apiAt}));}}
+              await page.waitForTimeout(250);
+            }
+            await Promise.allSettled([...pending]);
+            console.log('REAL_GOAL_OBSERVATION_SUMMARY',JSON.stringify({observedMatches:scores.size,changes,measured:changes.filter(x=>x.displayAt).length,observationMs:clock()-start}));
+            if(!changes.length)console.log('GOAL_LATENCY_NOT_MEASURED: no score change during the window');
+          } finally {await browser.close()}
+          JS
