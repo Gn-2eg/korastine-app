@@ -100,6 +100,10 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 #view-more .ks-about-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none;font-size:14px;font-weight:700}
 #view-more .ks-about-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #view-more .ks-about-link span:last-child{font-size:22px;line-height:1;color:var(--muted)}
+#view-more .ks-more-leagues span:first-child{display:flex;align-items:center;gap:10px}
+#view-more .ks-more-leagues .ico{width:20px;height:20px;color:var(--muted)}
+#view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(53,224,85,.45)}
+html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(14,154,86,.45)}
 </style>
 </head>
 <body>
@@ -180,7 +184,9 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
       <div class="section-head"><h2 id="leaguesTitle">البطولات</h2></div><div id="leaguesRoot"></div>
     </section>
     <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
-      <div class="section-head"><h2 id="moreTitle">المزيد</h2></div><div id="moreRoot"></div>
+      <div class="section-head"><h2 id="moreTitle">المزيد</h2></div>
+      <a class="ks-about-link ks-more-leagues" href="#/leagues" data-nav="leagues"><span><svg class="ico"><use href="#i-trophy"/></svg>البطولات</span><span aria-hidden="true">‹</span></a>
+      <div id="moreRoot"></div>
       <section id="ksNotifySettings" aria-label="الإشعارات والصوت"></section>
       <a class="ks-about-link" id="ksSeoSchedule" href="scores/"><span>أرشيف المباريات</span><span aria-hidden="true">‹</span></a>
       <a class="ks-about-link" href="about/"><span>عن كورهسطين ومؤسسها</span><span aria-hidden="true">‹</span></a>
@@ -191,7 +197,6 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 <nav class="tabbar" aria-label="التنقل السريع">
   <a href="#/scores" data-nav="scores"><svg class="ico"><use href="#i-ball"/></svg>المباريات</a>
   <a href="#/news" data-nav="news"><svg class="ico"><use href="#i-news"/></svg>الأخبار</a>
-  <a href="#/leagues" data-nav="leagues"><svg class="ico"><use href="#i-trophy"/></svg>البطولات</a>
   <a href="#/highlights" data-nav="highlights"><svg class="ico"><use href="#i-play"/></svg>الملخصات</a>
   <a href="#/predict" data-nav="predict"><svg class="ico"><use href="#i-dice"/></svg>التوقعات</a>
   <a href="#/more" data-nav="more"><svg class="ico"><use href="#i-menu"/></svg>المزيد</a>

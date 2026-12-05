@@ -172,12 +172,3 @@ html[data-theme="light"] .nw-dot{box-shadow:0 0 0 3px rgba(208,43,43,.14)}
   .nw-thumb{width:84px;height:84px}
   .nw-hl{font-size:13px}
 }
-
-/* شريط التنقل السفلي بقى ٦ عناصر: تصغير بسيط عشان الأسماء تفضل مقروءة على ٣٢٠px */
-@media (max-width:900px){
-  .tabbar a{font-size:10px;padding:4px 1px;gap:1px}
-  .tabbar .ico{width:21px;height:21px}
-}
-@media (max-width:360px){
-  .tabbar a{font-size:9px;letter-spacing:-.1px}
-}
