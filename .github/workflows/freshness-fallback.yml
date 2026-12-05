@@ -1,7 +1,7 @@
 name: KORASTINE targeted freshness fallback
 on:
   push:
-    branches: ['main','qa/freshness-fallback-2026-12-04','qa/prediction-freshness-independent-2026-12-05']
+    branches: ['main','qa/freshness-fallback-2026-12-04','qa/prediction-freshness-independent-2026-12-05','qa/prediction-final-recheck-2026-12-05']
     paths: ['.github/workflows/freshness-fallback.yml','scripts/freshness-refresh-plan.mjs','scripts/qa-freshness-refresh-plan.mjs','live.js']
   schedule:
     - cron: '8,28,48 * * * *'
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     if: >-
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/freshness-fallback-2026-12-04' || github.ref == 'refs/heads/qa/prediction-freshness-independent-2026-12-05') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/freshness-fallback-2026-12-04' || github.ref == 'refs/heads/qa/prediction-freshness-independent-2026-12-05' || github.ref == 'refs/heads/qa/prediction-final-recheck-2026-12-05') &&
       (github.event_name != 'workflow_run' ||
       (github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
