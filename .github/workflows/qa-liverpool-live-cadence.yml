@@ -1,0 +1,52 @@
+name: Liverpool live update observation
+on:
+  push:
+    branches: ['qa/liverpool-live-cadence-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import {chromium} from "playwright";
+          const browser=await chromium.launch({headless:true});
+          const start=Date.now(),fixture="401879213";
+          try{
+            const [k,w]=await Promise.all([browser.newPage({viewport:{width:390,height:844},timezoneId:"Africa/Cairo"}),browser.newPage({viewport:{width:1200,height:900},timezoneId:"Africa/Cairo"})]);
+            const net=[],source=[],sockets=[];let refused=false;
+            for(const [site,page] of [["KORASTINE",k],["Winwin",w]]){
+              page.on("response",async r=>{
+                const u=new URL(r.url()),p=u.pathname;
+                if(site==="Winwin"&&u.hostname.endsWith("winwin.com")&&/live-match-progress|scoreboard|matches/i.test(p)&&[401,403,429].includes(r.status()))refused=true;
+                if(!["fetch","xhr"].includes(r.request().resourceType()))return;
+                if(site==="KORASTINE"&&/scoreboard|summary|live|fixture/i.test(p)||site==="Winwin"&&/live-match-progress|match|score/i.test(p)){
+                  const timing=r.request().timing();net.push({site,at:Date.now()-start,path:u.hostname+p,status:r.status(),durationMs:Math.round(timing.responseEnd-timing.startTime+timing.startTime-timing.requestStart)});
+                  if(site==="KORASTINE"&&u.hostname==="site.api.espn.com"&&p.includes("/eng.1/scoreboard")&&r.ok())try{const j=await r.json();const e=j.events?.find(x=>String(x.id)===fixture);if(e)source.push({at:Date.now()-start,minute:e.status?.displayClock,state:e.status?.type?.state,score:e.competitions?.[0]?.competitors?.map(c=>({side:c.homeAway,score:c.score}))})}catch{}
+                }
+              });
+              page.on("websocket",s=>sockets.push({site,path:new URL(s.url()).hostname+new URL(s.url()).pathname}));
+            }
+            const results=await Promise.allSettled([k.goto("https://korastine.de5.net/",{waitUntil:"domcontentloaded",timeout:25000}),w.goto("https://www.winwin.com/matches",{waitUntil:"domcontentloaded",timeout:25000})]);console.log("NAV",JSON.stringify(results.map(r=>r.status==="fulfilled"?r.value?.status():String(r.reason))));
+            const samples=[];
+            for(let i=0;i<9&&!refused;i++){
+              const [kor,win]=await Promise.all([
+                k.evaluate(()=>Array.from(document.querySelectorAll(".match-row")).filter(e=>/Liverpool|ليفربول/i.test(e.innerText)&&/Chelsea|تشيلسي/i.test(e.innerText)).map(e=>({text:e.innerText,live:e.classList.contains("is-live")}))),
+                w.evaluate(()=>{const names=/Liverpool|ليفربول/i,opp=/Chelsea|تشيلسي/i;const candidates=Array.from(document.querySelectorAll("a,article,div")).filter(e=>e.children.length>0&&names.test(e.innerText||"")&&opp.test(e.innerText||"")&&(e.innerText||"").length<280);return candidates.sort((a,b)=>a.innerText.length-b.innerText.length).slice(0,2).map(e=>e.innerText)})
+              ]).catch(()=>[[],[]]);
+              const sample={at:Date.now()-start,kor,win};samples.push(sample);console.log("LIVERPOOL_SAMPLE",JSON.stringify(sample));if(i<8)await k.waitForTimeout(4000);
+            }
+            const groups={};for(const n of net){const key=n.site+" "+n.path;(groups[key]??=[]).push(n.at)}
+            console.log("LIVE_NETWORK",JSON.stringify(Object.entries(groups).map(([path,t])=>({path,count:t.length,gapsMs:t.slice(1).map((x,i)=>x-t[i])}))));
+            console.log("LIVE_SOURCE",JSON.stringify(source));console.log("LIVE_SOCKETS",JSON.stringify(sockets));console.log("LIVE_SUMMARY",JSON.stringify({samples:samples.length,korFound:samples.filter(x=>x.kor.length).length,winFound:samples.filter(x=>x.win.length).length,refused,elapsedMs:Date.now()-start}));
+            if(refused)throw Error("Source refused access; stopped");
+            if(!samples.some(x=>x.kor.length))throw Error("Liverpool match not observed in KORASTINE");
+          }finally{await browser.close()}
+          JS
