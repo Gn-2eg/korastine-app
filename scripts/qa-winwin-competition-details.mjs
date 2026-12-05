@@ -31,7 +31,7 @@ function paths(html,state,kind){
  function walk(x,depth=0){
   if(!x||typeof x!=="object"||depth>16||seen.size>40000||seen.has(x))return;
   seen.add(x);
-  if(!Array.isArray(x))for(const k of ["link","url","href","path"])add(x[k],{status:x.status,leagueId:x.league?.id,league:x.league?.name,home:x.team1?.name,away:x.team2?.name,date:x.date??x.startDate});
+  if(!Array.isArray(x))for(const k of ["link","url","href","path","matchLink","matchUrl","matchURL","matchHref"])add(x[k],{status:x.status,leagueId:x.league?.id,league:x.league?.name,home:x.team1?.name,away:x.team2?.name,date:x.date??x.startDate});
   for(const v of Object.values(x))walk(v,depth+1);
  }
  walk(state);return [...p].map(([path,meta])=>({path,...meta}));
@@ -47,9 +47,11 @@ for(const comp of selected){
  try{
   const html=await read(row.path),s=parseWinwinState(html);
   report.state=Object.entries(s).filter(([k])=>/league|competition/i.test(k)).map(([k,v])=>({key:k.slice(0,160),fields:Array.isArray(v)?v.length:Object.keys(v??{}).slice(0,24),id:v?.id,name:v?.name})).slice(0,20);
+  function resultShapes(st){return Object.entries(st).filter(([k])=>/league-results|subpage-navigation/.test(k)).map(([k,v])=>({key:k,results:describeSection(v?.results),resultsList:describeSection(v?.resultsList),firstResults:Array.isArray(v?.results)?v.results.slice(0,1):v?.results&&Object.fromEntries(Object.entries(v.results).slice(0,3)),firstList:Array.isArray(v?.resultsList)?v.resultsList.slice(0,1):v?.resultsList&&Object.fromEntries(Object.entries(v.resultsList).slice(0,3)),item:v?.item&&{id:v.item.id,name:v.item.name},routes:v?.routes}));}
+  console.log("LEAGUE_RESULT_SHAPES",comp,JSON.stringify(resultShapes(s)).slice(0,6500));
   const sub=paths(html,s,"results").find(x=>decodeURIComponent(x.path).replace(/\/$/,"")===row.path+"/المباريات-والنتائج");
   const candidate=new Map(paths(html,s,"match").map(x=>[x.path,x]));
-  if(sub){try{const h=await read(sub.path),st=parseWinwinState(h);for(const x of paths(h,st,"match"))if(!candidate.has(x.path))candidate.set(x.path,x)}catch(e){report.resultsError=e.message}}
+  if(sub){try{const h=await read(sub.path),st=parseWinwinState(h);console.log("LEAGUE_SUBPAGE_SHAPES",comp,JSON.stringify(resultShapes(st)).slice(0,6500));for(const x of paths(h,st,"match"))if(!candidate.has(x.path))candidate.set(x.path,x)}catch(e){report.resultsError=e.message}}
   const list=[...candidate.values()];report.discovered=list.length;report.resultsPage=!!sub;
   const priority=x=>x.status==="ended"?0:x.status==="upcoming"?3:1;
   const candidates=list.sort((a,b)=>priority(a)-priority(b));
