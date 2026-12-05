@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {parseWinwinState} from "./winwin-enrichment.mjs";
+import {publicMatchSummary,describeSection} from "./winwin-public-details.mjs";
 const origin="https://www.winwin.com",list="/كرة-قدم/مواعيد-ونتائج-مباريات-اليوم-بث-مباشر";
 let refused=false;
 async function read(path){
@@ -77,6 +78,10 @@ try{
    if(matches.length!==1)throw Error("Public match identity ambiguous");
    const m=matches[0][1];
    result.id=m.id;result.leagueId=m.league?.id??null;result.status=m.status;
+   const detail=publicMatchSummary(s,m.id);
+   result.verifiedSummary=!!detail;
+   result.detailSections=Object.fromEntries(Object.entries(detail?.sections??{}).map(([k,v])=>[k,describeSection(v)]));
+   console.log("WINWIN_VERIFIED_DETAIL",JSON.stringify({id:m.id,status:m.status,verified:!!detail,sections:result.detailSections}));
    result.identity={league:m.league?.name,home:m.team1?.name,away:m.team2?.name,day:m.date,clock:m.kickoffTime,stadium:m.stadium,channels:(m.matchChannels??[]).map(x=>x.name).filter(Boolean)};
    result.advertisedDetailLinks=[...new Set([...html.matchAll(/<a\b[^>]*href=["']([^"']+)["']/gi)].flatMap(a=>{try{const u=new URL(a[1].replace(/&amp;/g,"&"),origin);return u.origin===origin&&u.pathname.startsWith(path+"/")?[u.pathname]:[]}catch{return []}}))].slice(0,12);
    result.componentShapes=Object.entries(s).filter(([k])=>/match-summary-section|subpage-navigation/.test(k)).map(([k,v])=>({key:k.includes("navigation")?"navigation":"summary",shape:Array.isArray(v)?v.slice(0,5).map(x=>({keys:Object.keys(x??{}).slice(0,25)})):Object.keys(v??{}).slice(0,35)}));
