@@ -4,10 +4,11 @@
   "scope": "korastine.de5.net behind Cloudflare, origin stays GitHub Pages",
   "note": "Cloudflare Free allows 10 active Transform Rules and no regex in rule expressions, so every filter below uses starts_with() on the path. The CSP values must stay byte-identical to scripts/security-policies.mjs; scripts/qa-security-headers.mjs fails when they drift.",
   "prerequisites": [
-    "SSL/TLS > Overview > Encryption mode: Full (strict). GitHub Pages already serves a valid Let's Encrypt certificate for korastine.de5.net.",
-    "SSL/TLS > Edge Certificates > Always Use HTTPS: On.",
+    "SSL/TLS > Overview > Encryption mode: Full (strict). GitHub Pages already serves a valid Let's Encrypt certificate for korastine.de5.net (notAfter 2027-02-28).",
+    "SSL/TLS > Edge Certificates > Always Use HTTPS: On. HSTS only takes effect after a successful HTTPS response, so keep this on before adding the header.",
     "SSL/TLS > Edge Certificates > Automatic HTTPS Rewrites: On.",
-    "Do not enable HSTS preload or includeSubDomains from the HSTS toggle before the certificate renewal in this file's caveats section is understood."
+    "Do not enable the HSTS preload toggle at any stage: it is effectively irreversible in browser lists and this domain's certificate process has not been proven across a renewal yet.",
+    "Do not add includeSubDomains until every subdomain (admin.korastine.de5.net included) answers on HTTPS only."
   ],
   "rules": [
     {
@@ -15,7 +16,7 @@
       "name": "HSTS",
       "expression": "true",
       "headers": {
-        "strict-transport-security": "max-age=31536000; includeSubDomains"
+        "strict-transport-security": "max-age=300"
       }
     },
     {
@@ -55,7 +56,7 @@
       "name": "CSP app",
       "expression": "not starts_with(http.request.uri.path, \"/login/\") and not starts_with(http.request.uri.path, \"/admin/\")",
       "headers": {
-        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://*.espncdn.com https://images.fotmob.com https://thumb.wikimedia.org https://upload.wikimedia.org https://semedia.filgoal.com https://www.thesportsdb.com; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co https://korastine-live-proxy.gn-acc.workers.dev https://korastine-scoreboard-pilot.gn-acc.workers.dev https://korastine-data-api-preview.gn-acc.workers.dev https://site.api.espn.com https://site.web.api.espn.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://*.espncdn.com https://images.fotmob.com https://thumb.wikimedia.org https://upload.wikimedia.org https://semedia.filgoal.com https://www.thesportsdb.com https://r2.thesportsdb.com https://en.wikipedia.org https://fr.wikipedia.org; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co https://korastine-live-proxy.gn-acc.workers.dev https://korastine-scoreboard-pilot.gn-acc.workers.dev https://korastine-data-api-preview.gn-acc.workers.dev https://site.api.espn.com https://site.web.api.espn.com https://www.thesportsdb.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
       }
     },
     {
@@ -127,5 +128,59 @@
     "Set the korastine.de5.net record back to DNS-only in Cloudflare (grey cloud): traffic returns to GitHub Pages immediately.",
     "Disable the Transform Rules (toggle each rule off) if a header breaks a feature; the site keeps working because every policy also ships as a meta tag.",
     "If GitHub reports the custom domain as improperly configured, remove and re-add the custom domain in the repository Pages settings, then re-enable HTTPS enforcement."
-  ]
+  ],
+  "hsts": {
+    "mode": "staged",
+    "current_stage": 1,
+    "header_value": "max-age=300",
+    "rule": "rule 1 below must always equal hsts.header_value",
+    "stages": [
+      {
+        "stage": 1,
+        "max_age_seconds": 300,
+        "header": "max-age=300",
+        "hold": "at least 24 hours",
+        "why": "first exposure: any mistake pins returning browsers to HTTPS for five minutes only",
+        "gate": "site loads over HTTPS with no mixed content; certificate valid; header present on every route"
+      },
+      {
+        "stage": 2,
+        "max_age_seconds": 86400,
+        "header": "max-age=86400",
+        "hold": "at least 72 hours",
+        "why": "a day of pinning: a certificate or redirect mistake stays visible for repeat visitors for up to a day",
+        "gate": "stage 1 held with zero incidents; no HTTP-only asset or redirect loop in the access log"
+      },
+      {
+        "stage": 3,
+        "max_age_seconds": 604800,
+        "header": "max-age=604800",
+        "hold": "at least one certificate renewal",
+        "why": "a week of pinning: the certificate renewal process must be proven while this is live",
+        "gate": "GitHub Pages certificate renewed once with HSTS at stage 2 and no 526 or TLS error observed"
+      },
+      {
+        "stage": 4,
+        "max_age_seconds": 2592000,
+        "header": "max-age=2592000",
+        "hold": "at least 30 days",
+        "why": "a month of pinning: only after the renewal process has been seen twice",
+        "gate": "one full renewal cycle at stage 3 with monitoring green"
+      },
+      {
+        "stage": 5,
+        "max_age_seconds": 31536000,
+        "header": "max-age=31536000",
+        "hold": "permanent",
+        "why": "final posture; rollback is slow for anyone who visited during the year",
+        "gate": "stages 1-4 completed, rollback runbook rehearsed"
+      }
+    ],
+    "never": [
+      "preload",
+      "includeSubDomains before every subdomain is HTTPS-only"
+    ],
+    "rollback": "Set rule 1 to max-age=0 and keep it for one full previous max-age period. Removing the header does not unpin browsers that already received it.",
+    "note": "Stage changes are a one-line edit to rule 1 and hsts.header_value. Nothing in the site code depends on the HSTS value."
+  }
 }

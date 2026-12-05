@@ -37,7 +37,10 @@ const APP = {
     "https://thumb.wikimedia.org",
     "https://upload.wikimedia.org",
     "https://semedia.filgoal.com",
-    "https://www.thesportsdb.com"
+    "https://www.thesportsdb.com",
+    "https://r2.thesportsdb.com",
+    "https://en.wikipedia.org",
+    "https://fr.wikipedia.org"
   ],
   "connect-src": [
     "'self'",
@@ -46,7 +49,8 @@ const APP = {
     "https://korastine-scoreboard-pilot.gn-acc.workers.dev",
     "https://korastine-data-api-preview.gn-acc.workers.dev",
     "https://site.api.espn.com",
-    "https://site.web.api.espn.com"
+    "https://site.web.api.espn.com",
+    "https://www.thesportsdb.com"
   ],
   "manifest-src": ["'self'"],
   "worker-src": ["'self'"],

@@ -1,0 +1,377 @@
+{
+  "startedAt": "2026-12-05T00:03:52.506Z",
+  "inventory": [
+    {
+      "host": "a.espncdn.com",
+      "kind": "image",
+      "ok": true,
+      "inConnect": false,
+      "inImg": true,
+      "files": [
+        "app.js",
+        "live.js",
+        "predict.js"
+      ]
+    },
+    {
+      "host": "en.wikipedia.org",
+      "kind": "image",
+      "ok": true,
+      "inConnect": false,
+      "inImg": true,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "fr.wikipedia.org",
+      "kind": "image",
+      "ok": true,
+      "inConnect": false,
+      "inImg": true,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "korastine-data-api-preview.gn-acc.workers.dev",
+      "kind": "network",
+      "ok": true,
+      "inConnect": true,
+      "inImg": false,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "korastine-live-proxy.gn-acc.workers.dev",
+      "kind": "network",
+      "ok": true,
+      "inConnect": true,
+      "inImg": false,
+      "files": [
+        "app.js",
+        "live.js"
+      ]
+    },
+    {
+      "host": "korastine-scoreboard-pilot.gn-acc.workers.dev",
+      "kind": "network",
+      "ok": true,
+      "inConnect": true,
+      "inImg": false,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "semedia.filgoal.com",
+      "kind": "image",
+      "ok": true,
+      "inConnect": false,
+      "inImg": true,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "site.api.espn.com",
+      "kind": "network",
+      "ok": true,
+      "inConnect": true,
+      "inImg": false,
+      "files": [
+        "app.js",
+        "live.js",
+        "mc.js"
+      ]
+    },
+    {
+      "host": "site.web.api.espn.com",
+      "kind": "network",
+      "ok": true,
+      "inConnect": true,
+      "inImg": false,
+      "files": [
+        "app.js"
+      ]
+    },
+    {
+      "host": "snzbpzsuezieumkgjhyq.supabase.co",
+      "kind": "network",
+      "ok": true,
+      "inConnect": true,
+      "inImg": false,
+      "files": [
+        "admin/js/config.js"
+      ]
+    },
+    {
+      "host": "thumb.wikimedia.org",
+      "kind": "image",
+      "ok": true,
+      "inConnect": false,
+      "inImg": true,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "upload.wikimedia.org",
+      "kind": "image",
+      "ok": true,
+      "inConnect": false,
+      "inImg": true,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "www.thesportsdb.com",
+      "kind": "network",
+      "ok": true,
+      "inConnect": true,
+      "inImg": true,
+      "files": [
+        "live.js"
+      ]
+    },
+    {
+      "host": "www.w3.org",
+      "kind": "navigation",
+      "ok": true,
+      "files": [
+        "mc.js",
+        "admin/js/ui.js"
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "id": "worker-live-proxy",
+      "url": "https://korastine-live-proxy.gn-acc.workers.dev/",
+      "role": "primary: live match overlay",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 200,
+      "bytes": 1648,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 42
+    },
+    {
+      "id": "worker-live-proxy-confed",
+      "url": "https://korastine-live-proxy.gn-acc.workers.dev/confed",
+      "role": "primary: confederation overlay",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 200,
+      "bytes": 4432,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 825
+    },
+    {
+      "id": "worker-scoreboard-pilot",
+      "url": "https://korastine-scoreboard-pilot.gn-acc.workers.dev/scoreboard/233?dates=20261205",
+      "role": "primary: scoreboard pilot",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 0,
+      "bytes": null,
+      "error": null,
+      "opaque": true,
+      "violations": [],
+      "ms": 61
+    },
+    {
+      "id": "worker-data-api-preview",
+      "url": "https://korastine-data-api-preview.gn-acc.workers.dev/v2/scoreboard/233?day=20261205",
+      "role": "primary: data api preview",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 0,
+      "bytes": null,
+      "error": null,
+      "opaque": true,
+      "violations": [],
+      "ms": 55
+    },
+    {
+      "id": "espn-site-api",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/egy.1/scoreboard",
+      "role": "primary: ESPN",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 0,
+      "bytes": null,
+      "error": null,
+      "opaque": true,
+      "violations": [],
+      "ms": 24
+    },
+    {
+      "id": "espn-site-web-api",
+      "url": "https://site.web.api.espn.com/apis/site/v2/sports/soccer/egy.1/scoreboard",
+      "role": "fallback: ESPN alternate host",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 400,
+      "bytes": 55,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 193
+    },
+    {
+      "id": "thesportsdb-events",
+      "url": "https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=233",
+      "role": "fallback: TheSportsDB when ESPN fails",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 200,
+      "bytes": 15,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 220
+    },
+    {
+      "id": "supabase-rest",
+      "url": "https://snzbpzsuezieumkgjhyq.supabase.co/rest/v1/fixtures?select=*&limit=1",
+      "role": "primary: Supabase REST (public read)",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 401,
+      "bytes": 101,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 54
+    },
+    {
+      "id": "self-data",
+      "url": "/egypt-fixtures.json",
+      "role": "primary: own data file",
+      "kind": "connect",
+      "csp": "allowed",
+      "status": 200,
+      "bytes": 95888,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 8
+    },
+    {
+      "id": "espncdn",
+      "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1.png",
+      "role": null,
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": null,
+      "error": "image error",
+      "opaque": false,
+      "violations": [],
+      "ms": 35
+    },
+    {
+      "id": "fotmob",
+      "url": "https://images.fotmob.com/image_resources/logo/teamlogo/8256.png",
+      "role": null,
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": 36864,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 18
+    },
+    {
+      "id": "filgoal",
+      "url": "https://semedia.filgoal.com/Photos/Team/Medium/13.png",
+      "role": null,
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": 40000,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 40
+    },
+    {
+      "id": "wikimedia-thumb",
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/54/Al_Masry_SC.png/120px-Al_Masry_SC.png",
+      "role": null,
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": 14400,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 118
+    },
+    {
+      "id": "wikimedia-upload",
+      "url": "https://upload.wikimedia.org/wikipedia/en/4/4a/Azam_F.C._logo.png",
+      "role": null,
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": 59780,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 112
+    },
+    {
+      "id": "wikipedia-en-filepath",
+      "url": "https://en.wikipedia.org/wiki/Special:FilePath/Tractor_S.C._Logo.svg?width=250",
+      "role": null,
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": 62500,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 163
+    },
+    {
+      "id": "wikipedia-fr-filepath",
+      "url": "https://fr.wikipedia.org/wiki/Special:FilePath/Djoliba_AC_blason2.png?width=250",
+      "role": null,
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": 78000,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 283
+    },
+    {
+      "id": "thesportsdb-badge-r2",
+      "url": "https://r2.thesportsdb.com/images/media/team/badge/tgekj81580930027.png",
+      "role": "fallback payload image host",
+      "kind": "image",
+      "csp": "allowed",
+      "status": null,
+      "bytes": 262144,
+      "error": null,
+      "opaque": false,
+      "violations": [],
+      "ms": 52
+    }
+  ],
+  "app": null,
+  "failures": [],
+  "warnings": [
+    "TheSportsDB fallback probe did not return a payload; its badge host was not probed live"
+  ]
+}
