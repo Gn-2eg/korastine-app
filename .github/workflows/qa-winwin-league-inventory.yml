@@ -9,6 +9,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -17,6 +20,11 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import {chromium} from "playwright";
+          import fs from "node:fs";
+          const canonical=[...fs.readFileSync("live.js","utf8").split("],o=")[0].matchAll(/\{id:"([^"]+)"[^}]*name:"([^"]+)"/g)].map(x=>({id:x[1],name:x[2]}));
+          if(canonical.length!==37)throw Error("Canonical list changed: "+canonical.length);
+          console.log("KORASTINE_COMPETITIONS",JSON.stringify(canonical));
+          const labels=new Map();
           const browser=await chromium.launch({headless:true});
           const page=await browser.newPage({viewport:{width:1200,height:900}});
           let refused=false;
@@ -42,6 +50,8 @@ jobs:
                 return {paths:[...new Set(paths)],buttons,tail:document.body.innerText.slice(-450)};
               });
               for(const p of info.paths)paths.add(p);
+              const cards=await page.evaluate(()=>[...document.querySelectorAll("a[href]")].flatMap(a=>{try{const p=decodeURIComponent(new URL(a.href).pathname).replace(/\/$/,"");if(!/^\/كرة-قدم\/الدوريات\/[^/]+$/.test(p))return [];return [{path:p,label:(a.innerText||a.getAttribute("aria-label")||a.querySelector("img")?.alt||"").trim().replace(/\s+/g," ")}]}catch{return []}}));
+              for(const c of cards)if(c.label)labels.set(c.path,c.label);
               console.log("UI_STEP",i,"distinct paths",paths.size,"ids",ids.size,JSON.stringify(info.buttons.slice(-20)));
               const more=page.getByText(/^(عرض المزيد|تحميل المزيد|المزيد|شاهد المزيد|عرض المزيد من البطولات|إظهار المزيد|Load more|Show more)$/i).filter({visible:true});
               const before=paths.size;
@@ -51,6 +61,17 @@ jobs:
               newLinks.forEach(p=>paths.add(p));
               if(paths.size===before&&i>=3){console.log("UI_STOP","no new directory links");break}
             }
-            console.log("INVENTORY_SUMMARY",JSON.stringify({uniquePaths:paths.size,uniqueIds:ids.size,refused,names:[...ids.values()]}));
+            const directory=[...paths].map(p=>({path:p,name:labels.get(p)||p.split("/").pop().replaceAll("-"," ")}));
+            console.log("DIRECTORY_FULL",JSON.stringify(directory.map(x=>[x.name,x.path.split("/").pop()])));
+            const norm=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+            const aliases={"eng.1":["الدوري الإنجليزي"],egy:["الدوري المصري"],egylc:["كأس عاصمة مصر","كأس الرابطة المصرية","كأس رابطة الأندية المصرية"],"tur.1":["دوري السوبر التركي","الدوري التركي"],"uefa.europa.conf":["دوري المؤتمر","دوري المؤتمر الأوروبي"],"caf.confed":["كأس الكونفيدرالية الإفريقية","كأس الاتحاد الإفريقي"],"caf.supercup":["كأس السوبر الإفريقي"],"fifa.worldq.caf":["تصفيات أفريقيا لكأس العالم","تصفيات إفريقيا لكأس العالم"],"fifa.worldq.uefa":["تصفيات أوروبا لكأس العالم"],"fifa.worldq.afc":["تصفيات آسيا لكأس العالم"],"fifa.worldq.conmebol":["تصفيات أمريكا الجنوبية لكأس العالم"],"caf.nations":["كأس أمم أفريقيا"],"uefa.euro":["كأس أمم أوروبا","يورو"],"arab.cup":["كأس العرب قطر 2025"],"fifa.friendly":["مباريات ودية دولية","مباريات ودية للمنتخبات","مباريات ودية"],"eng.fa":["كأس الاتحاد الإنجليزي"],"eng.league_cup":["كأس الرابطة الإنجليزية","كأس رابطة المحترفين الإنجليزية","كأس كاراباو"],uae:["دوري أدنوك للمحترفين","دوري الخليج العربي الإماراتي"],"usa.1":["الدوري الأمريكي لكرة القدم","الدوري الأمريكي MLS"]};
+            const matched=canonical.map(c=>({...c,hits:directory.filter(x=>[c.name,...(aliases[c.id]||[])].some(n=>norm(n)===norm(x.name)||norm(n)===norm(x.path.split("/").pop().replaceAll("-"," "))))}));
+            console.log("MATCH_REPORT",JSON.stringify(matched));
+            console.log("INVENTORY_SUMMARY",JSON.stringify({uniquePaths:paths.size,matched:matched.filter(x=>x.hits.length===1).length,ambiguous:matched.filter(x=>x.hits.length>1).length,unmatched:matched.filter(x=>!x.hits.length).length,refused}));
+            fs.writeFileSync("competition-match-report.json",JSON.stringify({directory,matched},null,2));
           }finally{await browser.close()}
           JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: competition-match-report
+          path: competition-match-report.json
