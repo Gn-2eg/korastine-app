@@ -1,0 +1,23 @@
+name: Live v3 client integration QA
+on:
+  push:
+    branches: ['qa/live-v3-client-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check live.js
+      - run: node scripts/qa-live-v3-fairness.mjs
+      - run: node scripts/qa-adaptive-live.mjs
+      - run: node scripts/qa-smart-live.mjs
+      - run: node scripts/qa-live-observation-order.mjs
+      - run: node scripts/qa-integrated-compact.mjs
