@@ -112,7 +112,7 @@ for(let offset=-7;offset<=7;offset++){
    if(!Number.isFinite(m.date)||dateKey(new Date(m.date))!==key||!m.home||!m.away||!m.comp||!known.has(m.status))continue;
    const id=resolveId(slug(m),aliases.aliases);if(!id){skipped++;continue;}
    const old=canonical.get(id);
-   if(old){duplicates++;if(rank(old)>=rank(m))continue;}
+   if(old){duplicates++;const a=rank(old),b=rank(m);if(a>b||a===b&&(!["timeTbd","conditional"].includes(old.status)||["timeTbd","conditional"].includes(m.status)))continue;}
    canonical.set(id,m);
  }
 }
@@ -146,6 +146,20 @@ for(const [route,html] of pages){
  const dest=path.join(root,route.slice(1),"index.html");
  await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
 }
+// Keep verified legacy URLs synchronized with their canonical match, but out of
+// the archive rows and sitemap. Only materialize when the target is generated.
+const legacyPages=new Map();
+for(const id of Object.keys(aliases.aliases)){
+ const target=resolveId(id,aliases.aliases);
+ const route="/matches/"+id+"/",canonicalRoute="/matches/"+target+"/";
+ assert.ok(!pages.has(route),"alias must not be an indexed match");
+ if(!pages.has(canonicalRoute))continue;
+ const html=pages.get(canonicalRoute);
+ assert.ok(html.includes('<link rel="canonical" href="'+origin+canonicalRoute+'">'));
+ legacyPages.set(route,html);
+ const dest=path.join(root,route.slice(1),"index.html");
+ await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
+}
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+["/","/about/",...pages.keys()].map(r=>"<url><loc>"+esc(origin+r)+"</loc></url>").join("\n")+"\n</urlset>\n";
 await fs.writeFile(path.join(root,"sitemap.xml"),sitemap);
 const about=await fs.readFile("about/index.html","utf8");
@@ -159,7 +173,7 @@ if(publish){
  // Stage everything and refuse partial snapshots before touching published paths.
  assert.equal(partial,0,"Incomplete days: preserving previous published pages");
  assert.equal(skipped,0,"Missing stable fixture identities: refusing publication");
- for(const [route] of pages){
+ for(const [route] of [...pages,...legacyPages]){
    const relative=path.join(route.slice(1),"index.html");
    const target=path.resolve(relative);
    assert.ok(target.startsWith(path.resolve("scores")+path.sep)||target.startsWith(path.resolve("matches")+path.sep));
@@ -170,4 +184,4 @@ if(publish){
  // The sitemap lists the current verified window only.
  await fs.copyFile(path.join(root,"sitemap.xml"),"sitemap.xml");
 }
-console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+2,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,publish,output:root}));
+console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+2,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,legacyAliases:legacyPages.size,publish,output:root}));
