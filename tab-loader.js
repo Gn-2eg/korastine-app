@@ -4,7 +4,7 @@
    3 s, whichever comes first. Order is preserved (async=false), each script is injected once.
    Same-origin external file, so it works under the CSP (script-src 'self', no inline scripts). */
 (function(){
-  var list=["predict.js?v=137","highlights.js?v=127","lockers.js?v=99"],started=false;
+  var list=["predict.js?v=137","highlights.js?v=128","lockers.js?v=99"],started=false;
   function go(){
     if(started)return;started=true;
     window.removeEventListener("hashchange",onHash);

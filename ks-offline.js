@@ -83,6 +83,38 @@
   window.addEventListener("online", function () { failed = false; evaluate(); probe().then(function (ok) { if (ok) { hide(); try { location.reload(); } catch (e) {} } }); });
   if (navigator.onLine === false) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show(); }
 
+  /* ---- install button (opt-in): nothing is shown or prompted until the user taps ---- */
+  (function () {
+    var box = document.getElementById("ksInstall");
+    if (!box) return;
+    var dp = null;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    function standalone() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+    function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function paint() {
+      box.textContent = "";
+      if (standalone() || (!dp && !ios)) { box.hidden = true; return; }
+      box.hidden = false;
+      box.appendChild(mk("h3", "ksn-title", "تثبيت التطبيق"));
+      var card = mk("div", "ksn-card"), pr = mk("div", "ksn-perm");
+      if (dp) {
+        pr.appendChild(mk("p", "ksn-hint", "ثبّت كورهسطين على شاشتك الرئيسية عشان يفتح زي أي تطبيق."));
+        var b = mk("button", "ksn-btn", "تثبيت التطبيق"); b.type = "button"; b.id = "ksn-install";
+        b.addEventListener("click", function () {
+          var ev = dp; if (!ev) return; dp = null; paint();
+          try { ev.prompt(); } catch (e) {}
+        });
+        pr.appendChild(b);
+      } else {
+        pr.appendChild(mk("p", "ksn-hint", "على الآيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»."));
+      }
+      card.appendChild(pr); box.appendChild(card);
+    }
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); dp = e; paint(); });
+    window.addEventListener("appinstalled", function () { dp = null; paint(); });
+    paint();
+  })();
+
   /* ---- service worker update prompt ---- */
   if (!("serviceWorker" in navigator)) return;
   var toast = null;

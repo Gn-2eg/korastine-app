@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "live-v3-client-2026-12-05-notifications-v1";
+const CACHE = PREFIX + "live-v3-client-2026-12-05-pwa-offline-v1";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -12,16 +12,16 @@ const SHELL = [
   "./app.css?v=193",
   "./fonts.css?v=1",
   "./ks-extra.css?v=2",
-  "./ks-offline.js?v=1",
+  "./ks-offline.js?v=2",
   "./ks-prefs.js?v=2",
   "./offline.html",
   "./news.css?v=2",
   "./live.js?v=195",
   "./predict.js?v=137",
-  "./highlights.js?v=127",
+  "./highlights.js?v=128",
   "./lockers.js?v=99",
   "./news.js?v=4",
-  "./app.js?v=245",
+  "./app.js?v=246",
   "./mc.css?v=10",
   "./mc.js?v=18",
   "./manifest.webmanifest",
@@ -103,7 +103,13 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
-  if (/^(?:login(?:\/|$)|admin(?:\/|$)|privacy(?:\/|$)|terms(?:\/|$)|scores\/|matches\/|sitemap\.xml$)/.test(url.pathname.slice(ROOT.pathname.length))) return;
+  if (/^(?:login(?:\/|$)|admin(?:\/|$)|privacy(?:\/|$)|terms(?:\/|$)|scores\/|matches\/|sitemap\.xml$)/.test(url.pathname.slice(ROOT.pathname.length))) {
+    /* الصفحات دي دايمًا من الشبكة ومش بتتخزن؛ لو مفيش اتصال بس بنعرض صفحة "غير متصل" بدل خطأ المتصفح */
+    if (request.mode === "navigate") {
+      event.respondWith(fetch(request).catch(async () => (await (await caches.open(CACHE)).match(new URL("./offline.html", ROOT).href)) || Response.error()));
+    }
+    return;
+  }
   // Only content-addressed, immutable images survive shell-version changes.
   if (/^logos\/(?:mirror\/[a-f0-9]{24}\.(?:png|webp|jpg)|thumb-v2\/[a-f0-9]{24}\.webp)$/.test(url.pathname.slice(ROOT.pathname.length))&&!url.search) {
     event.respondWith((async()=>{
