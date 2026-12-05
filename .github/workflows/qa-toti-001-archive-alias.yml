@@ -1,0 +1,42 @@
+name: QA-TOTI-001 archive identity regression
+on:
+  push:
+    branches: ['qa/toti-001-archive-current-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check scripts/build-seo-preview.mjs
+      - run: node scripts/build-seo-preview.mjs --publish
+      - name: Verify both URLs, kickoff, archive and sitemap
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const old='8034aa00d998d424ca97cbd3',current='79b90c6e731065ffa1a8e353';
+          const route=id=>'/matches/'+id+'/';
+          const read=p=>fs.readFileSync(p,'utf8');
+          const a=read('matches/'+old+'/index.html'),b=read('matches/'+current+'/index.html');
+          assert.equal(a,b,'Legacy and canonical fixture content diverged');
+          assert.ok(b.includes('datetime="2026-12-06T17:00:00.000Z"'),'Wrong kickoff');
+          assert.ok(b.includes('href="https://korastine.de5.net'+route(current)+'"'),'Wrong canonical');
+          assert.ok(!b.includes('الموعد لم يُحدد'));
+          assert.equal(read('seo-preview/matches/'+old+'/index.html'),b);
+          const archive=read('scores/2026-12-06/index.html');
+          assert.equal(archive.split('href="'+route(current)+'"').length-1,1);
+          assert.ok(!archive.includes(route(old)));
+          const sitemap=read('sitemap.xml');
+          assert.ok(sitemap.includes(route(current)));
+          assert.ok(!sitemap.includes(route(old)));
+          console.log('QA_TOTI_001_PASS: equivalent pages, 19:00 Cairo, one canonical archive row and sitemap entry');
+          JS
+          git diff --exit-code -- live.js app.js predict.js mc.js sw.js
