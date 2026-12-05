@@ -20,7 +20,7 @@ const SHELL = [
   "./logos/as-roma.png",
   "./lg/egy-ora.svg",
   "./assets-brand.svg",
-  "./assets-crest.png",
+  "./assets-crest-logo.png",
   "./favicon-v3-32.png",
   "./favicon-v3-48.png",
   "./favicon-v3-192.png",
