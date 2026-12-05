@@ -1,9 +1,10 @@
 // Public page enrichment only. Winwin's timezone-less clock is not used to create or reschedule fixtures.
 const origin="https://www.winwin.com";
 const clean=s=>String(s??"").normalize("NFKD").replace(/\p{M}/gu,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const aliases=[["CR Belouizdad","CR Bélouizdad","شباب بلوزداد"],["AS Douanes","Douanes","الجمارك"]];
+const aliases=[["CR Belouizdad","CR Bélouizdad","شباب بلوزداد"],["AS Douanes","Douanes","الجمارك"],["Neom SC","نيوم"],["Al Kholood","الخلود"]];
 const team=s=>{const k=clean(s);return aliases.find(a=>a.some(x=>clean(x)===k))?.[0]??k};
-const compMap={1297:"caf.confed"};
+const compMap={1297:"caf.confed",2980:"ksa.1"};
+const verifiedFinal=e=>e?.ksRetained!==true&&e?.status?.type?.state==="post"&&e.status.type.completed===true&& !/CANCEL|POSTPON|ABANDON|FORFEIT|SUSPEND|UNVERIFIED/i.test(e.status.type.name||"");
 const id=x=>/^\d{1,18}$/.test(String(x??""));
 const valid=x=>typeof x==="string"&&x.trim().length>0&&x.length<=160&&!/[<>]/.test(x)&&!/^(unknown|tbd|غير محدد)$/i.test(x);
 function publicPath(value){
@@ -28,10 +29,10 @@ export function parseWinwinMatch(html,path){
  return found.length===1?found[0]:null;
 }
 export function matchWinwinEvent(events,comp,obs){
- if(!obs||comp!==obs.comp||!compMap[1297]||obs.source!=="winwin")return null;
+ if(!obs||comp!==obs.comp||!Object.values(compMap).includes(comp)||obs.source!=="winwin")return null;
  const hits=events.filter(e=>{
   const d=Date.parse(e.date),cs=e.competitions?.[0]?.competitors;
-  if(!id(e.id)||!Number.isFinite(d)||!Array.isArray(cs)||cs.length!==2||e.status?.type?.state!=="post"||e.status?.type?.completed!==true)return false;
+  if(!id(e.id)||!Number.isFinite(d)||!Array.isArray(cs)||cs.length!==2||!verifiedFinal(e))return false;
   const h=cs.find(c=>c.homeAway==="home"),a=cs.find(c=>c.homeAway==="away");
   if(!id(h?.team?.id)||!id(a?.team?.id)||h.team.id===a.team.id||!String(h.score??"").match(/^\d+$/)||!String(a.score??"").match(/^\d+$/))return false;
   // Conservative corroboration: same named pair, competition, final score and UTC day/clock.
@@ -45,7 +46,7 @@ export function matchWinwinEvent(events,comp,obs){
 }
 export function winwinPublicLinks(html){
  const state=parseWinwinState(html),p=state["page-info-/matches"];
- return [...new Set((Array.isArray(p?.structuredData)?p.structuredData:[]).filter(e=>e?.["@type"]==="SportsEvent"&&clean(e.organizer?.name)===clean("كأس الكونفيدرالية الإفريقية")).map(e=>publicPath(e.url)).filter(Boolean))].slice(0,8);
+ return [...new Set((Array.isArray(p?.structuredData)?p.structuredData:[]).filter(e=>e?.["@type"]==="SportsEvent"&&["كأس الكونفيدرالية الإفريقية","دوري روشن السعودي","الدوري السعودي"].some(n=>clean(e.organizer?.name)===clean(n))).map(e=>publicPath(e.url)).filter(Boolean))].slice(0,8);
 }
 
 export function applyWinwinChannel(e,ref){
