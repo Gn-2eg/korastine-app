@@ -29,10 +29,10 @@ const APP = {
   "default-src": ["'none'"],
   "script-src": ["'self'"],
   "script-src-attr": ["'none'"],
-  "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-  // The archive, match and about pages load the Cairo/Changa files we host
-  // ourselves, so same-origin fonts must stay allowed next to the app's CDN.
-  "font-src": ["'self'", "https://fonts.gstatic.com"],
+  "style-src": ["'self'", "'unsafe-inline'"],
+  // Cairo and Changa are served from this origin (fonts.css), so no page loads a
+  // third-party font and no external font host is allowed.
+  "font-src": ["'self'"],
   "img-src": [
     "'self'",
     "https://*.espncdn.com",
@@ -95,13 +95,14 @@ const LOGIN = {
   "frame-ancestors": ["'none'"]
 };
 
-// Command center: read-only console, same policy as login plus Google Fonts.
+// Command center: read-only console, same policy as login. Its fonts come from
+// ../fonts.css on this origin, so no external font host appears here either.
 const ADMIN = {
   "default-src": ["'none'"],
   "script-src": ["'self'"],
   "script-src-attr": ["'none'"],
-  "style-src": ["'self'", "https://fonts.googleapis.com"],
-  "font-src": ["https://fonts.gstatic.com"],
+  "style-src": ["'self'"],
+  "font-src": ["'self'"],
   "img-src": ["'self'", "data:"],
   "connect-src": ["'self'", "https://snzbpzsuezieumkgjhyq.supabase.co"],
   "manifest-src": ["'self'"],

@@ -153,8 +153,15 @@ assert.ok(about.includes(origin+"/about/")&&about.includes("م / جورج نبي
 await fs.mkdir(path.join(root,"about"),{recursive:true});
 await fs.writeFile(path.join(root,"about","index.html"),about);
 const home=await fs.readFile("index.html","utf8");
-await fs.writeFile(path.join(root,"index.html"),home);
 assert.match(home,/<a\b[^>]*href="scores\/"[^>]*>/,"homepage must link to scores index");
+// This copy sits one directory below the site root, so the homepage's relative
+// "fonts.css" would resolve to /seo-preview/fonts.css and the copy would render
+// in fallback fonts. Point that single link at the site root; everything else in
+// the copy stays exactly as the homepage ships it.
+const homeCopy=home.replace(/href="fonts\.css(\?[^"]*)?"/g,'href="/fonts.css$1"');
+assert.notEqual(homeCopy,home,"homepage must link the self-hosted fonts.css");
+assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(homeCopy),"preview copy must not request a third-party font");
+await fs.writeFile(path.join(root,"index.html"),homeCopy);
 if(publish){
  // Stage everything and refuse partial snapshots before touching published paths.
  assert.equal(partial,0,"Incomplete days: preserving previous published pages");
