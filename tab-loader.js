@@ -1,7 +1,7 @@
 /* Loads the tab scripts (predictions, highlights, dressing room) off the first-row critical path.
    Starts immediately when the URL already points at one of those tabs or when the user switches to one
-   (hashchange), otherwise after the load event, with a 3 s fallback after DOMContentLoaded so a slow
-   image never delays the tabs. Order is preserved (async=false), each script is injected once.
+   (hashchange), otherwise right after the first match row is painted, or at the load event, or after
+   3 s, whichever comes first. Order is preserved (async=false), each script is injected once.
    Same-origin external file, so it works under the CSP (script-src 'self', no inline scripts). */
 (function(){
   var list=["predict.js?v=135","highlights.js?v=126","lockers.js?v=99"],started=false;
@@ -16,4 +16,9 @@
   window.addEventListener("hashchange",onHash);
   window.addEventListener("load",go);
   setTimeout(go,3000);
+  // As soon as the first match row is painted the critical path is done: load the tab code then.
+  try{
+    var mo=new MutationObserver(function(){if(document.querySelector(".match-row")){mo.disconnect();go()}});
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+  }catch(_){}
 })();
