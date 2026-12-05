@@ -20,7 +20,7 @@ a{color:inherit;text-decoration:none}
 .thead{padding:16px 18px 12px}
 .trow{display:flex;align-items:flex-start;gap:8px}
 .brand{display:flex;align-items:center;gap:8px;min-width:0}
-.brand img{width:28px;height:28px;display:block}
+.brand img{height:28px;width:auto;display:block}
 .brand .bn{display:flex;flex-direction:column;font-weight:900;font-size:14px;line-height:1.15}
 .brand small{font-size:6.5px;letter-spacing:2px;color:var(--pgold);font-weight:800;margin-top:2px}
 .dots{margin-inline-start:auto;display:flex;gap:5px;direction:rtl;padding-top:6px}
