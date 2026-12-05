@@ -1,0 +1,35 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "ww-52ee88c3dcae441e135404c5",
+  "kind": "news",
+  "headline": "هدية أرسنال تعيد إبراهيم دياز إلى حسابات مدرب ريال مدريد",
+  "summary": "متابعة لأحدث مستجدات كرة القدم.",
+  "competition": null,
+  "teams": [
+    {
+      "id": "86",
+      "name": "ريال مدريد",
+      "name_en": "Real Madrid"
+    }
+  ],
+  "source": {
+    "name": "winwin",
+    "url": "https://www.winwin.com/الأخبار/هدية-أرسنال-تعيد-إبراهيم-دياز-إلى-حسابات-مدرب-ريال-مدريد"
+  },
+  "published_at": "2026-12-05T21:46:27.000Z",
+  "is_breaking": false,
+  "image": {
+    "thumb": "news/images/ww-52ee88c3dcae441e135404c5-graphic-480.webp",
+    "hero": "news/images/ww-52ee88c3dcae441e135404c5-graphic-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "متابعة لأحدث مستجدات كرة القدم."
+    }
+  ]
+}

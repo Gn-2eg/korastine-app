@@ -1,0 +1,29 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "ww-f23968a1ae144031dfa19aa1",
+  "kind": "news",
+  "headline": "عصام الحضري: أنا أفضل من ياسين بونو وشوبير يقترب منه!",
+  "summary": "متابعة لأحدث مستجدات كرة القدم.",
+  "competition": null,
+  "teams": [],
+  "source": {
+    "name": "winwin",
+    "url": "https://www.winwin.com/الأخبار/عصام-الحضري-أنا-أفضل-من-ياسين-بونو-وشوبير-يقترب-منه"
+  },
+  "published_at": "2026-12-05T21:42:56.000Z",
+  "is_breaking": false,
+  "image": {
+    "thumb": "news/images/ww-f23968a1ae144031dfa19aa1-graphic-480.webp",
+    "hero": "news/images/ww-f23968a1ae144031dfa19aa1-graphic-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "متابعة لأحدث مستجدات كرة القدم."
+    }
+  ]
+}
