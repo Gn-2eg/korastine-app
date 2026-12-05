@@ -1,0 +1,20 @@
+name: Stale calendar refresh QA
+on:
+  push:
+    branches: ['qa/stale-calendar-recovery-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check live.js && node scripts/qa-stale-future-refresh.mjs
+      - run: node scripts/qa-day-consistency.mjs && node scripts/qa-regional-stale-fallback.mjs && node scripts/qa-freshness-refresh-plan.mjs
+      - run: node scripts/qa-integrated-compact.mjs && node scripts/qa-full-calendar.mjs
