@@ -918,7 +918,7 @@
       base.subhead = txt(j && j.subhead, 240);
       base.body = j && j.body;
       paintArticle("ok", base, fallback);
-      try { document.title = base.headline + " | كهورسطين"; } catch (e) {}
+      try { document.title = base.headline + " | كورهسطين"; } catch (e) {}
     }).catch(function () {
       if (gen !== S.gen) return;
       paintArticle(fallback ? "partial" : "error", null, fallback);
