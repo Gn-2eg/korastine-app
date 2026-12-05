@@ -62,6 +62,47 @@ var KSMC = (function () {
     var comps=m.comp==="uefa.nations"?["uefa.nations.a","uefa.nations.b","uefa.nations.c","uefa.nations.d"]:[m.comp];
     return Promise.all(comps.map(function(comp){var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},5000);return fetch("provider-data/center."+comp+".json",{cache:"no-cache",signal:ctl.signal}).then(function(r){if(!r.ok)throw Error("unavailable");return r.json()}).then(function(d){return d.version===1&&d.competition===comp&&Array.isArray(d.matches)?d.matches:[]}).catch(function(){return []}).finally(function(){clearTimeout(tm)})})).then(function(rows){return chooseSavedCenter([].concat.apply([],rows),m)});
   }
+  // Same-origin, normalized supplementary match details, validated against the card identity.
+  function validSupplement(m,d){
+    if(!d||d.version!==1||d.competition!==m.comp||String(d.eventId)!==String(m.eid)||m.status!=="ft"||d.date!==m.date||d.hs!==m.hs||d.as!==m.as)return null;
+    var ids=new Set();
+    for(var side of ["home","away"]){
+      var s=d[side];if(!s||s.side!==side||String(s.teamId)!==String(m[side+"Id"])||!Array.isArray(s.players)||s.players.length<11||s.players.length>30)return null;
+      for(var p of s.players){
+        if(!p||!/^\d{1,18}$/.test(String(p.id))||ids.has(String(p.id))||typeof p.name!=="string"||!p.name.trim()||p.name.length>160||/[<>]/.test(p.name)||typeof p.starter!=="boolean"||p.rating!==null&&(!Number.isFinite(p.rating)||p.rating<=0||p.rating>10))return null;
+        ids.add(String(p.id));
+      }
+      if(s.players.filter(function(p){return p.starter}).length!==11)return null;
+    }
+    return d;
+  }
+  function fetchSupplement(m){
+    if(m.status!=="ft"||!/^\d{1,18}$/.test(String(m.eid||""))||!m.homeId||!m.awayId)return Promise.resolve(null);
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},3500);
+    return fetch("provider-data/match-details/"+m.eid+".json",{cache:"no-cache",signal:ctl.signal}).then(function(r){return r.ok?r.json():null}).then(function(d){return validSupplement(m,d)}).catch(function(){return null}).finally(function(){clearTimeout(tm)});
+  }
+  function supplementalPlayers(box,m,d,ratingsOnly){
+    var region=el("section","mc-player-center mc-supplement");region.setAttribute("aria-label",ratingsOnly?"تقييمات اللاعبين وإحصائياتهم":"تفاصيل التشكيلة");
+    if(!ratingsOnly&&d.metadata){var parts=[];if(d.metadata.venue)parts.push("الملعب: "+d.metadata.venue);if(d.metadata.referee)parts.push("الحكم: "+d.metadata.referee);if(parts.length)region.appendChild(el("p","mc-note",parts.join(" · ")))}
+    ["home","away"].forEach(function(side){
+      var data=d[side],section=el("section","mc-player-center");
+      section.appendChild(el("h3",null,m[side]));
+      if(!ratingsOnly&&/^\d(?:-\d){1,4}$/.test(data.formation||""))section.appendChild(el("p","mc-caption","الخطة: "+data.formation));
+      var players=data.players.slice();if(ratingsOnly)players=players.filter(function(p){return p.rating!==null}).sort(function(a,b){return b.rating-a.rating});
+      players.forEach(function(p){
+        var item=el("details","mc-player-detail"),head=el("summary","mc-player-summary");
+        head.appendChild(el("span","mc-player-no",String(p.number||"—")));head.appendChild(el("strong",null,p.name));head.appendChild(el("span","mc-caption",p.starter?"أساسي":"بديل"));
+        if(p.rating!==null)head.appendChild(el("span","mc-player-rating",p.rating.toFixed(1)));item.appendChild(head);
+        var bio=[p.role,p.nationality,Number.isFinite(p.age)?p.age+" سنة":null].filter(Boolean);if(bio.length)item.appendChild(el("p","mc-caption",bio.join(" · ")));
+        var groups=Array.isArray(p.stats)?p.stats.slice(0,16):[];
+        groups.forEach(function(g){if(!g||typeof g.title!=="string"||!Array.isArray(g.rows))return;item.appendChild(el("h4","mc-detail-stat-title",g.title));var grid=el("div","mc-player-stats");g.rows.slice(0,60).forEach(function(r){if(!r||typeof r.label!=="string"||typeof r.value!=="string")return;var cell=el("div");cell.appendChild(el("strong",null,r.value));cell.appendChild(el("span",null,r.label));grid.appendChild(cell)});item.appendChild(grid)});
+        if(!groups.length)item.appendChild(el("p","mc-note","لا توجد إحصائيات فردية مؤكدة لهذا اللاعب."));
+        section.appendChild(item);
+      });
+      if(players.length)region.appendChild(section);
+    });
+    box.appendChild(region);
+  }
   function getSummary(m, force) {
     if (!m.eid) return Promise.resolve({ none: true });
     var k = m.comp + ":" + m.eid, c = cache[k];
@@ -577,10 +618,11 @@ var KSMC = (function () {
       draw();
     }
 
-    var savedCenterPending=null;
+    var savedCenterPending=null,supplementPending=null;
+    function supplement(){return supplementPending||(supplementPending=fetchSupplement(m))}
     function ensure(k) {
       if (painted[k]) return; painted[k] = true;
-      if (k === "lineup") { if (window.KSLineup) window.KSLineup.render(m, panels[k]); else state(panels[k], "na", "التشكيلة غير متاحة حالياً."); return; }
+      if (k === "lineup") { if (window.KSLineup) window.KSLineup.render(m, panels[k]); else state(panels[k], "na", "التشكيلة غير متاحة حالياً."); supplement().then(function(d){if(d&&cur===m&&panels[k].isConnected){var holder=el("div","mc-supplement-host");panels[k].parentNode.insertBefore(holder,panels[k].nextSibling);holder.hidden=panels[k].hidden;supplementalPlayers(holder,m,d,false);var observer=new MutationObserver(function(){holder.hidden=panels[k].hidden;if(!holder.isConnected)observer.disconnect()});observer.observe(panels[k],{attributes:true,attributeFilter:["hidden"]});}}); return; }
       if(k==="h2h"){
         var box=panels[k];state(box,"load");
         function run(){state(box,"load");fetchH2H(m).then(function(r){if(cur===m&&box.isConnected)paintH2H(box,m,r)}).catch(function(){if(cur===m&&box.isConnected)state(box,"err","تعذر تحميل المواجهات السابقة.",run)})}
@@ -588,7 +630,7 @@ var KSMC = (function () {
       }
       if(k==="ratings"){
         var box=panels[k];state(box,"load");
-        fetchMatchRatings(m).then(function(r){if(cur!==m||!box.isConnected)return;if(!r){needData(k,paintRatings);return}
+        Promise.all([fetchMatchRatings(m),supplement()]).then(function(pair){if(cur!==m||!box.isConnected)return;var r=pair[0],extra=pair[1];if(extra&&[extra.home,extra.away].some(function(t){return t.players.some(function(p){return p.rating!==null})})){box.textContent="";supplementalPlayers(box,m,extra,true);return}if(!r){needData(k,paintRatings);return}
           box.textContent="";box.appendChild(el("p","mc-note","تقييمات اللاعبين"));
           [[m.home,r.homePlayers],[m.away,r.awayPlayers]].forEach(function(team){var sec=el("section","mc-player-center");sec.appendChild(el("h3",null,team[0]));team[1].filter(function(p){return p&&typeof p.name==="string"&&Number.isFinite(p.rating)&&p.rating>0&&p.rating<=10}).forEach(function(p){var row=el("div","mc-player-summary");row.appendChild(el("span","mc-caption",p.starter?"أساسي":"بديل"));row.appendChild(el("strong",null,p.name+(p.best?" · رجل المباراة":"")));row.appendChild(el("span","mc-green",p.rating.toFixed(1)));sec.appendChild(row)});box.appendChild(sec)});
         });return;
