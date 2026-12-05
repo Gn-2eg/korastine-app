@@ -69,6 +69,9 @@ try{
  console.log("WINWIN_PUBLIC_LISTING",JSON.stringify(report.listing));
  const paths=[];for(let i=0;i<2;i++)for(const [league,arr] of groups)if(arr[i])paths.push({league,path:arr[i]});
  const used=new Set(paths.map(x=>x.path));for(const path of advertised)if(!used.has(path)){used.add(path);paths.push({league:"public-link",path})}
+ // Explicit public match page verified from the search result and user screenshots.
+ const sample=new URL("/كرة-قدم/مباراة/نيوم-ضد-الخلود-2026-12-04",origin).pathname;
+ paths.unshift({league:"دوري روشن السعودي",path:sample});
  for(const {league,path} of paths.slice(0,12)){
   if(refused)break;
   const result={league,path};await new Promise(r=>setTimeout(r,1500));
@@ -80,6 +83,19 @@ try{
    result.id=m.id;result.leagueId=m.league?.id??null;result.status=m.status;
    const detail=publicMatchSummary(s,m.id);
    result.verifiedSummary=!!detail;
+   if(path===sample){
+    const board=JSON.parse(fs.readFileSync("scoreboards/20261204.json","utf8")).boards["ksa.1"];
+    const event=board.events.find(e=>String(e.id)==="401900863");
+    const teams=event?.competitions?.[0]?.competitors??[];
+    result.targetComparison={canonicalId:event?.id,canonicalKick:event?.date,canonicalTeams:teams.map(t=>({side:t.homeAway,name:t.team?.displayName,score:t.score})),sourceScore:[m.team1Score,m.team2Score],sourceClock:m.kickoffTime,sourceDay:m.date};
+    console.log("WINWIN_TARGET_COMPARISON",JSON.stringify(result.targetComparison));
+    if(detail){
+      const sections=detail.sections;
+      const countLineup=x=>{const formation=x?.formation;return {shape:describeSection(formation),coach:describeSection(x?.coach),substitutes:describeSection(x?.substitutes)}};
+      console.log("WINWIN_TARGET_LINEUPS",JSON.stringify({home:countLineup(sections.matchLineups?.team1Lineup),away:countLineup(sections.matchLineups?.team2Lineup)}));
+      console.log("WINWIN_TARGET_PLAYER_STATS",JSON.stringify(describeSection(sections.matchExtraDetails?.playerStats)));
+    }
+   }
    result.detailSections=Object.fromEntries(Object.entries(detail?.sections??{}).map(([k,v])=>[k,describeSection(v)]));
    console.log("WINWIN_VERIFIED_DETAIL",JSON.stringify({id:m.id,status:m.status,verified:!!detail,sections:result.detailSections}));
    result.identity={league:m.league?.name,home:m.team1?.name,away:m.team2?.name,day:m.date,clock:m.kickoffTime,stadium:m.stadium,channels:(m.matchChannels??[]).map(x=>x.name).filter(Boolean)};
@@ -96,6 +112,7 @@ try{
 report.refused=refused;
  // A green CI run alone is not evidence of source coverage.
  assert.ok(report.matches.some(x=>x.id!=null&&!x.error),"No verified public matches");
+ assert.ok(report.matches.some(x=>x.targetComparison&&x.verifiedSummary),"Completed target match summary not verified");
 report.summary={leagues:report.listing.length,listed:report.listing.reduce((a,b)=>a+b.matches,0),sampled:report.matches.length,verified:report.matches.filter(x=>x.id!=null&&!x.error).length};
 console.log("WINWIN_COVERAGE_SUMMARY",JSON.stringify({...report.summary,refused,error:report.error}));
 fs.writeFileSync("winwin-coverage-report.json",JSON.stringify(report,null,2)+"\n");
