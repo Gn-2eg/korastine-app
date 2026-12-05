@@ -126,7 +126,7 @@ The UI does not invent a headline, a source, a team or a time.
 | `from_team` | `{id?,name}` \| `null` | yes (may be null for free agents) | |
 | `to_team` | `{id?,name}` \| `null` | yes (may be null when the destination is unknown) | |
 | `fee_text` | string | no | ≤ 60 chars, as reported (`€70m`, `صفقة تبادل`, `مجانًا`). Never compute or convert it. |
-| `type` | `"permanent"` \| `"loan"` \| `"free"` \| `"undisclosed"` | no | shown as a small label |
+| `type` | `"permanent"` \| `"loan"` \| `"free"` \| `"undisclosed"` | no | shown as a small Arabic label: دائم / إعارة / مجاني / غير معلن. Any other value, or a missing one, shows «غير معلن»; the raw value is never printed |
 
 **قاعدة الرسمي والشائعة (hard rule).** `official` only when a club, the league, or the player himself announced it, and the announcement is the source you cite. Anything reported by media or an agent without a club/league/player announcement is `rumour`. The UI renders the two differently (green «رسمي» badge vs dashed gold «شائعة» badge, plus a legend line), and it never upgrades a rumour on its own. If the sourcing can't tell, use `rumour`; never `official`.
 

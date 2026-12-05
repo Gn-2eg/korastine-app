@@ -12,6 +12,13 @@
 
   var FEED_BASE = "news/feed/page-";
   var ART_BASE = "news/articles/";
+
+  /* نوع الانتقال في العقد إنجليزي (permanent/loan/free/undisclosed). الصفحة عربية، فمفيش قيمة خام تطلع للقارئ. */
+  var TRANSFER_TYPES = { permanent: "دائم", loan: "إعارة", free: "مجاني", undisclosed: "غير معلن" };
+  function transferTypeLabel(v) {
+    var k = String(v == null ? "" : v).trim().toLowerCase();
+    return TRANSFER_TYPES[k] || "غير معلن";
+  }
   var PAGE_SIZE_FALLBACK = 20;
   var MAX_SEARCH_PAGES = 5;
   var AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
@@ -128,7 +135,8 @@
         from: teamObj(t.from_team),
         to: teamObj(t.to_team),
         fee: txt(t.fee_text, 60),
-        type: txt(t.type, 24)
+        type: txt(t.type, 24),
+        typeLabel: transferTypeLabel(t.type)
       };
     }
     var teams = [];
@@ -799,7 +807,7 @@
       var box = el("div", "nw-a-tr");
       box.appendChild(badgesFor({ breaking: false, transfer: it.transfer }));
       box.appendChild(transferLine(it));
-      if (it.transfer.type) box.appendChild(el("span", "nw-tr-type", it.transfer.type));
+      if (it.transfer.type) box.appendChild(el("span", "nw-tr-type", it.transfer.typeLabel || transferTypeLabel(it.transfer.type)));
       wrap.appendChild(box);
     }
 
