@@ -16,7 +16,7 @@ const SHELL = [
   "./ks-prefs.js?v=2",
   "./offline.html",
   "./news.css?v=4",
-  "./live.js?v=195",
+  "./live.js?v=196",
   "./predict.js?v=137",
   "./highlights.js?v=128",
   "./lockers.js?v=99",
