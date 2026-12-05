@@ -84,7 +84,7 @@
 <link rel="preconnect" href="https://a.espncdn.com" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=1">
 
-<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=191" id="ks-app-style"><noscript><style>#featured{visibility:visible!important}#view-more[hidden]{display:block!important}</style></noscript>
+<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=191" id="ks-app-style"><link rel="stylesheet" href="ks-extra.css?v=1"><noscript><style>#featured{visibility:visible!important}#view-more[hidden]{display:block!important}</style></noscript>
 <style>
 .page-foot.ks-credit{--ks-credit-gold:#d4b36b;align-items:center;text-align:center;gap:5px}
 html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
@@ -174,6 +174,7 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
     </section>
     <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
       <div class="section-head"><h2 id="moreTitle">المزيد</h2></div><div id="moreRoot"></div>
+      <section id="ksNotifySettings" aria-label="الإشعارات والصوت"></section>
       <a class="ks-about-link" id="ksSeoSchedule" href="scores/"><span>أرشيف المباريات</span><span aria-hidden="true">‹</span></a>
       <a class="ks-about-link" href="about/"><span>عن كورهسطين ومؤسسها</span><span aria-hidden="true">‹</span></a>
     </section>
@@ -204,8 +205,10 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
   <nav aria-label="الروابط القانونية" style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;font-size:12px"><a href="privacy/" style="color:var(--text)">سياسة الخصوصية</a><a href="terms/" style="color:var(--text)">شروط الاستخدام</a></nav>
 </footer>
 
+<script src="ks-offline.js?v=1"></script>
 <script src="live.js?v=193"></script>
-<script src="app.js?v=240"></script>
+<script src="ks-prefs.js?v=1"></script>
+<script src="app.js?v=241"></script>
 <script type="module" src="login/favorites.js"></script>
 <script src="ui-init.js?v=1"></script>
 <script src="tab-loader.js?v=1"></script>

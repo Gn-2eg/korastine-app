@@ -234,6 +234,7 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
   document.addEventListener("click",unlockAudio,{passive:true});
   document.addEventListener("keydown",unlockAudio);
   function beep(){
+    var P=window.KSPREFS;if(P&&(!P.sound()||!P.goals()))return;
     try{if(!audio||audio.state!=="running")return;var o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=680;g.gain.value=.07;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.3);o.onended=function(){try{o.disconnect();g.disconnect()}catch(e){}}}catch(e){}
   }
   function goal(row,side){
@@ -249,6 +250,7 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
     row._ksGoalTimer=setTimeout(function(){row.classList.remove("ks-goal-h","ks-goal-a");if(g.parentNode)g.parentNode.removeChild(g);row._ksGoalTimer=null},4200);
   }
   function notify(txt){
+    var P=window.KSPREFS;if(P&&!P.goals())return;
     if(!("Notification" in window)||Notification.permission!=="granted")return;
     try{new Notification("كورهسطين",{body:txt})}catch(e){}
   }
@@ -278,12 +280,12 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
       if(ids)ids.forEach(function(id){if(seen.indexOf(id)<0)seen.push(id)});
       prev[key]={h:Math.max(p.h,m.hs),a:Math.max(p.a,m.as),actualH:m.hs,actualA:m.as,ids:ids,seen:seen,st:st,date:m.date};
       if(document.hidden||!(st==="live"||(st==="ft"&&p.st==="live")))return;
-      var row=visible[key],side=upH?"h":"a",k=m.home+"|"+m.away;
-      if(removed&&alerts[k])notify("تم تعديل النتيجة: "+m.home+" "+m.hs+" - "+m.as+" "+m.away);
+      var row=visible[key],side=upH?"h":"a",k=m.home+"|"+m.away,al=alerts[k]||(window.KSPREFS&&window.KSPREFS.teamAlert(m.home,m.away));
+      if(removed&&al)notify("تم تعديل النتيجة: "+m.home+" "+m.hs+" - "+m.as+" "+m.away);
       if(!(upH||upA))return;
       if(row)goal(row,side);
-      else if(alerts[k])beep();
-      if(alerts[k])notify(side==="h"?m.home+" "+m.hs+" - "+m.as+" "+m.away:m.away+" "+m.as+" - "+m.hs+" "+m.home);
+      else if(al)beep();
+      if(al)notify(side==="h"?m.home+" "+m.hs+" - "+m.as+" "+m.away:m.away+" "+m.as+" - "+m.hs+" "+m.home);
     });
     var cutoff=Date.now()-14*86400000;
     Object.keys(prev).forEach(function(k){if(prev[k].date<cutoff)delete prev[k];});
