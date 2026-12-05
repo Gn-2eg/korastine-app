@@ -20,7 +20,7 @@ try{for(const [engine,name,opts] of [[chromium,"chromium",{}],[webkit,"webkit",d
  });
  await p.goto("http://127.0.0.1:8767/admin/#/guardian360",{waitUntil:"domcontentloaded"});
  await p.locator('input[type=email]').waitFor();assert.equal(reads,0);
- async function login(){await p.locator('input[type=email]').fill("qa@example.invalid");await p.locator('input[type=password]').fill("synthetic");await p.locator('button[type=submit]').click()}
+ async function login(){await p.locator('input[type=email]').fill("qa@example.invalid");await p.locator('button[type=submit]').click();await p.locator('input[type=password]').fill("synthetic");await p.locator('button[type=submit]').click()}
  await login();await p.getByText("تعذر الدخول أو الحساب ليس مشرفًا",{exact:true}).waitFor();assert.equal(reads,0);
  role="admin";await login();await p.getByText("KS-QA-EXAMPLE",{exact:true}).waitFor();assert.equal(reads,3);
  assert.equal(await p.evaluate(()=>Object.values(localStorage).some(v=>v.includes("synthetic-qa-token"))),false);
