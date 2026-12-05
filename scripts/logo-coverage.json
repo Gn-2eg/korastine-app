@@ -1,20 +1,7 @@
 {
-  "teams": 637,
-  "covered": 634,
-  "unresolved": [
-    {
-      "id": "usa.1:131556",
-      "name": "TBD Home"
-    },
-    {
-      "id": "usa.1:131554",
-      "name": "TBD Away"
-    },
-    {
-      "id": "caf.confed:131556",
-      "name": "TBD Home"
-    }
-  ],
+  "teams": 636,
+  "covered": 636,
+  "unresolved": [],
   "failed": [
     {
       "url": "https://a.espncdn.com/i/teamlogos/soccer/500/635.png",
