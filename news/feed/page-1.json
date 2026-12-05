@@ -1,10 +1,38 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T22:21:34.747Z",
+  "generated_at": "2026-12-05T22:30:24.179Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 2,
   "items": [
+    {
+      "id": "ww-cba1b44e52e84e26dd1208c2",
+      "kind": "news",
+      "headline": "ملخص وأهداف مباراة برشلونة وسيلتا فيغو في الدوري الإسباني",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [
+        {
+          "id": "83",
+          "name": "برشلونة",
+          "name_en": "Barcelona"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/ملخص-وأهداف-مباراة-برشلونة-وسيلتا-فيغو-في-الدوري-الإسباني"
+      },
+      "published_at": "2026-12-05T22:04:48.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-cba1b44e52e84e26dd1208c2-graphic-480.webp",
+        "hero": "news/images/ww-cba1b44e52e84e26dd1208c2-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
     {
       "id": "ww-52ee88c3dcae441e135404c5",
       "kind": "news",
@@ -47,12 +75,12 @@
       "published_at": "2026-12-05T21:46:12.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-480.webp",
-        "hero": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-960.webp",
+        "thumb": "news/images/ww-d5f987f000ebc3bbb3a2e689-photo-480.webp",
+        "hero": "news/images/ww-d5f987f000ebc3bbb3a2e689-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "المغرب الفاسي أمام أولمبيك آسفي في يناير 2024 — صورة أرشيفية",
+        "credit": "KSKB1935 · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized"
       }
     },
     {
@@ -113,12 +141,12 @@
       "published_at": "2026-12-05T17:33:52.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-2b01d82ea08af36a6175cc8a-graphic-480.webp",
-        "hero": "news/images/ww-2b01d82ea08af36a6175cc8a-graphic-960.webp",
+        "thumb": "news/images/ww-2b01d82ea08af36a6175cc8a-photo-480.webp",
+        "hero": "news/images/ww-2b01d82ea08af36a6175cc8a-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "بشير بلومي في الإحماء في أكتوبر 2026 — صورة أرشيفية",
+        "credit": "Timmy96 · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized"
       }
     },
     {
@@ -157,12 +185,12 @@
       "published_at": "2026-12-05T16:51:26.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-34567a9564c4d6444765f444-graphic-480.webp",
-        "hero": "news/images/ww-34567a9564c4d6444765f444-graphic-960.webp",
+        "thumb": "news/images/ww-34567a9564c4d6444765f444-photo-480.webp",
+        "hero": "news/images/ww-34567a9564c4d6444765f444-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "أكاديمية أسباير في قطر عام 2020 — صورة أرشيفية للمشروع المرجعي",
+        "credit": "km2bp @ Mapillary.com · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       }
     },
     {
@@ -237,12 +265,12 @@
       "published_at": "2026-12-05T16:30:46.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-033e2837c644263067cd87ee-graphic-480.webp",
-        "hero": "news/images/ww-033e2837c644263067cd87ee-graphic-960.webp",
+        "thumb": "news/images/ww-033e2837c644263067cd87ee-photo-480.webp",
+        "hero": "news/images/ww-033e2837c644263067cd87ee-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "ملعب عمان الدولي خلال مباراة الأردن والكويت في سبتمبر 2024 — صورة أرشيفية",
+        "credit": "GhaziTwaissi · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized"
       }
     },
     {
@@ -487,12 +515,12 @@
       "published_at": "2026-12-04T19:12:32.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-480.webp",
-        "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-960.webp",
+        "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-480.webp",
+        "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "منتخب السنغال الأول في يونيو 2026 — صورة أرشيفية وليست للناشئين",
+        "credit": "Bryan Berlin / WikiPortraits · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       }
     },
     {
@@ -515,64 +543,6 @@
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
         "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "upamecano-transfer-reports-20261204",
-      "kind": "transfer",
-      "headline": "تقارير تربط أوباميكانو باهتمام ريال مدريد وبرشلونة وليفربول",
-      "summary": "تقرير إعلامي يتحدث عن اهتمام أندية أوروبية بمدافع بايرن ميونخ دون إعلان رسمي عن انتقال.",
-      "competition": {
-        "id": "ger.1",
-        "name": "الدوري الألماني"
-      },
-      "teams": [
-        {
-          "id": "132",
-          "name": "بايرن ميونخ",
-          "name_en": "Bayern Munich"
-        },
-        {
-          "id": "86",
-          "name": "ريال مدريد",
-          "name_en": "Real Madrid"
-        },
-        {
-          "id": "83",
-          "name": "برشلونة",
-          "name_en": "Barcelona"
-        },
-        {
-          "id": "364",
-          "name": "ليفربول",
-          "name_en": "Liverpool"
-        }
-      ],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/ريال-مدريد-ينافس-برشلونة-وليفربول-على-ضم-نجم-بايرن-ميونخ"
-      },
-      "transfer": {
-        "status": "rumour",
-        "player": {
-          "name": "دايو أوباميكانو"
-        },
-        "from_team": {
-          "id": "132",
-          "name": "بايرن ميونخ"
-        },
-        "to_team": null,
-        "type": "undisclosed"
-      },
-      "published_at": "2026-12-03T22:19:16.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/upamecano-transfer-reports-20261204-photo-480.webp",
-        "hero": "news/images/upamecano-transfer-reports-20261204-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "دايو أوباميكانو مع فرنسا في 30 يونيو 2026 — صورة أرشيفية",
-        "credit": "Bryan Berlin · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       }
     }
   ]
