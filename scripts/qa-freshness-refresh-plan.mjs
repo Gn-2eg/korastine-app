@@ -12,10 +12,10 @@ const early=run(day=>data(day,now-20*min),regional(now-30*min));
 assert.deepEqual([...new Set(early.boards.map(b=>b.key.split("|")[0]))],["20261204"]);
 assert.equal(early.boards.length,30);assert.equal(early.regional.length,7);
 const yesterdayNow=Date.parse("2026-12-05T02:00:00Z");
-const crossMidnight=planFreshness({now:yesterdayNow,readBoard:day=>data(day,yesterdayNow-20*min),regional:regional(yesterdayNow-29*min)});
+const crossMidnight=planFreshness({now:yesterdayNow,readBoard:day=>data(day,yesterdayNow-20*min),regional:regional(yesterdayNow-19*min)});
 assert.deepEqual([...new Set(crossMidnight.boards.map(b=>b.key.split("|")[0]))],["20261204","20261205"]);
 assert.equal(crossMidnight.regional.length,0);
-assert.equal(run(day=>data(day,now-19*min),regional(now-29*min)).needed,false);
+assert.equal(run(day=>data(day,now-19*min),regional(now-19*min)).needed,false);
 const future=run(day=>data(day,day==="20261220"?now-5*hr:now-5*min));assert.equal(future.boards.length,30);assert.ok(future.boards.every(b=>b.reason==="future_due"));
 const partial=run(day=>{const x=data(day);if(day==="20261204")delete x.boards["eng.1"];return x});assert.deepEqual(partial.boards,[{key:"20261204|eng.1",reason:"missing_or_invalid"}]);
 const old=run(day=>data(day,day==="20261201"?Date.parse("2026-12-01T12:00:00Z"):now-5*min));assert.equal(old.boards.length,30);assert.ok(old.boards.every(b=>b.reason==="historical_coverage_due"));
@@ -38,3 +38,14 @@ assert.equal(fresh("20261201",Date.parse("2026-12-02T06:00:00Z"),now),true);
 assert.equal(fresh("20261201",Date.parse("2026-12-01T12:00:00Z"),now),false);
 assert.equal(fresh("20261204",now+10*min,now),false);
 console.log("COVERAGE_AGE_AND_TARGET_VERIFICATION_PASS");
+
+// Prediction eligibility expires at 45 minutes even on tomorrow's fixtures.
+const upcoming={date:"2026-12-05T15:00:00Z",status:{type:{state:"pre",name:"STATUS_SCHEDULED"}}};
+const tomorrow=run(day=>{const x=data(day,now-20*min);if(day==="20261205")x.boards["eng.1"].events=[upcoming];return x},regional(now-20*min));
+assert.ok(tomorrow.boards.some(x=>x.key==="20261205|eng.1"));
+assert.equal(tomorrow.regional.length,7);
+const notDue=run(day=>{const x=data(day,now-19*min);if(day==="20261205")x.boards["eng.1"].events=[upcoming];return x},regional(now-19*min));
+assert.equal(notDue.needed,false);
+const cancelled=run(day=>{const x=data(day,now-20*min);if(day==="20261205")x.boards["eng.1"].events=[{...upcoming,status:{type:{state:"pre",name:"STATUS_CANCELLED"}}}];return x});
+assert.ok(!cancelled.boards.some(x=>x.key==="20261205|eng.1"));
+console.log("PREDICTION_FUTURE_LEAD_TIME_PASS");
