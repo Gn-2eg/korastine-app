@@ -18,6 +18,8 @@ on:
     paths:
       - 'news/feed/**'
       - 'news/articles/**'
+      - 'scripts/build-news-covers.py'
+      - '.github/workflows/news-covers.yml'
 
 permissions:
   contents: write
