@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +59,10 @@ jobs:
         run: |
           set -eu
           base="$(cat /tmp/news-publication/news-base)"
-          test "$base" = "$(git rev-parse HEAD)"
+          if test "$base" != "$(git rev-parse HEAD)"; then
+            echo "Repository advanced while building; preserve publication and retry at next run"
+            exit 0
+          fi
           patch=/tmp/news-publication/news.patch
           test -s "$patch" || exit 0
           git apply --check "$patch"
