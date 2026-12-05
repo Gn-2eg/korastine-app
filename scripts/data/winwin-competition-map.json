@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-12-05",
+  "inventoryRun": 47482161631,
+  "competitions": [
+    {
+      "competition": "uefa.champions",
+      "name": "دوري أبطال أوروبا",
+      "path": "/كرة-قدم/الدوريات/دوري-أبطال-أوروبا",
+      "evidence": "directory"
+    },
+    {
+      "competition": "eng.1",
+      "name": "الدوري الإنجليزي الممتاز",
+      "path": "/كرة-قدم/الدوريات/الدوري-الإنجليزي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "egy",
+      "name": "الدوري المصري الممتاز",
+      "path": "/كرة-قدم/الدوريات/الدوري-المصري",
+      "evidence": "directory"
+    },
+    {
+      "competition": "egycup",
+      "name": "كأس مصر",
+      "path": "/كرة-قدم/الدوريات/كأس-مصر",
+      "evidence": "directory"
+    },
+    {
+      "competition": "egylc",
+      "name": "كأس الرابطة المصرية",
+      "path": null,
+      "evidence": "unverified"
+    },
+    {
+      "competition": "egysuper",
+      "name": "كأس السوبر المصري",
+      "path": "/كرة-قدم/الدوريات/كأس-السوبر-المصري",
+      "evidence": "directory"
+    },
+    {
+      "competition": "ksa.1",
+      "name": "دوري روشن السعودي",
+      "path": "/كرة-قدم/الدوريات/الدوري-السعودي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "ksa.kings.cup",
+      "name": "كأس خادم الحرمين الشريفين",
+      "path": "/كرة-قدم/الدوريات/كأس-خادم-الحرمين-الشريفين",
+      "evidence": "directory"
+    },
+    {
+      "competition": "esp.1",
+      "name": "الدوري الإسباني",
+      "path": "/كرة-قدم/الدوريات/الدوري-الإسباني",
+      "evidence": "directory"
+    },
+    {
+      "competition": "ita.1",
+      "name": "الدوري الإيطالي",
+      "path": "/كرة-قدم/الدوريات/الدوري-الإيطالي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "ger.1",
+      "name": "الدوري الألماني",
+      "path": "/كرة-قدم/الدوريات/الدوري-الألماني",
+      "evidence": "directory"
+    },
+    {
+      "competition": "fra.1",
+      "name": "الدوري الفرنسي",
+      "path": "/كرة-قدم/الدوريات/الدوري-الفرنسي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "tur.1",
+      "name": "الدوري التركي الممتاز",
+      "path": "/كرة-قدم/الدوريات/دوري-السوبر-التركي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "uefa.europa",
+      "name": "الدوري الأوروبي",
+      "path": "/كرة-قدم/الدوريات/الدوري-الأوروبي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "uefa.europa.conf",
+      "name": "دوري المؤتمر الأوروبي",
+      "path": "/كرة-قدم/الدوريات/دوري-المؤتمر-الأوروبي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "caf.champions",
+      "name": "دوري أبطال أفريقيا",
+      "path": "/كرة-قدم/الدوريات/دوري-أبطال-إفريقيا",
+      "evidence": "directory"
+    },
+    {
+      "competition": "caf.confed",
+      "name": "كأس الكونفدرالية الأفريقية",
+      "path": "/كرة-قدم/الدوريات/كأس-الاتحاد-الإفريقي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "caf.supercup",
+      "name": "كأس السوبر الأفريقي",
+      "path": "/كرة-قدم/الدوريات/كأس-السوبر-الإفريقي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "afc.champions",
+      "name": "دوري أبطال آسيا للنخبة",
+      "path": "/كرة-قدم/الدوريات/دوري-أبطال-آسيا-للنخبة",
+      "evidence": "directory"
+    },
+    {
+      "competition": "fifa.world",
+      "name": "كأس العالم",
+      "path": "/كرة-قدم/الدوريات/كأس-العالم",
+      "evidence": "directory"
+    },
+    {
+      "competition": "fifa.worldq.caf",
+      "name": "تصفيات كأس العالم - أفريقيا",
+      "path": "/كرة-قدم/الدوريات/تصفيات-أفريقيا-لكأس-العالم",
+      "evidence": "directory"
+    },
+    {
+      "competition": "fifa.worldq.uefa",
+      "name": "تصفيات كأس العالم - أوروبا",
+      "path": "/كرة-قدم/الدوريات/تصفيات-أوروبا-لكأس-العالم",
+      "evidence": "directory"
+    },
+    {
+      "competition": "fifa.worldq.afc",
+      "name": "تصفيات كأس العالم - آسيا",
+      "path": "/كرة-قدم/الدوريات/تصفيات-آسيا-لكأس-العالم",
+      "evidence": "directory"
+    },
+    {
+      "competition": "fifa.worldq.conmebol",
+      "name": "تصفيات كأس العالم - أمريكا الجنوبية",
+      "path": null,
+      "evidence": "unverified"
+    },
+    {
+      "competition": "caf.nations",
+      "name": "كأس الأمم الأفريقية",
+      "path": null,
+      "evidence": "unverified"
+    },
+    {
+      "competition": "uefa.euro",
+      "name": "كأس الأمم الأوروبية",
+      "path": "/كرة-قدم/الدوريات/كأس-أمم-أوروبا",
+      "evidence": "directory"
+    },
+    {
+      "competition": "conmebol.america",
+      "name": "كوبا أمريكا",
+      "path": "/كرة-قدم/الدوريات/كوبا-أمريكا",
+      "evidence": "directory"
+    },
+    {
+      "competition": "afc.asian.cup",
+      "name": "كأس آسيا",
+      "path": "/كرة-قدم/الدوريات/كأس-آسيا",
+      "evidence": "directory"
+    },
+    {
+      "competition": "arab.cup",
+      "name": "كأس العرب",
+      "path": null,
+      "evidence": "unverified"
+    },
+    {
+      "competition": "uefa.nations",
+      "name": "دوري الأمم الأوروبية",
+      "path": "/كرة-قدم/الدوريات/دوري-الأمم-الأوروبية",
+      "evidence": "directory"
+    },
+    {
+      "competition": "fifa.friendly",
+      "name": "مباريات دولية ودية",
+      "path": "/كرة-قدم/الدوريات/مباريات-ودية",
+      "evidence": "directory"
+    },
+    {
+      "competition": "eng.fa",
+      "name": "كأس الاتحاد الإنجليزي",
+      "path": "/كرة-قدم/الدوريات/كأس-الاتحاد-الإنجليزي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "eng.league_cup",
+      "name": "كأس الرابطة الإنجليزية",
+      "path": "/كرة-قدم/الدوريات/كأس-رابطة-الأندية-الإنجليزية",
+      "evidence": "directory-reviewed-alias"
+    },
+    {
+      "competition": "esp.copa_del_rey",
+      "name": "كأس ملك إسبانيا",
+      "path": "/كرة-قدم/الدوريات/كأس-ملك-إسبانيا",
+      "evidence": "directory"
+    },
+    {
+      "competition": "ita.coppa_italia",
+      "name": "كأس إيطاليا",
+      "path": null,
+      "evidence": "unverified"
+    },
+    {
+      "competition": "uae",
+      "name": "الدوري الإماراتي",
+      "path": "/كرة-قدم/الدوريات/الدوري-الإماراتي",
+      "evidence": "directory"
+    },
+    {
+      "competition": "usa.1",
+      "name": "الدوري الأمريكي",
+      "path": "/كرة-قدم/الدوريات/الدوري-الأمريكي",
+      "evidence": "directory"
+    }
+  ]
+}
