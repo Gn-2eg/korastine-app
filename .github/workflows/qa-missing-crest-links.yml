@@ -1,0 +1,23 @@
+name: Missing crest link acceptance
+on:
+  push:
+    branches: ['qa/missing-crest-links-2026-12-06']
+    paths: ['live.js','scripts/qa-missing-crest-links.mjs','.github/workflows/qa-missing-crest-links.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check live.js
+          node scripts/qa-missing-crest-links.mjs
+          node scripts/qa-approved-logos.mjs
+          node scripts/qa-favorite-logos.mjs
