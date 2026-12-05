@@ -1,0 +1,23 @@
+name: Winwin public metadata coverage
+on:
+  push:
+    branches: ['qa/winwin-coverage-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check scripts/qa-winwin-coverage.mjs && node scripts/qa-winwin-coverage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winwin-coverage-report
+          path: winwin-coverage-report.json
