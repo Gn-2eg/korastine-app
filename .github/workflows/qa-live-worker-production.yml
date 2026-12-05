@@ -1,0 +1,33 @@
+name: Live Worker production verification
+on:
+  push:
+    branches: ['qa/live-worker-cadence-2026-12-05']
+    paths: ['.github/workflows/qa-live-worker-production.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const root='https://korastine-data-api-preview.gn-acc.workers.dev',core='https://korastine-scoreboard-pilot.gn-acc.workers.dev';
+          const day=new Date().toISOString().slice(0,10).replaceAll('-','');
+          const headers={Origin:'https://korastine.de5.net'};
+          async function get(u){const r=await fetch(u,{headers,signal:AbortSignal.timeout(12000)});assert.equal(r.status,200,u);assert.equal(r.headers.get('access-control-allow-origin'),headers.Origin);return r.json()}
+          const [a,b]=await Promise.all([get(root+'/health'),get(core+'/health')]);assert.equal(a.version,'normalized-preview-2-cadence');assert.equal(b.version,'adaptive-pilot-2-cadence');console.log('PRODUCTION_WORKERS_PASS',a.version,b.version);
+          let active=null;
+          for(const c of ['eng.1','esp.1','ita.1','ger.1','tur.1','caf.champions']){
+           const v=await get(root+'/v3/scoreboard/'+c+'?day='+day);assert.equal(v.version,3);assert.equal(v.competition,c);assert.equal(v.day,day);assert.ok(Number.isFinite(v.fetchedAt));assert.ok(Array.isArray(v.matches));console.log('BOARD',JSON.stringify({comp:c,rows:v.matches.length,active:v.matches.filter(m=>m.status==='live').length,cacheMs:v.cacheMs,stale:v.stale,age:Date.now()-v.fetchedAt}));
+           if(v.matches.some(m=>m.status==='live')&&!v.stale){assert.equal(v.cacheMs,4000);active={c,v};break}
+           await new Promise(r=>setTimeout(r,1200));
+          }
+          const c=active?.c||'eng.1',legacy=await get(root+'/v2/scoreboard/'+c+'?day='+day);assert.equal(legacy.version,2);assert.ok([10000,20000,60000,180000].includes(legacy.cacheMs));console.log('LEGACY_PASS',JSON.stringify({comp:c,cacheMs:legacy.cacheMs,rows:legacy.matches.length}));
+          if(active){const samples=[active.v.fetchedAt];for(let i=0;i<3;i++){await new Promise(r=>setTimeout(r,4500));const v=await get(root+'/v3/scoreboard/'+c+'?day='+day);assert.ok(v.fetchedAt>=samples.at(-1));samples.push(v.fetchedAt);console.log('LIVE_SAMPLE',JSON.stringify({comp:c,fetchedAt:v.fetchedAt,cacheMs:v.cacheMs,stale:v.stale,live:v.matches.filter(m=>m.status==='live').map(m=>({id:m.id,clock:m.clock,hs:m.homeScore,as:m.awayScore}))}));}assert.ok(samples.some(x=>x>samples[0]),'No new observation');console.log('LIVE_OBSERVATION_PASS',JSON.stringify({samples,intervals:samples.slice(1).map((x,i)=>x-samples[i])}));}else console.log('LIVE_OBSERVATION_NOT_AVAILABLE');
+          const res=await fetch('https://korastine.de5.net/',{signal:AbortSignal.timeout(10000)});assert.equal(res.status,200);const html=await res.text();const link=html.match(/live\.js\?v=\d+/)?.[0];assert.ok(link);const js=await fetch('https://korastine.de5.net/'+link,{signal:AbortSignal.timeout(10000)}).then(r=>r.text());assert.ok(js.includes('KSReconcileLive'));assert.ok(js.includes('4000'));console.log('PRODUCTION_SITE_CODE_PASS',link);
+          JS
