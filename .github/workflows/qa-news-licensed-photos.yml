@@ -1,0 +1,45 @@
+name: Licensed news photos QA
+on:
+  push:
+    branches: ['qa/news-local-licensed-images-2026-12-05']
+    paths: ['.github/workflows/qa-news-licensed-photos.yml']
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - run: python scripts/news/build-licensed-images.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licensed-news-data
+          path: news/
+          if-no-files-found: error
+  materialize:
+    needs: images
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: licensed-news-data
+          path: news/
+      - name: Commit tested local images only on QA branch
+        run: |
+          test "$GITHUB_REF_NAME" = 'qa/news-local-licensed-images-2026-12-05'
+          git add news/feed/page-1.json news/articles/stuttgart-el-khannouss-role-20261205.json news/articles/upamecano-transfer-reports-20261204.json news/images/
+          git diff --cached --name-only
+          git config user.name 'korastine-qa'
+          git config user.email 'actions@users.noreply.github.com'
+          git diff --cached --quiet || git commit -m 'QA: materialize verified licensed archival news photos'
+          git push origin HEAD:"$GITHUB_REF_NAME"
