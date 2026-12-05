@@ -1,0 +1,71 @@
+name: Remaining data acceptance gates
+on:
+  push:
+    branches: ['qa/remaining-data-gates-2026-12-05']
+    paths: ['.github/workflows/qa-remaining-data-gates.yml']
+permissions:
+  contents: read
+jobs:
+  xp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: qa-test-only
+          POSTGRES_DB: qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: PGPASSWORD=qa-test-only psql -h 127.0.0.1 -U postgres -d qa -f scripts/qa-independent-cron-positive-xp.sql
+  news:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/news/build-editorial-feed.mjs
+      - run: node scripts/news/discover-public-news.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-feed-and-review-queue
+          path: |
+            news/
+            qa-output/
+          if-no-files-found: error
+  logos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const root='https://korastine.de5.net/',r=await fetch(root+'tables.json',{cache:'no-store'});assert.ok(r.ok);
+          const rows=(await r.json()).leagues.egy.standings.flatMap(g=>g.rows);
+          for(const [team,path] of [['Future FC','logos/modern-sport.png'],['Masr','logos/zed-fc.png']]){
+            assert.equal(rows.find(x=>x.team===team)?.logo,path);
+            const res=await fetch(root+path);assert.ok(res.ok);
+            const b=Buffer.from(await res.arrayBuffer());assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.ok(b.readUInt32BE(16)>=24&&b.readUInt32BE(20)>=24);
+            console.log('PRODUCTION_TABLE_LOGO_PASS',team,path,b.length);
+          }
+          JS
