@@ -4,7 +4,7 @@ on:
     - cron: '23,53 * * * *'
   workflow_dispatch:
   push:
-    branches: ['qa/news-photo-completion-2026-12-06']
+    branches: ['qa/news-related-photos-2026-12-06']
     paths: ['.github/workflows/news-auto-publish.yml']
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/news-photo-completion-2026-12-06'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/news-related-photos-2026-12-06'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

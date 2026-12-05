@@ -1,0 +1,35 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "ww-cba1b44e52e84e26dd1208c2",
+  "kind": "news",
+  "headline": "ملخص وأهداف مباراة برشلونة وسيلتا فيغو في الدوري الإسباني",
+  "summary": "متابعة لأحدث مستجدات كرة القدم.",
+  "competition": null,
+  "teams": [
+    {
+      "id": "83",
+      "name": "برشلونة",
+      "name_en": "Barcelona"
+    }
+  ],
+  "source": {
+    "name": "winwin",
+    "url": "https://www.winwin.com/الأخبار/ملخص-وأهداف-مباراة-برشلونة-وسيلتا-فيغو-في-الدوري-الإسباني"
+  },
+  "published_at": "2026-12-05T22:04:48.000Z",
+  "is_breaking": false,
+  "image": {
+    "thumb": "news/images/ww-cba1b44e52e84e26dd1208c2-graphic-480.webp",
+    "hero": "news/images/ww-cba1b44e52e84e26dd1208c2-graphic-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "متابعة لأحدث مستجدات كرة القدم."
+    }
+  ]
+}
