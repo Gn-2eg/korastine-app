@@ -1182,3 +1182,22 @@ html[data-theme="light"] img[src$="lg/6-caf.nations.webp"]{
   .dash-scorers td.d-team:nth-child(2) span{max-width:calc(100% - 24px)}
   .dash-scorers td.d-pts{white-space:nowrap;font-variant-numeric:tabular-nums}
 }
+
+/* v194: crest legibility plates.
+   Audit batches D and E: crests whose own ink measured under 1.5:1 against the theme surface.
+   A plate behind the mark, keyed on the crest the app actually resolves. Every other crest is untouched.
+   Batch D (16 crests) needs a light plate on the dark surface; batch E (11 crests) a dark plate on the light one. */
+html:not([data-theme="light"]) img:is(
+ [src*="d437433e62c38b3dd6bee500"],[src*="f66f956414b0fd99df6a7e29"],[src*="approved-eng.fa-20771"],
+ [src*="teamlogos/soccer/500/318.png"],[src*="teamlogos/countries/500/aia.png"],[src*="teamlogos/countries/500/brb.png"],
+ [src*="99718f00dfc5a13558d571df"],[src*="teamlogos/countries/500/bvr.png"],[src*="teamlogos/countries/500/cay.png"],
+ [src*="9aad83bb4ad74a9fff4ee251"],[src*="teamlogos/soccer/500/11678.png"],[src*="teamlogos/soccer/500/10529.png"],
+ [src*="6c190f73f8913b8d0c040e57"],[src*="teamlogos/soccer/500/119.png"],[src*="c685db9a8d743becce59cde0"],
+ [src*="a1ea4f53629ee3849d72d928"]
+){background:#f4f8fa;border-radius:50%;padding:2px;box-sizing:border-box}
+html[data-theme="light"] img:is(
+ [src*="801cfd81f4810683040858ff"],[src*="e78cddf9004d90343cc592f4"],[src*="caf-shooting-stars-sc"],
+ [src*="15-kidderminster-harriers"],[src*="bdb368111c1b51415d2b3279"],[src*="approved-eng.fa-4489"],
+ [src*="570652ecb0ade2908cdc1d79"],[src*="17-plymouth-parkway"],[src*="3185ceded9ad221444f357f8"],
+ [src*="teamlogos/countries/500/vir.png"],[src*="teamlogos/soccer/500/10525.png"]
+){background:#0e1822;border-radius:50%;padding:2px;box-sizing:border-box}
