@@ -307,7 +307,7 @@ GitHub Pages يضيفها لكل ملف. الموقع لا يستخدم كوكي
 
 انحرافان في الإعداد الحقيقي، وكلاهما خارج المستودع ولم ألمسه:
 
-1. قاعدة الأصول الثابتة ذات الإصدار (سنة كاملة) لا تعمل: `/logos/mirror/<hash>.png` و`/logos/thumb-v2/<hash>.webp` يعودان بـ`cache-control: max-age=600` (قيمة الأصل) لا بقيمة سنة، و`/app.js?v=239` و`/app.css?v=189` يعودان `cf-cache-status: DYNAMIC` أي بلا تخزين على الحافة. الفحص: `curl -sSI <url> | grep -i 'cache-control\|cf-cache-status'`. والمطلوب أن يحتفظ تعبير القاعدة بشرط `http.request.uri.query contains "v="` وبسابقي `/logos/`.
+1. قاعدة الأصول الثابتة ذات الإصدار (سنة كاملة) لا تعمل: `/logos/mirror/<hash>.png` و`/logos/thumb-v2/<hash>.webp` يعودان بـ`cache-control: max-age=600` (قيمة الأصل) لا بقيمة سنة، و`/app.js?v=239` و`/app.css?v=189` يعودان `cf-cache-status: DYNAMIC` أي بلا تخزين على الحافة. الفحص: `curl -sSI <url> | grep -iE 'cache-control|cf-cache-status'`. والمطلوب أن يحتفظ تعبير القاعدة بشرط `http.request.uri.query contains "v="` وبسابقي `/logos/`.
 2. ترويسة `cache-control: no-cache, must-revalidate` تقع على `.js` و`.css` كذلك، بينما `security/cloudflare/response-headers.json` يحصرها في `/`، `*.html`، `*.json`، `*.webmanifest`، `sw.js`، `admin-sw.js`. الأثر: كل زيارة تعيد التحقق من 11 سكربتًا وورقة أنماط (~350KB طلبات شرطية).
 
 التصحيح في لوحة Cloudflare، ولم أعدّل شيئًا هناك.
