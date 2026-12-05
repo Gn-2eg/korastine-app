@@ -84,7 +84,7 @@
 <link rel="preconnect" href="https://a.espncdn.com" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=1">
 
-<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=192" id="ks-app-style"><link rel="stylesheet" href="ks-extra.css?v=1"><noscript><style>#featured{visibility:visible!important}#view-more[hidden]{display:block!important}</style></noscript>
+<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=192" id="ks-app-style"><link rel="stylesheet" href="ks-extra.css?v=1"><link rel="stylesheet" href="news.css?v=1"><noscript><style>#featured{visibility:visible!important}#view-more[hidden]{display:block!important}</style></noscript>
 <style>
 .page-foot.ks-credit{--ks-credit-gold:#d4b36b;align-items:center;text-align:center;gap:5px}
 html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
@@ -100,6 +100,10 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 #view-more .ks-about-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none;font-size:14px;font-weight:700}
 #view-more .ks-about-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #view-more .ks-about-link span:last-child{font-size:22px;line-height:1;color:var(--muted)}
+#view-more .ks-more-leagues span:first-child{display:flex;align-items:center;gap:10px}
+#view-more .ks-more-leagues .ico{width:20px;height:20px;color:var(--muted)}
+#view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(53,224,85,.45)}
+html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(14,154,86,.45)}
 </style>
 </head>
 <body>
@@ -110,6 +114,7 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.3l5.2 3.7-5.2 3.7z"/></symbol>
   <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3L3 6l2.5 4L8 9v11h8V9l2.5 1L21 6l-5-3c-.8 1.7-2.2 2.5-4 2.5S8.8 4.7 8 3z"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4M12 13v5m-5 3h10m-8-3h6"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5.6h10.9A2.6 2.6 0 0 1 17.5 8.2v10.3H6.6A2.6 2.6 0 0 1 4 15.9V5.6Z"/><path d="M17.5 8.2h1.4A1.6 1.6 0 0 1 20.5 9.8v6.6a2.4 2.4 0 0 1-2.4 2.4"/><path d="M7 9.2h6.6M7 12.4h6.6M7 15.6h4.2"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3.1"/><path d="M2.8 9.4h2.6v5.2H2.8M21.2 9.4h-2.6v5.2h2.6"/></symbol>
 </svg>
@@ -131,6 +136,7 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
   <aside class="sidebar" aria-label="التنقل">
     <nav class="side-nav">
       <a href="#/scores" data-nav="scores" title="المباريات"><svg class="ico"><use href="#i-ball"/></svg><span class="nav-label">المباريات</span></a>
+      <a href="#/news" data-nav="news" title="الأخبار"><svg class="ico"><use href="#i-news"/></svg><span class="nav-label">الأخبار</span></a>
       <a href="#/leagues" data-nav="leagues" title="البطولات"><svg class="ico"><use href="#i-trophy"/></svg><span class="nav-label">البطولات</span></a>
       <a href="#/highlights" data-nav="highlights" title="الملخصات"><svg class="ico"><use href="#i-play"/></svg><span class="nav-label">الملخصات</span></a>
       <a href="#/predict" data-nav="predict" title="التوقعات"><svg class="ico"><use href="#i-dice"/></svg><span class="nav-label">التوقعات</span></a>
@@ -153,6 +159,11 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
       <div class="league-blocks" id="leagueBlocks"></div>
     </section>
 
+    <section class="view" id="view-news" hidden aria-labelledby="newsTitle">
+      <h1 class="sr-only" id="newsTitle">أخبار كرة القدم والانتقالات</h1>
+      <div id="newsRoot"></div>
+    </section>
+
     <section class="view" id="view-predict" hidden aria-labelledby="predictTitle">
       <h1 class="sr-only" id="predictTitle">التوقعات</h1>
       <div class="section-head"><h2>التوقعات</h2></div>
@@ -173,7 +184,9 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
       <div class="section-head"><h2 id="leaguesTitle">البطولات</h2></div><div id="leaguesRoot"></div>
     </section>
     <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
-      <div class="section-head"><h2 id="moreTitle">المزيد</h2></div><div id="moreRoot"></div>
+      <div class="section-head"><h2 id="moreTitle">المزيد</h2></div>
+      <a class="ks-about-link ks-more-leagues" href="#/leagues" data-nav="leagues"><span><svg class="ico"><use href="#i-trophy"/></svg>البطولات</span><span aria-hidden="true">‹</span></a>
+      <div id="moreRoot"></div>
       <section id="ksNotifySettings" aria-label="الإشعارات والصوت"></section>
       <a class="ks-about-link" id="ksSeoSchedule" href="scores/"><span>أرشيف المباريات</span><span aria-hidden="true">‹</span></a>
       <a class="ks-about-link" href="about/"><span>عن كورهسطين ومؤسسها</span><span aria-hidden="true">‹</span></a>
@@ -183,7 +196,7 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 
 <nav class="tabbar" aria-label="التنقل السريع">
   <a href="#/scores" data-nav="scores"><svg class="ico"><use href="#i-ball"/></svg>المباريات</a>
-  <a href="#/leagues" data-nav="leagues"><svg class="ico"><use href="#i-trophy"/></svg>البطولات</a>
+  <a href="#/news" data-nav="news"><svg class="ico"><use href="#i-news"/></svg>الأخبار</a>
   <a href="#/highlights" data-nav="highlights"><svg class="ico"><use href="#i-play"/></svg>الملخصات</a>
   <a href="#/predict" data-nav="predict"><svg class="ico"><use href="#i-dice"/></svg>التوقعات</a>
   <a href="#/more" data-nav="more"><svg class="ico"><use href="#i-menu"/></svg>المزيد</a>
@@ -207,8 +220,9 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 
 <script src="ks-offline.js?v=1"></script>
 <script src="live.js?v=193"></script>
+<script src="news.js?v=1"></script>
 <script src="ks-prefs.js?v=1"></script>
-<script src="app.js?v=242"></script>
+<script src="app.js?v=243"></script>
 <script type="module" src="login/favorites.js"></script>
 <script src="ui-init.js?v=1"></script>
 <script src="tab-loader.js?v=1"></script>
