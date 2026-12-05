@@ -3,6 +3,7 @@ import {pathToFileURL} from "node:url";
 const repo="gn-2eg/korastine-app";
 const allowed=new Map([
  ["KORASTINE Data Guardian",{path:".github/workflows/data-guardian.yml",events:["schedule"]}],
+ ["KORASTINE Guardian safe recovery",{path:".github/workflows/guardian-recovery.yml",events:["schedule","workflow_dispatch"]}],
  ["KORASTINE targeted freshness fallback",{path:".github/workflows/freshness-fallback.yml",events:["schedule","push","workflow_dispatch","workflow_run"]}]
 ]);
 export function permitted(payload,repository,ref){
