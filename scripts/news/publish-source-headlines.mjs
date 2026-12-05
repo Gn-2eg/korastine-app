@@ -1,0 +1,43 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+import assert from "node:assert/strict";
+const origin="https://www.winwin.com",schema="korastine.news.v1",now=Date.now(),maxAge=7*86400000;
+const allowed=(x)=>{try{const u=new URL(x,origin),p=decodeURIComponent(u.pathname);if(u.origin!==origin||u.username||u.password||!/^\/(?:كرة-قدم\/)?الأخبار\/[^/]+\/?$/.test(p))return null;u.search="";u.hash="";u.pathname=p.replace(/\/$/,"");return u.href}catch{return null}};
+const identity=x=>{const a=allowed(x);return a?decodeURIComponent(new URL(a).pathname).replace(/^\/كرة-قدم\//,"/"):null};
+function clean(x){return String(x??"").replace(/&quot;|&#34;/g,'"').replace(/&apos;|&#39;/g,"'").replace(/&amp;/g,"&").replace(/&nbsp;|&#160;/g," ").replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g," ").replace(/\s+/g," ").trim()}
+function plain(s,max){return typeof s==="string"&&s.length>0&&s.length<=max&&!/[<>]/.test(s)}
+function meta(html){const out={};for(const m of html.matchAll(/<meta\b[^>]*>/gi)){const a=Object.fromEntries([...m[0].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/g)].map(x=>[x[1].toLowerCase(),x[3]]));const k=a.property||a.name||a.itemprop;if(k&&a.content&&!out[k])out[k]=clean(a.content)}return out}
+function structured(html){const list=[];function walk(x){if(Array.isArray(x)){x.forEach(walk);return}if(!x||typeof x!=="object")return;if([x["@type"]].flat().some(t=>["NewsArticle","Article","ReportageNewsArticle"].includes(t)))list.push(x);if(x["@graph"])walk(x["@graph"])}for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){try{walk(JSON.parse(m[1]))}catch{}}return list}
+let stopped=false;
+async function read(url,home=false){if(stopped)throw Error("Source refused access");if(!home&&!allowed(url))throw Error("Unexpected URL");let current=url;for(let i=0;i<3;i++){const r=await fetch(current,{redirect:"manual",signal:AbortSignal.timeout(12000)});if([401,403,429].includes(r.status)){stopped=true;throw Error("Source refused access")};if([301,302,303,307,308].includes(r.status)){const next=new URL(r.headers.get("location")||"",current).href;if(!allowed(next)||identity(next)!==identity(url))throw Error("Unrelated redirect");current=next;continue}assert.ok(r.ok&&r.headers.get("content-type")?.includes("text/html"));const html=await r.text();assert.ok(Buffer.byteLength(html)<=8_000_000);return {html,url:current}}throw Error("Redirect limit")}
+const teamList=[["363","تشيلسي","Chelsea"],["364","ليفربول","Liverpool"],["86","ريال مدريد","Real Madrid"],["83","برشلونة","Barcelona"],["132","بايرن ميونخ","Bayern Munich"],["134","شتوتغارت","VfB Stuttgart"],["zamalek","الزمالك","Zamalek"]];
+function parseArticle(html,url){const m=meta(html),rows=structured(html),a=rows.find(x=>x.datePublished&&x.headline)||{};let headline=clean(a.headline||m["og:title"]).replace(/\s*[|–-]\s*winwin\s*$/i,"").trim();
+ if(!plain(headline,200)||headline.length<8||headline.split(/\s+/).length>25||!/[\u0600-\u06ff]/.test(headline))return null;
+ const section=[a.articleSection,m["article:section"],m["og:description"]].flat().filter(x=>typeof x==="string").join(" ");
+ if(!decodeURIComponent(new URL(url).pathname).startsWith("/كرة-قدم/")&&!/كرة القدم|الدوري|دوري أبطال|كأس العالم|كرة قدم/.test(section+" "+headline))return null;
+ // Do not infer a transfer's official status from a headline.
+ if(/انتقال|انتقالات|صفقة|صفقات|ميركاتو|سوق اللاعبين|يرغب في ضم|التعاقد|يقترب من ضم|يرحل عن/.test(headline))return null;
+ if(m["og:url"]&&identity(m["og:url"])!==identity(url))return null;
+ const times=[a.datePublished,m["article:published_time"],m["datePublished"]].filter(s=>typeof s==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/.test(s)).map(Date.parse);
+ if(!times.length||times.some(x=>!Number.isFinite(x)||x>now||x<now-maxAge)||Math.max(...times)-Math.min(...times)>60000)return null;
+ const published_at=new Date(times[0]).toISOString(),teams=teamList.filter(t=>headline.includes(t[1])).slice(0,4).map(([id,name,name_en])=>({id,name,name_en}));
+ const id="ww-"+crypto.createHash("sha256").update(identity(url)).digest("hex").slice(0,24);
+ return {id,kind:"news",headline,summary:"عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",competition:null,teams,source:{name:"winwin",url:decodeURIComponent(url)},published_at,is_breaking:false,image:null};
+}
+const previous=JSON.parse(await fs.readFile("news/feed/page-1.json","utf8"));
+assert.equal(previous.schema,schema);assert.ok(Number.isInteger(previous.total_pages)&&previous.total_pages>=1&&previous.total_pages<=5);
+const items=[],ids=new Set(),urls=new Set(),headlines=new Set();
+for(let page=1;page<=previous.total_pages;page++){const data=page===1?previous:JSON.parse(await fs.readFile("news/feed/page-"+page+".json","utf8"));assert.equal(data.schema,schema);for(const it of data.items){assert.match(it.id,/^[a-zA-Z0-9_-]{4,64}$/);assert.ok(!ids.has(it.id));const key=identity(it.source?.url);if(key)urls.add(key);ids.add(it.id);headlines.add(clean(it.headline));items.push(it)}}
+const home=await read(origin+"/",true),links=[...new Set([...home.html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(x=>allowed(x[1].replaceAll("&amp;","&"))).filter(Boolean))].filter(x=>!urls.has(identity(x))).slice(0,10);
+let added=0;
+const articles={};
+for(const url of links){if(stopped||added>=6)break;await new Promise(r=>setTimeout(r,1500));try{const r=await read(url),it=parseArticle(r.html,r.url);if(!it||ids.has(it.id)||urls.has(identity(it.source.url))||headlines.has(it.headline))continue;
+ ids.add(it.id);urls.add(identity(it.source.url));headlines.add(it.headline);items.push(it);articles[it.id]={schema,...it,body:[{type:"paragraph",text:"هذا العنوان منشور لدى المصدر المشار إليه."},{type:"paragraph",text:"لم نضف نصًا منقولًا أو تفاصيل غير متحققة؛ يمكنك قراءة التغطية الأصلية من رابط المصدر."}]};added++;
+ }catch(e){console.log("AUTO_NEWS_SKIP",e.message.slice(0,120))}}
+if(stopped)throw Error("Source declined access; preserve published feed");
+items.sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||a.id.localeCompare(b.id));
+const kept=items.slice(0,100);const total_pages=Math.ceil(kept.length/20);assert.ok(total_pages>=1);
+for(const [id,a] of Object.entries(articles)){if(!kept.some(x=>x.id===id))continue;await fs.writeFile("news/articles/"+id+".json",JSON.stringify(a,null,2)+"\n")}
+if(added){for(let p=1;p<=total_pages;p++){const data={schema,generated_at:new Date(now).toISOString(),page:p,page_size:20,total_pages,items:kept.slice((p-1)*20,p*20)};const s=JSON.stringify(data,null,2)+"\n";assert.ok(Buffer.byteLength(s)<=200000);await fs.writeFile("news/feed/page-"+p+".json",s)}}
+console.log("AUTO_NEWS_RESULT",JSON.stringify({previous:ids.size-added,added,total:kept.length,discovered:links.length,sourceRefused:stopped}));
