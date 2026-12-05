@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "product": "Cloudflare Cache Rules",
+  "plan": "free",
+  "rule_limit_on_free": 10,
+  "scope": "korastine.de5.net, origin GitHub Pages (cache-control: max-age=600 on every file)",
+  "note": "Rules are written so that no URL can match two of them: rule 1 requires a version query or a hashed path, rule 4 excludes both. Cloudflare evaluates Cache Rules in order and applies the first match, and this design does not depend on that order being resolved one way or the other. Browser TTL is only available when a rule marks the response eligible for cache, so the browser side of the freshness requirement is a response header (rule 5 in response-headers.json), not a cache setting.",
+  "rules": [
+    {
+      "order": 1,
+      "name": "Immutable versioned and hashed assets",
+      "expression": "((ends_with(http.request.uri.path, \".js\") or ends_with(http.request.uri.path, \".css\")) and http.request.uri.query contains \"v=\" and not ends_with(http.request.uri.path, \"sw.js\") and not ends_with(http.request.uri.path, \"admin-sw.js\")) or starts_with(http.request.uri.path, \"/logos/mirror/\") or starts_with(http.request.uri.path, \"/logos/thumb-v2/\")",
+      "cache_eligibility": "eligible",
+      "edge_ttl": {"mode": "override_origin", "default": 31536000},
+      "browser_ttl": {"mode": "override_origin", "default": 31536000},
+      "why": "Only URLs whose path changes when the content changes. app.js?v=239 becomes app.js?v=240 on release; logos/mirror/<24 hex>.png and logos/thumb-v2/<24 hex>.webp are content-addressed by the generator. A one-year TTL on those can never serve a stale file, and it is the only place where a long TTL is safe."
+    },
+    {
+      "order": 2,
+      "name": "Live data is never cached",
+      "expression": "ends_with(http.request.uri.path, \".json\")",
+      "cache_eligibility": "bypass",
+      "why": "Every live number the app shows arrives as .json: fixtures, egypt-fixtures, tv, tables, scoreboards/YYYYMMDD.json, provider-data/*.json, logos/mirror-index.json. sw.js leaves these paths to the network on purpose, so an edge copy would be invisible to the app and would freeze the refresh. This rule also blocks a future Cache Everything rule from making them eligible, because a bypass rule wins over the default."
+    },
+    {
+      "order": 3,
+      "name": "Documents, the worker and crawler files",
+      "expression": "http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \".html\") or ends_with(http.request.uri.path, \".webmanifest\") or ends_with(http.request.uri.path, \"sw.js\") or ends_with(http.request.uri.path, \"admin-sw.js\") or http.request.uri.path eq \"/robots.txt\" or http.request.uri.path eq \"/sitemap.xml\"",
+      "cache_eligibility": "bypass",
+      "why": "A cached sw.js delays a release for the length of its TTL, and the browser then keeps serving the old shell on top of it. HTML is bypassed for first-time visitors who have no worker yet. robots.txt is cached by Cloudflare by default and is excluded here so a change is immediate."
+    },
+    {
+      "order": 4,
+      "name": "Other static files keep the origin TTL",
+      "expression": "(ends_with(http.request.uri.path, \".png\") or ends_with(http.request.uri.path, \".webp\") or ends_with(http.request.uri.path, \".jpg\") or ends_with(http.request.uri.path, \".jpeg\") or ends_with(http.request.uri.path, \".svg\") or ends_with(http.request.uri.path, \".ico\") or ends_with(http.request.uri.path, \".woff2\") or ends_with(http.request.uri.path, \".woff\") or ends_with(http.request.uri.path, \".avif\") or ends_with(http.request.uri.path, \".js\") or ends_with(http.request.uri.path, \".css\")) and not starts_with(http.request.uri.path, \"/logos/mirror/\") and not starts_with(http.request.uri.path, \"/logos/thumb-v2/\") and not (http.request.uri.query contains \"v=\") and not ends_with(http.request.uri.path, \"sw.js\") and not ends_with(http.request.uri.path, \"admin-sw.js\")",
+      "cache_eligibility": "eligible",
+      "edge_ttl": {"mode": "respect_origin"},
+      "browser_ttl": {"mode": "respect_origin"},
+      "why": "These are files whose name does not change when their content does (favicon-v3-192.png, admin/js/ui.js, logo files without a hash). The Free plan's minimum edge TTL override is two hours, so the shortest honest setting is to follow the origin's 600 seconds. A long TTL here would pin a replaced file in caches with no way to fix it except renaming the file."
+    },
+    {
+      "order": 5,
+      "name": "Everything else",
+      "expression": "true",
+      "cache_eligibility": "bypass",
+      "why": "Guard rail: nothing outside the four cases above is cached, whatever Cloudflare's defaults would otherwise do with it."
+    }
+  ],
+  "browser_ttl_review": {
+    "versioned_and_hashed": "1 year, override origin. Safe only because the URL changes with the content.",
+    "other_static": "Respect origin (600 s). A logo replaced in place can be up to ten minutes stale in a browser, which is the same behaviour as today without the proxy.",
+    "html_json_sw": "Cannot be set on a bypass rule: Cloudflare exposes Browser TTL only when the response is eligible for cache. Handled instead by response-headers.json rule 5, which sets cache-control: no-cache, must-revalidate on /, *.html, *.json, *.webmanifest and the two workers.",
+    "zone_setting": "Pin the zone-level Browser Cache TTL to 'Respect Existing Headers'. If it is left on a numeric default, Cloudflare can raise a short origin TTL on the responses this design does not override. Verify with: curl -sSI https://korastine.de5.net/ | grep -i cache-control (expect no-cache, must-revalidate) and the same for a .json file.",
+    "data_requests": "Independent of all of the above: the app fetches every data file with cache: \"no-store\", so the browser HTTP cache is not consulted for live numbers at all."
+  },
+  "verification": [
+    "curl -sSI https://korastine.de5.net/egypt-fixtures.json | grep -iE 'cf-cache-status|cache-control'   # expect BYPASS or DYNAMIC, no-cache, must-revalidate",
+    "curl -sSI https://korastine.de5.net/sw.js | grep -i cf-cache-status                                  # expect BYPASS or DYNAMIC",
+    "curl -sSI 'https://korastine.de5.net/app.js?v=239' | grep -iE 'cf-cache-status|age'                  # second request: HIT",
+    "curl -sSI https://korastine.de5.net/app-512.png | grep -iE 'cf-cache-status|cache-control'            # HIT with max-age=600",
+    "node scripts/qa-prod-security.mjs --expect-proxy"
+  ],
+  "rollback": "Delete rules 1, 2, 3 and 4 and keep a single rule with expression true and cache eligibility Bypass. The site then behaves as it does today behind the proxy: nothing cached, nothing stale."
+}

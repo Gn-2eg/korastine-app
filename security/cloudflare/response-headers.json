@@ -2,7 +2,7 @@
   "version": 1,
   "plan": "free",
   "scope": "korastine.de5.net behind Cloudflare, origin stays GitHub Pages",
-  "note": "Cloudflare Free allows 10 active Transform Rules and no regex in rule expressions, so every filter below uses starts_with() on the path. The CSP values must stay byte-identical to scripts/security-policies.mjs; scripts/qa-security-headers.mjs fails when they drift.",
+  "note": "Cloudflare Free allows 10 Transform Rules and 10 Cache Rules. This file uses 5 Transform Rules and security/cloudflare/cache-rules.json uses 5 Cache Rules. The CSP values must stay byte-identical to scripts/security-policies.mjs; scripts/qa-security-headers.mjs fails when they drift.",
   "prerequisites": [
     "SSL/TLS > Overview > Encryption mode: Full (strict). GitHub Pages already serves a valid Let's Encrypt certificate for korastine.de5.net (notAfter 2027-02-28).",
     "SSL/TLS > Edge Certificates > Always Use HTTPS: On. HSTS only takes effect after a successful HTTPS response, so keep this on before adding the header.",
@@ -13,46 +13,21 @@
   "rules": [
     {
       "order": 1,
-      "name": "HSTS",
+      "name": "Security headers",
       "expression": "true",
       "headers": {
-        "strict-transport-security": "max-age=300"
-      }
+        "strict-transport-security": "max-age=300",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=()",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin"
+      },
+      "why": "One rule instead of seven. Cloudflare Free allows 10 Transform Rules per zone, and the seven 'always' headers used to take seven slots, which left no room for the browser-cache rule below."
     },
     {
       "order": 2,
-      "name": "X-Content-Type-Options",
-      "expression": "true",
-      "headers": {
-        "x-content-type-options": "nosniff"
-      }
-    },
-    {
-      "order": 3,
-      "name": "X-Frame-Options",
-      "expression": "true",
-      "headers": {
-        "x-frame-options": "DENY"
-      }
-    },
-    {
-      "order": 4,
-      "name": "Referrer-Policy",
-      "expression": "true",
-      "headers": {
-        "referrer-policy": "strict-origin-when-cross-origin"
-      }
-    },
-    {
-      "order": 5,
-      "name": "Permissions-Policy",
-      "expression": "true",
-      "headers": {
-        "permissions-policy": "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=()"
-      }
-    },
-    {
-      "order": 6,
       "name": "CSP app",
       "expression": "not starts_with(http.request.uri.path, \"/login/\") and not starts_with(http.request.uri.path, \"/admin/\")",
       "headers": {
@@ -60,7 +35,7 @@
       }
     },
     {
-      "order": 7,
+      "order": 3,
       "name": "CSP login",
       "expression": "starts_with(http.request.uri.path, \"/login/\")",
       "headers": {
@@ -68,7 +43,7 @@
       }
     },
     {
-      "order": 8,
+      "order": 4,
       "name": "CSP admin",
       "expression": "starts_with(http.request.uri.path, \"/admin/\")",
       "headers": {
@@ -76,20 +51,13 @@
       }
     },
     {
-      "order": 9,
-      "name": "Cross-Origin-Opener-Policy",
-      "expression": "true",
+      "order": 5,
+      "name": "No browser cache for documents, data and the worker",
+      "expression": "http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \".html\") or ends_with(http.request.uri.path, \".json\") or ends_with(http.request.uri.path, \".webmanifest\") or ends_with(http.request.uri.path, \"sw.js\") or ends_with(http.request.uri.path, \"admin-sw.js\")",
       "headers": {
-        "cross-origin-opener-policy": "same-origin"
-      }
-    },
-    {
-      "order": 10,
-      "name": "Cross-Origin-Resource-Policy",
-      "expression": "true",
-      "headers": {
-        "cross-origin-resource-policy": "same-origin"
-      }
+        "cache-control": "no-cache, must-revalidate"
+      },
+      "why": "Browser TTL cannot be set on a Cache Rule that bypasses the edge: Cloudflare only exposes Edge TTL, Browser TTL and Cache Key when the rule marks the response eligible. So the browser side of the freshness rule is a response header, not a cache setting. GitHub Pages sends max-age=600 on every file, which is ten minutes in a returning visitor's browser for the HTML shell; this makes the browser revalidate every time (a 304 costs one round trip)."
     }
   ],
   "deliberatelyOmitted": [
@@ -122,7 +90,8 @@
     "curl -sSI https://korastine.de5.net/ | grep -iE 'strict-transport-security|x-frame-options|x-content-type-options|referrer-policy|permissions-policy|content-security-policy|cross-origin'",
     "node scripts/qa-security-headers.mjs   # after flipping security/headers-baseline.json to mode=proxied",
     "https://securityheaders.com/?q=korastine.de5.net&followRedirects=on",
-    "https://clickjacktest.com/ and a manual iframe harness for /login/ and /admin/"
+    "https://clickjacktest.com/ and a manual iframe harness for /login/ and /admin/",
+    "curl -sSI https://korastine.de5.net/ | grep -i cache-control   # expect: no-cache, must-revalidate"
   ],
   "rollback": [
     "Set the korastine.de5.net record back to DNS-only in Cloudflare (grey cloud): traffic returns to GitHub Pages immediately.",
@@ -133,7 +102,7 @@
     "mode": "staged",
     "current_stage": 1,
     "header_value": "max-age=300",
-    "rule": "rule 1 below must always equal hsts.header_value",
+    "rule": "the strict-transport-security value inside rule 1 (Security headers)",
     "stages": [
       {
         "stage": 1,

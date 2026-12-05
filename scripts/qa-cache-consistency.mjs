@@ -8,10 +8,13 @@
  * This runs the real sw.js in a real browser against a local origin behind a
  * simulated edge, in two configurations:
  *
- *   rules  the cache rules in security/cloudflare/cache-rules.md (data and HTML
- *          bypass the edge, versioned assets are cached for a year)
- *   naive  Cloudflare's default behaviour with GitHub Pages' max-age=600, which
- *          caches .json and .html at the edge
+ *   rules  the cache rules in security/cloudflare/cache-rules.json (data and HTML
+ *          bypass the edge, only versioned or hashed assets get a long TTL)
+ *   naive  the misconfiguration those rules exist to prevent: a rule that makes
+ *          .json and .html eligible, which freezes the live numbers silently.
+ *          This is a control, not Cloudflare's default — Cloudflare does not
+ *          cache HTML or JSON out of the box, and the point is that the rules
+ *          keep it that way even if someone later adds a cache-everything rule.
  *
  * For each configuration it changes a data file and the HTML on the origin, then
  * reloads and asks the page what it sees. "rules" must show the new content and
@@ -185,10 +188,28 @@ async function runMode(browser, mode) {
   }
 }
 
+async function specCheck() {
+  // The simulated edge below mirrors the shipped rules. These assertions catch a
+  // drift between the two: a widened rule 1 or a rule 4 that forgets to exclude
+  // the hashed paths would silently reintroduce the staleness the rules prevent.
+  const spec = JSON.parse(await readFile("security/cloudflare/cache-rules.json", "utf8"));
+  const byName = Object.fromEntries(spec.rules.map(r => [r.name, r]));
+  const immutable = byName["Immutable versioned and hashed assets"];
+  const other = byName["Other static files keep the origin TTL"];
+  check("spec", "rule 1 requires a version query", /query contains "v="/.test(immutable.expression), "expression checked");
+  check("spec", "rule 1 covers only hashed logo paths", /\/logos\/mirror\//.test(immutable.expression) && /\/logos\/thumb-v2\//.test(immutable.expression), "paths checked");
+  check("spec", "rule 1 never matches the workers", /not ends_with\(http\.request\.uri\.path, "sw\.js"\)/.test(immutable.expression), "sw.js excluded");
+  check("spec", "rule 4 excludes the hashed paths", /not starts_with\(http\.request\.uri\.path, "\/logos\/mirror\/"\)/.test(other.expression), "exclusion present");
+  check("spec", "rule 4 excludes versioned URLs", /not \(http\.request\.uri\.query contains "v="\)/.test(other.expression), "exclusion present");
+  check("spec", "data and documents are bypassed", byName["Live data is never cached"]?.cache_eligibility === "bypass" && byName["Documents, the worker and crawler files"]?.cache_eligibility === "bypass", "both bypass");
+  check("spec", "only versioned assets get a long TTL", immutable.edge_ttl?.default === 31536000 && other.edge_ttl?.mode === "respect_origin", "edge TTLs checked");
+}
+
 async function main() {
   const {chromium} = await import("playwright");
   const browser = await chromium.launch();
   try {
+    await specCheck();
     await runMode(browser, "rules");
     await runMode(browser, "naive");
   } finally {

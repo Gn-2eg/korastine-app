@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T23:43:56.887Z",
+  "generatedAt": "2026-12-05T00:20:18.855Z",
   "base": "http://127.0.0.1:8132",
   "engines": {
     "chromium": {
@@ -7,7 +7,7 @@
         {
           "name": "scores render",
           "ok": true,
-          "ms": 100,
+          "ms": 27,
           "detail": {
             "matchRows": 53
           }
@@ -15,7 +15,7 @@
         {
           "name": "day navigation",
           "ok": true,
-          "ms": 2801,
+          "ms": 2641,
           "detail": {
             "from": "0",
             "to": "-29",
@@ -25,7 +25,7 @@
         {
           "name": "competition filter",
           "ok": true,
-          "ms": 5234,
+          "ms": 5273,
           "detail": {
             "competition": "uefa.champions",
             "blocksWhileFiltered": 0,
@@ -35,7 +35,7 @@
         {
           "name": "match center opens",
           "ok": true,
-          "ms": 3617,
+          "ms": 3414,
           "detail": {
             "chars": 807
           }
@@ -43,7 +43,7 @@
         {
           "name": "guest prediction saves locally",
           "ok": true,
-          "ms": 7941,
+          "ms": 7780,
           "detail": {
             "storedChars": 8
           }
@@ -51,7 +51,7 @@
         {
           "name": "sign in renders the account",
           "ok": true,
-          "ms": 2646,
+          "ms": 2594,
           "detail": {
             "signedIn": true
           }
@@ -59,15 +59,23 @@
         {
           "name": "account predictions load",
           "ok": true,
-          "ms": 4421,
+          "ms": 3890,
           "detail": {
-            "chars": 407
+            "chars": 477
+          }
+        },
+        {
+          "name": "leaderboard renders when present",
+          "ok": true,
+          "ms": 11,
+          "detail": {
+            "rows": 3
           }
         },
         {
           "name": "accepted prediction is confirmed",
           "ok": true,
-          "ms": 2661,
+          "ms": 2609,
           "detail": {
             "confirmed": true
           }
@@ -75,7 +83,7 @@
         {
           "name": "rejected prediction is surfaced",
           "ok": true,
-          "ms": 2606,
+          "ms": 2571,
           "detail": {
             "surfaced": true
           }
@@ -83,14 +91,14 @@
         {
           "name": "favorites panel opens",
           "ok": true,
-          "ms": 5730,
+          "ms": 4887,
           "detail": {
             "opened": true
           }
         }
       ],
       "violations": [],
-      "calls": 14
+      "calls": 16
     },
     "webkit": {
       "steps": [],

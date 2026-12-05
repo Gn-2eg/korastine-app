@@ -1,6 +1,48 @@
 {
-  "ranAt": "2026-12-05T00:05:16.942Z",
+  "ranAt": "2026-12-05T00:20:18.631Z",
   "results": [
+    {
+      "mode": "spec",
+      "name": "rule 1 requires a version query",
+      "ok": true,
+      "detail": "expression checked"
+    },
+    {
+      "mode": "spec",
+      "name": "rule 1 covers only hashed logo paths",
+      "ok": true,
+      "detail": "paths checked"
+    },
+    {
+      "mode": "spec",
+      "name": "rule 1 never matches the workers",
+      "ok": true,
+      "detail": "sw.js excluded"
+    },
+    {
+      "mode": "spec",
+      "name": "rule 4 excludes the hashed paths",
+      "ok": true,
+      "detail": "exclusion present"
+    },
+    {
+      "mode": "spec",
+      "name": "rule 4 excludes versioned URLs",
+      "ok": true,
+      "detail": "exclusion present"
+    },
+    {
+      "mode": "spec",
+      "name": "data and documents are bypassed",
+      "ok": true,
+      "detail": "both bypass"
+    },
+    {
+      "mode": "spec",
+      "name": "only versioned assets get a long TTL",
+      "ok": true,
+      "detail": "edge TTLs checked"
+    },
     {
       "mode": "rules",
       "name": "data loads before the change",
