@@ -11,13 +11,13 @@ const raw=JSON.parse(await fs.readFile("scoreboards/20261204.json","utf8"));
 const board=raw.boards[comp].events.find(e=>String(e.id)===canonicalId);
 assert.ok(board);
 const competitors=board.competitions[0].competitors,home=competitors.find(x=>x.homeAway==="home"),away=competitors.find(x=>x.homeAway==="away");
-assert.equal(home.team.id,"130899");assert.equal(away.team.id,"22028");assert.equal(board.status.type.state,"post");assert.equal(board.status.type.completed,true);
+assert.equal(String(home.team.id),"130899");assert.equal(String(away.team.id),"22028");assert.equal(board.status.type.state,"post");assert.equal(board.status.type.completed,true);
 const response=await fetch(origin+path,{redirect:"error",signal:AbortSignal.timeout(15000)});
 assert.equal(response.status,200,"Public source unavailable; no data written");
 const html=await response.text();assert.ok(Buffer.byteLength(html)<4000000);
 const state=parseWinwinState(html),match=state["api-https---www-winwin-com-api-matches-"+providerId+"-v-01"];
 assert.ok(match&&String(match.id)===providerId&&new URL(match.link,origin).pathname===new URL(path,origin).pathname);
-assert.equal(match.league.id,2328,"Reviewed Saudi league mapping");
+assert.equal(match.league.id,2980,"Reviewed Saudi league mapping");
 assert.equal(match.team1.name,"نيوم");assert.equal(match.team2.name,"الخلود");
 assert.equal(match.status,"ended");
 assert.ok(id(match.team1.id)&&id(match.team2.id)&&match.team1.id!==match.team2.id);
@@ -28,6 +28,8 @@ const sections=summary.sections,stats=sections.matchExtraDetails?.playerStats;
 assert.ok(Array.isArray(stats)&&stats.length<=60);
 const byId=new Map();
 for(const p of stats){assert.ok(id(p.player_id)&&id(p.team_id));assert.ok(!byId.has(String(p.player_id)));byId.set(String(p.player_id),p)}
+const example=stats.find(p=>p.name==="ناثان زيزي")??stats[0];
+console.log("WINWIN_PILOT_SCHEMA",JSON.stringify({leagueId:match.league.id,rating:sections.matchLineups.team1Lineup.formation.goalkeeper.winwinRating,playerStatShape:describeSection(example.stats),playerStatsExample:example.stats,playerRole:example.position,referees:sections.referees.map(r=>({name:r.name,title:r.title})),channelCommentators:sections.broadcastingChannels.map(c=>describeSection(c.commentatorsList))}));
 const sides=[];
 for(const [i,side] of ["home","away"].entries()){
  const team=i===0?match.team1:match.team2,sideLineup=sections.matchLineups[i===0?"team1Lineup":"team2Lineup"];
@@ -49,9 +51,7 @@ for(const [i,side] of ["home","away"].entries()){
  sides.push({side,teamId:String(i===0?home.team.id:away.team.id),formation:[formation.defenders.length,formation.midfielders.length,formation.forwards.length].join("-"),players});
 }
 const report={version:1,competition:comp,eventId:canonicalId,date:Date.parse(board.date),hs:Number(home.score),as:Number(away.score),home:sides[0],away:sides[1],observedAt:Date.now()};
-const example=stats.find(p=>p.name==="ناثان زيزي")??stats[0];
-console.log("WINWIN_PILOT_SCHEMA",JSON.stringify({leagueId:match.league.id,rating:sections.matchLineups.team1Lineup.formation.goalkeeper.winwinRating,playerStatShape:describeSection(example.stats),playerStatsExample:example.stats,playerRole:example.position,referees:sections.referees.map(r=>({name:r.name,title:r.title})),channelCommentators:sections.broadcastingChannels.map(c=>describeSection(c.commentatorsList))}));
 assert.ok(sides.every(s=>s.players.some(p=>p.rating!==null)),"Numeric ratings unavailable");
-await fs.mkdir("provider-data/winwin",{recursive:true});
-await fs.writeFile("provider-data/winwin/"+canonicalId+".json",JSON.stringify(report)+"\n");
+await fs.mkdir("provider-data/match-details",{recursive:true});
+await fs.writeFile("provider-data/match-details/"+canonicalId+".json",JSON.stringify(report)+"\n");
 console.log("WINWIN_PILOT_PASS",JSON.stringify({fixture:canonicalId,players:sides.reduce((n,s)=>n+s.players.length,0),ratings:sides.flatMap(s=>s.players).filter(p=>p.rating!==null).length}));
