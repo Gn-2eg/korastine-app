@@ -24,7 +24,7 @@ jobs:
           import yaml
           d=yaml.safe_load(open('.github/workflows/guardian360-core.yml'))
           o=d.get('on',d.get(True))
-          assert o['workflow_run']['workflows']==['KORASTINE Data Guardian','KORASTINE targeted freshness fallback']
+          assert o['workflow_run']['workflows']==['KORASTINE Data Guardian','KORASTINE targeted freshness fallback','KORASTINE Guardian safe recovery']
           assert o['workflow_run']['branches']==['main']
           assert o['workflow_run']['types']==['completed']
           job=d['jobs']['monitor']

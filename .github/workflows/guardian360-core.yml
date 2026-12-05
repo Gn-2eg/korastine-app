@@ -4,11 +4,11 @@ on:
     branches: ['main','qa/guardian360-core-2026-12-04']
     paths: ['.github/workflows/guardian360-core.yml','scripts/guardian360.mjs','scripts/guardian360-store.mjs','scripts/guardian-refresh-trigger.mjs','supabase/functions/guardian-ingest/**','docs/guardian360-incident-lifecycle.sql']
   schedule:
-    - cron: '19 * * * *'
+    - cron: '19,49 * * * *'
   workflow_dispatch:
-  # Independent fallback when the existing two-hour data audit completes.
+  # Trusted successful audits/recovery can refresh the scan between cron ticks.
   workflow_run:
-    workflows: ['KORASTINE Data Guardian','KORASTINE targeted freshness fallback']
+    workflows: ['KORASTINE Data Guardian','KORASTINE targeted freshness fallback','KORASTINE Guardian safe recovery']
     types: [completed]
     branches: ['main']
 permissions:

@@ -1,0 +1,42 @@
+name: Guardian reliability QA
+on:
+  push:
+    branches: ['qa/guardian360-reliability-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-guardian-refresh-trigger.mjs
+      - run: node scripts/qa-guardian-ingest.mjs
+      - run: node scripts/qa-guardian360.mjs
+      - run: node scripts/qa-fixture-safety.mjs
+      - run: node scripts/qa-recovery-publication.mjs
+      - run: node scripts/qa-freshness-refresh-plan.mjs
+      - name: Verify trigger boundaries and prior regression assertions
+        run: |
+          python - <<'PY'
+          import yaml, subprocess
+          from pathlib import Path
+          d=yaml.safe_load(Path('.github/workflows/guardian360-core.yml').read_text())
+          o=d.get('on',d.get(True))
+          assert o['schedule']==[{'cron':'19,49 * * * *'}]
+          assert o['workflow_run']['workflows']==['KORASTINE Data Guardian','KORASTINE targeted freshness fallback','KORASTINE Guardian safe recovery']
+          assert o['workflow_run']['branches']==['main']
+          assert o['workflow_run']['types']==['completed']
+          assert d['permissions']=={'contents':'read'}
+          assert d['jobs']['persist']['permissions']=={'contents':'read','id-token':'write'}
+          for p in ['qa-guardian-refresh-trigger.yml','qa-guardian360-schedule-fallback.yml']:
+              doc=yaml.safe_load(Path('.github/workflows',p).read_text())
+              step=next(s for s in doc['jobs']['verify']['steps'] if s.get('name','').startswith(('Check actual','Confirm fallback')))
+              subprocess.run(['bash','-e','-c',step['run']],check=True)
+          print('GUARDIAN_RELIABILITY_WIRING_PASS')
+          PY
