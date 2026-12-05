@@ -1,6 +1,6 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T13:42:18.807Z",
+  "generated_at": "2026-12-05T13:49:42.193Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
@@ -84,6 +84,81 @@
         "url": "https://www.winwin.com/الأخبار/بيرلو-الزمالك-دور-عبد-الله-السعيد-الجديد-أمام-المولودية"
       },
       "published_at": "2026-12-04T22:14:11.000Z",
+      "is_breaking": false,
+      "image": null
+    },
+    {
+      "id": "stuttgart-el-khannouss-role-20261205",
+      "kind": "news",
+      "headline": "مدرب شتوتغارت يشيد بقدرات بلال الخنوس في صناعة اللعب",
+      "summary": "سيباستيان هونيس يرى أن اللعب خلف المهاجم يناسب الدولي المغربي، مع تقديره لمرونته التكتيكية.",
+      "competition": {
+        "id": "ger.1",
+        "name": "الدوري الألماني"
+      },
+      "teams": [
+        {
+          "id": "134",
+          "name": "شتوتغارت",
+          "name_en": "VfB Stuttgart"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/السر-في-الرقم-10-بلال-الخنوس-يحظى-بإشادة-خاصة-في-شتوتغارت"
+      },
+      "published_at": "2026-12-04T22:13:12.000Z",
+      "is_breaking": false,
+      "image": null
+    },
+    {
+      "id": "upamecano-transfer-reports-20261204",
+      "kind": "transfer",
+      "headline": "تقارير تربط أوباميكانو باهتمام ريال مدريد وبرشلونة وليفربول",
+      "summary": "تقرير إعلامي يتحدث عن اهتمام أندية أوروبية بمدافع بايرن ميونخ دون إعلان رسمي عن انتقال.",
+      "competition": {
+        "id": "ger.1",
+        "name": "الدوري الألماني"
+      },
+      "teams": [
+        {
+          "id": "132",
+          "name": "بايرن ميونخ",
+          "name_en": "Bayern Munich"
+        },
+        {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        },
+        {
+          "id": "83",
+          "name": "برشلونة",
+          "name_en": "Barcelona"
+        },
+        {
+          "id": "364",
+          "name": "ليفربول",
+          "name_en": "Liverpool"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/ريال-مدريد-ينافس-برشلونة-وليفربول-على-ضم-نجم-بايرن-ميونخ"
+      },
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "دايو أوباميكانو"
+        },
+        "from_team": {
+          "id": "132",
+          "name": "بايرن ميونخ"
+        },
+        "to_team": null,
+        "type": "undisclosed"
+      },
+      "published_at": "2026-12-03T22:19:16.000Z",
       "is_breaking": false,
       "image": null
     }
