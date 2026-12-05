@@ -56,3 +56,31 @@ assert.equal(metadata(fixture,[tv,{...tv,ch:"Other"}],date,names).channel,null);
 assert.equal(metadata({...fixture,status:"ft"},[tv],date+86400000,names).channel,"ON Sport");
 assert.equal(metadata(fixture,[{...tv,fetchedAt:date+180000}],date,names).channel,null);
 console.log("CARD_TV_IDENTITY_PASS",JSON.stringify({exactKickoff:true,orderedTeams:true,verifiedFieldsPreserved:true,staleRejected:true,duplicatesRejected:true}));
+
+
+const actualTv=JSON.parse(fs.readFileSync("tv.json","utf8"));
+const dayBoard=JSON.parse(fs.readFileSync("scoreboards/20261204.json","utf8"));
+const cases=[["tur.1","401888231","الدوري التركي"],["ger.1","401884718","الدوري الألماني"],["esp.1","401882786","الدوري الإسباني"],["ksa.1","401900869","الدوري السعودي للمحترفين"]];
+for(const [comp,id,lg] of cases){
+ const event=dayBoard.boards[comp].events.find(e=>String(e.id)===id);
+ assert.ok(event,comp);
+ const h=event.competitions[0].competitors.find(c=>c.homeAway==="home").team.displayName;
+ const a=event.competitions[0].competitors.find(c=>c.homeAway==="away").team.displayName;
+ const date=Date.parse(event.date);
+ const match={comp,home:h,away:a,date,status:"ft"};
+ const records=actualTv.matches.filter(x=>x.lg===lg&&x.kick===date);
+ const matched=metadata(match,records,date+3600000,names);
+ // Existing snapshots may rotate, so deterministic aliases are verified separately.
+ console.log("TV_REAL_MATCH_SAMPLE",JSON.stringify({comp,id,records:records.length,channel:!!matched.channel,commentator:!!matched.commentator}));
+}
+const tur={comp:"tur.1",home:"Galatasaray",away:"Caykur Rizespor",date,status:"ft"};
+const turTv={home:"جالاتاسراي",away:"تشايكور ريزه سبور",kick:date,fetchedAt:date,ch:"Verified TV",cm:"Verified commentator",venue:"Verified stadium"};
+assert.equal(metadata(tur,[turTv],date,names).channel,"Verified TV");
+assert.equal(metadata(tur,[turTv],date,names).venue,"Verified stadium");
+assert.equal(metadata({...tur,venue:"Existing venue"},[turTv],date,names).venue,"Existing venue");
+assert.equal(metadata({...tur,comp:"eng.1"},[turTv],date,names).channel,null);
+assert.equal(metadata(tur,[{...turTv,kick:date+60000}],date,names).channel,null);
+assert.equal(metadata(tur,[{...turTv,home:turTv.away,away:turTv.home}],date,names).channel,null);
+assert.equal(metadata(tur,[turTv,{...turTv,ch:"Conflicting channel"}],date,names).channel,null);
+assert.ok(app.includes('"tur.1":["الدوري التركي"'));
+console.log("SCOPED_TV_ALIAS_AND_VENUE_PASS");

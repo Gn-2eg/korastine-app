@@ -1,0 +1,49 @@
+name: Metadata coverage and safe enrichment QA
+on:
+  push:
+    branches: ['qa/metadata-coverage-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check app.js && node --check sw.js && node --check scripts/fetch-tv.mjs && node scripts/qa-tv-observation.mjs && node scripts/qa-complementary-pipeline.mjs
+      - name: Measure current coverage before any external refresh
+        run: |
+          node scripts/qa-metadata-coverage.mjs
+          mv metadata-coverage-report.json metadata-coverage-before.json
+      - name: Test existing public TV source without production writes
+        run: |
+          if MAX_DETAIL=8 node scripts/fetch-tv.mjs; then
+            echo "TV_SOURCE_REFRESH_COMPLETED"
+          else
+            echo "TV_SOURCE_UNAVAILABLE_NO_PUBLICATION"
+          fi
+      - name: Measure candidate coverage and protect fixture identity
+        run: |
+          node scripts/qa-metadata-coverage.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=JSON.parse(fs.readFileSync('metadata-coverage-before.json')),b=JSON.parse(fs.readFileSync('metadata-coverage-report.json'));
+          assert.equal(a.overall.matches,b.overall.matches);
+          assert.deepEqual(a.days.map(x=>[x.day,x.matches]),b.days.map(x=>[x.day,x.matches]));
+          console.log('METADATA_COVERAGE_COMPARISON',JSON.stringify({before:a.near,after:b.near,overallBefore:a.overall,overallAfter:b.overall}));
+          JS
+          git diff --exit-code -- live.js app.js fixtures.json egypt-fixtures.json scoreboards scoreboards-slim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: metadata-coverage-audit
+          path: |
+            metadata-coverage-before.json
+            metadata-coverage-report.json
+            tv.json
