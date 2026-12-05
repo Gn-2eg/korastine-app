@@ -46,7 +46,8 @@
   var SRC_REWORD = [
     [/نقل موقع winwin تقريرًا إعلاميًا/gi, "نُقل تقرير إعلامي"],
     [/في تصريحات نقلها موقع winwin أن/gi, "في تصريحات له أن"],
-    [/تناول تحليل منشور على winwin/gi, "تناول تحليل"]
+    [/تناول تحليل منشور على winwin/gi, "تناول تحليل"],
+    [/المنشور لدى المصدر/g, "المنشور"]
   ];
   function hideSource(v) {
     for (var i = 0; i < SRC_REWORD.length; i++) v = v.replace(SRC_REWORD[i][0], SRC_REWORD[i][1]);
@@ -826,19 +827,12 @@
     if (state === "ok") {
       var body = artBlocks(it.body);
       if (body.childNodes.length) wrap.appendChild(body);
-      else wrap.appendChild(el("p", "nw-a-p nw-a-warn", "نص الخبر مش متوفر في الملف، التفاصيل على المصدر."));
+      else wrap.appendChild(el("p", "nw-a-p nw-a-warn", "نص الخبر مش متوفر دلوقتي."));
     } else {
       if (it.summary) wrap.appendChild(el("p", "nw-a-p", it.summary));
-      wrap.appendChild(el("p", "nw-a-p nw-a-warn", "نص الخبر الكامل مش متاح دلوقتي، التفاصيل على المصدر."));
+      wrap.appendChild(el("p", "nw-a-p nw-a-warn", "نص الخبر الكامل مش متاح دلوقتي."));
     }
 
-    if (it.source && it.source.url) {
-      var src = el("a", "nw-btn nw-src-link", "اقرأ التفاصيل على المصدر");
-      src.href = it.source.url;
-      src.target = "_blank";
-      src.rel = "noopener noreferrer";
-      wrap.appendChild(src);
-    }
     R.art.appendChild(wrap);
   }
 
