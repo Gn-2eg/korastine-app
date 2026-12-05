@@ -1,6 +1,6 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T21:49:35.622Z",
+  "generated_at": "2026-12-05T21:52:04.650Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 2,
@@ -47,6 +47,43 @@
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
         "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-3e2a6b154804149be2f63442",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل كريم أديمي في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل كريم أديمي. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [
+        {
+          "id": "83",
+          "name": "برشلونة",
+          "name_en": "Barcelona"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/5-لاعبين-يراقبهم-برشلونة-ما-أحوالهم-الآن؟"
+      },
+      "published_at": "2026-12-05T17:18:39.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-3e2a6b154804149be2f63442-graphic-480.webp",
+        "hero": "news/images/ww-3e2a6b154804149be2f63442-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      },
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "كريم أديمي"
+        },
+        "from_team": null,
+        "to_team": null,
+        "type": "undisclosed"
       }
     },
     {
@@ -143,12 +180,12 @@
       "published_at": "2026-12-05T16:36:41.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-837c5826f0640309599e16a1-graphic-480.webp",
-        "hero": "news/images/ww-837c5826f0640309599e16a1-graphic-960.webp",
+        "thumb": "news/images/ww-837c5826f0640309599e16a1-photo-480.webp",
+        "hero": "news/images/ww-837c5826f0640309599e16a1-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "أنيس حاج موسى في مباراة سابقة عام 2024 — صورة أرشيفية",
+        "credit": "Hainotdeptrai · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized"
       }
     },
     {
@@ -193,6 +230,41 @@
         "height": 270,
         "caption": "عمر مرموش عام 2023 — صورة أرشيفية",
         "credit": "Biso · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized"
+      }
+    },
+    {
+      "id": "ww-066a9306cb5ae41ea36bdaff",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل محمود حسن تريزيجيه في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل محمود حسن تريزيجيه مع العين الإماراتي. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/وكيل-تريزيجيه-وربيعة-يحسم-موقفهما-من-العودة-للأهلي"
+      },
+      "published_at": "2026-12-05T13:20:01.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-066a9306cb5ae41ea36bdaff-graphic-480.webp",
+        "hero": "news/images/ww-066a9306cb5ae41ea36bdaff-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      },
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "محمود حسن تريزيجيه"
+        },
+        "from_team": {
+          "id": "al-ain",
+          "name": "العين الإماراتي",
+          "name_en": "Al Ain"
+        },
+        "to_team": null,
+        "type": "undisclosed"
       }
     },
     {
@@ -251,12 +323,12 @@
       "published_at": "2026-12-04T22:27:45.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-e193101b18d7cfd4c5d5f104-graphic-480.webp",
-        "hero": "news/images/ww-e193101b18d7cfd4c5d5f104-graphic-960.webp",
+        "thumb": "news/images/ww-e193101b18d7cfd4c5d5f104-photo-480.webp",
+        "hero": "news/images/ww-e193101b18d7cfd4c5d5f104-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "إندريك مع بالميراس في أبريل 2024 — صورة أرشيفية",
+        "credit": "NullReason / Sepguilherme · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       },
       "transfer": {
         "status": "rumour",
@@ -306,6 +378,37 @@
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
         "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-c3af84f67bd567945112116f",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل أمين شياخة في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل أمين شياخة. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/شياخة-ومرموش-شراكة-جزائرية-مصرية-محتملة-في-البريميرليغ"
+      },
+      "published_at": "2026-12-04T22:15:10.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-c3af84f67bd567945112116f-graphic-480.webp",
+        "hero": "news/images/ww-c3af84f67bd567945112116f-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      },
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "أمين شياخة"
+        },
+        "from_team": null,
+        "to_team": null,
+        "type": "undisclosed"
       }
     },
     {
@@ -488,72 +591,6 @@
       "image": {
         "thumb": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-480.webp",
         "hero": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "ww-b7400eef499242f1da6665fb",
-      "kind": "news",
-      "headline": "تفاصيل صغيرة أطاحت بالمغرب من مونديال الناشئين أمام البرازيل",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/تفاصيل-صغيرة-أطاحت-بالمغرب-من-مونديال-الناشئين-أمام-البرازيل"
-      },
-      "published_at": "2026-12-03T17:51:58.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-b7400eef499242f1da6665fb-graphic-480.webp",
-        "hero": "news/images/ww-b7400eef499242f1da6665fb-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "ww-496a741bd83d2832cf486f6a",
-      "kind": "news",
-      "headline": "ملخص وأهداف مباراة البرازيل والمغرب في كأس العالم تحت 17",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/ملخص-وأهداف-مباراة-البرازيل-والمغرب-في-كأس-العالم-تحت-17"
-      },
-      "published_at": "2026-12-03T16:52:47.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-496a741bd83d2832cf486f6a-graphic-480.webp",
-        "hero": "news/images/ww-496a741bd83d2832cf486f6a-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "ww-418168323a9efd44d8f2794d",
-      "kind": "news",
-      "headline": "جدول مباريات اليوم الخميس 3 ديسمبر 2026 والقنوات الناقلة",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/جدول-مباريات-اليوم-الخميس-3-ديسمبر-2026-القنوات-الناقلة-المعلقين"
-      },
-      "published_at": "2026-12-03T14:50:41.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-418168323a9efd44d8f2794d-graphic-480.webp",
-        "hero": "news/images/ww-418168323a9efd44d8f2794d-graphic-960.webp",
         "width": 480,
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",

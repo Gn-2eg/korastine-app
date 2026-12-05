@@ -1,10 +1,76 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T21:49:35.622Z",
+  "generated_at": "2026-12-05T21:52:04.650Z",
   "page": 2,
   "page_size": 20,
   "total_pages": 2,
   "items": [
+    {
+      "id": "ww-b7400eef499242f1da6665fb",
+      "kind": "news",
+      "headline": "تفاصيل صغيرة أطاحت بالمغرب من مونديال الناشئين أمام البرازيل",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/تفاصيل-صغيرة-أطاحت-بالمغرب-من-مونديال-الناشئين-أمام-البرازيل"
+      },
+      "published_at": "2026-12-03T17:51:58.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-b7400eef499242f1da6665fb-graphic-480.webp",
+        "hero": "news/images/ww-b7400eef499242f1da6665fb-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-496a741bd83d2832cf486f6a",
+      "kind": "news",
+      "headline": "ملخص وأهداف مباراة البرازيل والمغرب في كأس العالم تحت 17",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/ملخص-وأهداف-مباراة-البرازيل-والمغرب-في-كأس-العالم-تحت-17"
+      },
+      "published_at": "2026-12-03T16:52:47.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-496a741bd83d2832cf486f6a-graphic-480.webp",
+        "hero": "news/images/ww-496a741bd83d2832cf486f6a-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-418168323a9efd44d8f2794d",
+      "kind": "news",
+      "headline": "جدول مباريات اليوم الخميس 3 ديسمبر 2026 والقنوات الناقلة",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/جدول-مباريات-اليوم-الخميس-3-ديسمبر-2026-القنوات-الناقلة-المعلقين"
+      },
+      "published_at": "2026-12-03T14:50:41.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-418168323a9efd44d8f2794d-graphic-480.webp",
+        "hero": "news/images/ww-418168323a9efd44d8f2794d-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
     {
       "id": "ww-b90f4ccd0c66917aa0b276fe",
       "kind": "news",
@@ -65,6 +131,28 @@
       "image": {
         "thumb": "news/images/ww-04a3fb70612a3dcdb6f18569-graphic-480.webp",
         "hero": "news/images/ww-04a3fb70612a3dcdb6f18569-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-0406e425cf68c90cae3638f8",
+      "kind": "news",
+      "headline": "تاريخ المواجهات بين المغرب والبرازيل في جميع الفئات العمرية",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/تاريخ-المواجهات-بين-المغرب-والبرازيل-في-جميع-الفئات-العمرية"
+      },
+      "published_at": "2026-12-02T11:31:12.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-0406e425cf68c90cae3638f8-graphic-480.webp",
+        "hero": "news/images/ww-0406e425cf68c90cae3638f8-graphic-960.webp",
         "width": 480,
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
