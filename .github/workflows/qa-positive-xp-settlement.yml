@@ -1,0 +1,29 @@
+name: Positive XP settlement QA (isolated database)
+on:
+  push:
+    branches: ['qa/xp-positive-settlement-2026-12-05']
+    paths: ['.github/workflows/qa-positive-xp-settlement.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: qa-test-only
+          POSTGRES_DB: qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: PGPASSWORD=qa-test-only psql -h 127.0.0.1 -U postgres -d qa -f scripts/qa-positive-xp-settlement.sql
