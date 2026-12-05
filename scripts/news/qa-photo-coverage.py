@@ -19,7 +19,8 @@ for i in items:
         photos+=1;c=credits[aid];assert c["author"] and c["license"].startswith("https://creativecommons.org/") and c["original"].startswith("https://commons.wikimedia.org/wiki/File:") and c["modification"]
     else:graphics+=1
 required={"ww-1ea4f624d5a3555fd979a1c4","upamecano-transfer-reports-20261204","europe-saturday-fixtures-20261205","zamalek-mca-coach-20261205"}
-if os.getenv("GITHUB_REF_NAME")=="qa/news-photo-coverage-2026-12-06":
+required.update(["ww-52ee88c3dcae441e135404c5","ww-f23968a1ae144031dfa19aa1","ww-35b47ba55dd07e7f2a41ddbe"])
+if os.getenv("GITHUB_REF_NAME")=="qa/news-photo-completion-2026-12-06":
     for i in items:
         if i["id"] in required:assert "-photo-" in i["image"]["thumb"],i["id"]+" still graphic"
 print("PHOTO_COVERAGE_PASS",json.dumps({"items":len(items),"real":photos,"graphics":graphics,"missing":0,"duplicates":0}))
