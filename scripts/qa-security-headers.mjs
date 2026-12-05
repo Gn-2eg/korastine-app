@@ -131,6 +131,21 @@ for (const file of tracked) {
     }
     const rules = (config.rules || []).length;
     if (config.plan === "free" && rules > 10) failures.push({kind: "proxy-config", file, detail: rules + " rules exceed the Cloudflare Free limit of 10"});
+
+    // The browser side of the freshness rule cannot live in a bypass Cache Rule
+    // (Cloudflare exposes Browser TTL only for eligible responses), so it is a
+    // response header here. Losing it would let a browser hold the HTML shell
+    // for the origin's ten minutes.
+    const cacheRule = (config.rules || []).find(rule => /no-cache/.test(rule.headers?.["cache-control"] || ""));
+    if (!cacheRule) failures.push({kind: "proxy-config", file, detail: "no rule sets cache-control: no-cache for documents and data"});
+    else if (!/\.json/.test(cacheRule.expression) || !/\.html/.test(cacheRule.expression)) {
+      failures.push({kind: "proxy-config", file, detail: cacheRule.name + " does not cover both .html and .json"});
+    }
+    const hstsRule = (config.rules || []).find(rule => rule.headers?.["strict-transport-security"]);
+    const hstsValue = hstsRule?.headers["strict-transport-security"];
+    if (config.hsts && hstsValue !== config.hsts.header_value) {
+      failures.push({kind: "proxy-config", file, detail: "HSTS header " + hstsValue + " does not match hsts.header_value " + config.hsts.header_value});
+    }
   }
 }
 
