@@ -3,7 +3,6 @@ import {partitionReviewedRetained} from "./reviewed-fixture-exclusions.mjs";
 import {mergeBoardObservations} from "./board-observations.mjs";
 import {reconcileScoreboards} from "./reconcile-scoreboards.mjs";
 import {applyWinwinChannel,refreshWinwinBoards} from "./winwin-enrichment.mjs";
-import {retainSummaryVenue,enrichSummaryVenues} from "./venue-enrichment.mjs";
 export const leagues=["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","ita.1","ger.1","fra.1","tur.1","uefa.europa","uefa.europa.conf","caf.champions","caf.confed","afc.champions","fifa.world","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","caf.nations","uefa.euro","conmebol.america","afc.asian.cup","uefa.nations","fifa.friendly","eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","usa.1"];
 const initial=process.env.KS_INITIAL==="1",now=new Date(),days=[],targets=process.env.KS_REPAIR_BOARDS?new Set(JSON.parse(process.env.KS_REPAIR_BOARDS)):null;
 const key=d=>d.toISOString().slice(0,10).replaceAll("-","");
@@ -32,9 +31,9 @@ for(const {day,offset} of days){
  if(!response.ok)throw Error("HTTP "+response.status);const v=await response.json();if(!Array.isArray(v.events))throw Error("invalid response");
  const events=v.events.map(e=>({id:e.id,date:e.date,status:e.status,ifNecessary:e.ifNecessary,competitions:(e.competitions||[]).slice(0,1).map(c=>({competitors:c.competitors,details:c.details,venue:c.venue,ifNecessary:c.ifNecessary}))}));
  const observedAt=Date.now(),merged=mergeBoardObservations(boards[league],events,observedAt);if(merged.retained.length)console.log("RETAINED_OBSERVATIONS",day,league,JSON.stringify(merged.retained));
- const previous=new Map((boards[league]?.events??[]).map(e=>[String(e.id),e]));
+ const previous=new Map((boards[league]?.events??[]).map(e=>[String(e.id),e.ksComplement]));
  const reviewed=partitionReviewedRetained(league,merged.events);if(reviewed.excluded.length)console.log("REVIEWED_FIXTURE_EXCLUSION",day,JSON.stringify(reviewed.excluded));
- const enriched=reviewed.events.map(e=>retainSummaryVenue(applyWinwinChannel(e,previous.get(String(e.id))?.ksComplement),previous.get(String(e.id)),observedAt));
+ const enriched=reviewed.events.map(e=>applyWinwinChannel(e,previous.get(String(e.id))));
  boards[league]={at:observedAt,events:enriched,leagues:(v.leagues||[]).slice(0,1).map(l=>({logos:l.logos}))};ok++;last=null;break;
  }catch(e){last=e;if(attempt===0)await new Promise(r=>setTimeout(r,350))}}
  if(last){errors++;console.log("SOURCE_SKIP",day,league,last.message)}
@@ -47,6 +46,5 @@ for(const {day,offset} of days){
 const reconciliation=await reconcileScoreboards("scoreboards");
 console.log("CROSS_DAY_RECONCILIATION",JSON.stringify(reconciliation));
 if(!targets&&!initial)try{console.log("WINWIN_REFRESH",JSON.stringify(await refreshWinwinBoards("scoreboards")))}catch(e){console.log("WINWIN_SKIP",e.message)}
-if(!targets&&!initial)try{console.log("VENUE_REFRESH",JSON.stringify(await enrichSummaryVenues("scoreboards")))}catch(e){console.log("VENUE_SKIP",e.message)}
 console.log("SNAPSHOT_REFRESH",JSON.stringify({days:days.length,ok,errors,missing}));
 if(initial&&missing||!ok&&errors||targets&&errors)process.exitCode=1;
