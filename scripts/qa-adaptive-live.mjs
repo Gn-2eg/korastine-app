@@ -20,10 +20,11 @@ assert.equal(keep({matches:[{...fresh.matches[0],status:"pp",ksBoardAt:now+1}]},
 console.log("ADAPTIVE LIVE INTEGRATION QA PASS");
 
 const normalized={version:2,competition:"eng.1",day:"20261130",fetchedAt:now,stale:false,cacheMs:10000,matches:[{id:"123",kickoff:m.date,homeId:"1",awayId:"2",status:"live",homeScore:1,awayScore:0,homePenalties:null,awayPenalties:null,clock:"12'",detail:"12'",goalIds:["h:42"]}]};
+assert.equal(api.KSNormalizedBoard({...normalized,version:3,cacheMs:4000},"eng.1","20261130").ksCacheMs,4000);
 const nb=api.KSNormalizedBoard(normalized,"eng.1","20261130");const nn=api.KSApplyInternational(m,nb,now);assert.equal(nn.hs,1);assert.deepEqual(nn.goalIds,["h:42"]);assert.equal(nn.homeLogo,"local-logo");assert.equal(nn.minute,"12'");
 for(const v of [{...normalized,day:"20261201"},{...normalized,stale:true},{...normalized,matches:[normalized.matches[0],normalized.matches[0]]},{...normalized,matches:[{...normalized.matches[0],goalIds:["a:42"]}]}])assert.throws(()=>api.KSNormalizedBoard(v,"eng.1","20261130"));
-const calls=[];const build=new Function("KSFastEligible","KSScore","KSStatus","KSGoalIds","u",guard+chunk+";return {KSFastBoardFetch}")((m)=>true,Number,(s,f)=>f,()=>null,(url)=>{calls.push(url);return Promise.resolve(url.includes("/v2/")?{...normalized,stale:true}:board)});
-assert.equal((await build.KSFastBoardFetch("eng.1|20261130")).events.length,1);assert.equal(calls.length,2);assert.ok(calls[0].includes("/v2/"));assert.ok(calls[1].includes("/scoreboard/"));
+const calls=[];const build=new Function("KSFastEligible","KSScore","KSStatus","KSGoalIds","u",guard+chunk+";return {KSFastBoardFetch}")((m)=>true,Number,(s,f)=>f,()=>null,(url)=>{calls.push(url);return Promise.resolve(url.includes("/v3/")?{...normalized,stale:true}:board)});
+assert.equal((await build.KSFastBoardFetch("eng.1|20261130")).events.length,1);assert.equal(calls.length,2);assert.ok(calls[0].includes("/v3/"));assert.ok(calls[1].includes("/scoreboard/"));
 console.log("NORMALIZED LIVE ADAPTER AND FAILOVER QA PASS");
 
 assert.equal(keep({matches:[{...fresh.matches[0],ksFastAt:now+1,minute:"12\u0027"}]},prior).matches[0].hs,1);console.log("CONCURRENT LIVE FRESHNESS PASS");
