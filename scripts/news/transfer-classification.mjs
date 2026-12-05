@@ -21,7 +21,7 @@ export function transferFromArticle(headline,description,structured){
  function role(pattern){const hits=knownClubs.filter(c=>pattern(norm(c.name)).test(both));return hits.length===1?hits[0]:null}
  const esc=s=>s.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&");
  const from=role(n=>new RegExp("(?:لاعب|مهاجم|مدافع|نجم|حارس|لاعب فريق|قادما من|قادماً من)\\s+"+esc(n)+"(?:\\s|$)"));
- const to=role(n=>new RegExp("(?:الانتقال الى|الانضمام الى|الرحيل الى|الانتقال ل|اعارة الى)\\s*"+esc(n)+"(?:\\s|$)"));
+ const to=role(n=>new RegExp("(?:الانتقال الى|الانضمام الى|الرحيل الى|الانتقال ل|اعارة الى|انتقال\\s+[^.،؛]{1,55}?\\s+الى)\\s*"+esc(n)+"(?:\\s|$)"));
  const transfer={status:"rumour",player:{name},from_team:from,to_team:to,type:"undisclosed"};
  // A fee is attached only when explicitly expressed as a transfer fee, not salary/value.
  const fee=both.match(/(?:قيمة الصفقة|مقابل انتقاله|مقابل مادي قدره)\s*[: ]?\s*(\d+(?:[.,]\d+)?\s*(?:مليون|ألف|الف)\s*(?:يورو|دولار|جنيه استرليني))/);
