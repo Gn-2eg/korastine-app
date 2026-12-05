@@ -30,7 +30,9 @@ const APP = {
   "script-src": ["'self'"],
   "script-src-attr": ["'none'"],
   "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-  "font-src": ["https://fonts.gstatic.com"],
+  // The archive, match and about pages load the Cairo/Changa files we host
+  // ourselves, so same-origin fonts must stay allowed next to the app's CDN.
+  "font-src": ["'self'", "https://fonts.gstatic.com"],
   "img-src": [
     "'self'",
     "https://*.espncdn.com",
