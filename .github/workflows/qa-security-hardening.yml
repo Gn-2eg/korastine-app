@@ -1,0 +1,140 @@
+name: Security hardening QA
+on:
+  push:
+    branches: ['qa/security-hardening-instinct','qa/security-integrated-2026-12-05']
+    paths:
+      - 'scripts/security-policies.mjs'
+      - 'scripts/qa-security-headers.mjs'
+      - 'scripts/qa-security-browser.mjs'
+      - 'scripts/qa-security-flows.mjs'
+      - 'scripts/qa-security-sources.mjs'
+      - 'scripts/qa-cache-consistency.mjs'
+      - 'security/cloudflare/cache-rules.md'
+      - 'scripts/apply-security-policies.mjs'
+      - 'scripts/security-policies.mjs'
+      - 'security/**'
+      - 'sw.js'
+      - 'live.js'
+      - 'scripts/cache-rule-policy.mjs'
+      - 'scripts/qa-cache-rule-policy.mjs'
+      - '*.html'
+      - 'login/index.html'
+      - 'admin/index.html'
+      - 'admin/js/**'
+      - 'admin/admin.css'
+      - '.github/workflows/qa-security-hardening.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-cache-rule-policy.mjs
+      - run: node scripts/qa-stale-future-refresh.mjs && node scripts/qa-guardian-refresh-trigger.mjs && node scripts/qa-prediction-trigger.mjs
+      - run: node scripts/qa-integrated-compact.mjs && node scripts/qa-full-calendar.mjs
+      - name: Policy, sink, secret and live header audit
+        run: node scripts/qa-security-headers.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-headers-report
+          path: security-report.json
+          if-no-files-found: warn
+          retention-days: 14
+  cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Edge cache vs Service Worker
+        run: node scripts/qa-cache-consistency.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cache-consistency-report
+          path: qa-cache-consistency.json
+          if-no-files-found: warn
+          retention-days: 14
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Real data sources under the final CSP
+        run: node scripts/qa-security-sources.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-sources-report
+          path: qa-security-sources.json
+          if-no-files-found: warn
+          retention-days: 14
+  flows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Interactive flows on Chromium and WebKit
+        run: node scripts/qa-security-flows.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-flows-report
+          path: |
+            qa-security-flows.json
+            qa-security-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+        continue-on-error: true
+      - name: CSP, injection and framing checks on a local copy
+        run: node scripts/qa-security-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-browser-report
+          path: |
+            qa-security-browser.json
+            qa-security-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

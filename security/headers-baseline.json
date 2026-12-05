@@ -1,0 +1,15 @@
+{
+  "mode": "pages-only",
+  "origin": "https://korastine.de5.net/",
+  "required": [],
+  "optional": [
+    "content-security-policy",
+    "referrer-policy",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-content-type-options",
+    "permissions-policy"
+  ],
+  "forbidden": [],
+  "note": "pages-only: GitHub Pages sends no custom response headers, so the audit only requires the policies that travel as meta tags. Switch mode to proxied and fill required[] once korastine.de5.net is served through the configuration in security/cloudflare/."
+}

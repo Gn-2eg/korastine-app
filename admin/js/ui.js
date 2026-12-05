@@ -218,7 +218,7 @@ export function gauge(opts = {}) {
     '<circle class="g-track" cx="60" cy="60" r="48"/>' +
     '<circle class="g-val" cx="60" cy="60" r="48" transform="rotate(-90 60 60)"/>' +
     '<text class="g-txt" x="60" y="58" text-anchor="middle">—</text>' +
-    '<text class="g-txt" x="60" y="76" text-anchor="middle" style="font-size:9px">/ 100</text>';
+    '<text class="g-txt g-sub" x="60" y="76" text-anchor="middle">/ 100</text>';
 
   return h("div", { class: "gauge", dataset: { state: "not_connected" } },
     ring,

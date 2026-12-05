@@ -1,0 +1,3 @@
+# Integrated Cloudflare cache rules
+
+Official priority: https://developers.cloudflare.com/cache/how-to/cache-rules/order/ — last conflicting matching setting wins. The three scoped rules are mutually exclusive. Only immutable logo images get a long edge TTL, with 4xx/5xx excluded. Other images/fonts respect origin. Documents, JSON, service workers, JS/CSS and APIs bypass. The browser TTL respects origin; mutable documents/data/code receive no-cache, must-revalidate. The versioned Service Worker shell remains. No production changes are made by these files. Verify the real cache after activation; rollback DNS-only if any problem.

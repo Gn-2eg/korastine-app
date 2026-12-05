@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
+import {metaTags} from "./security-policies.mjs";
 import {createHash} from "node:crypto";
 process.env.TZ="Africa/Cairo";
 const origin="https://korastine.de5.net";
@@ -57,7 +58,7 @@ assert.throws(()=>resolveId(oldId,{[oldId]:newId,[newId]:oldId}),/cyclic/);
 const rank=m=>(m.ksStale?0:10)+(["ft","awarded","cancelled","abandoned"].includes(m.status)?4:m.status==="live"?2:0);
 const style="body{font-family:system-ui,sans-serif;background:#0a1118;color:#e9f1f6;margin:0;line-height:1.8}main{max-width:760px;margin:auto;padding:24px}a{color:#79e2b2}article{border:1px solid #34454f;border-radius:12px;padding:14px;margin:12px 0}small{color:#b8c8d3}h1{line-height:1.5}nav{display:flex;gap:16px;flex-wrap:wrap}bdi{unicode-bidi:isolate}";
 const pages=new Map();
-function render(route,title,desc,body){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'"><style>'+style+'</style></head><body><main><header><a href="/">كورهسطين KORASTINE</a></header><h1>'+esc(title)+'</h1>'+body+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main></body></html>');}
+function render(route,title,desc,body){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'"><style>'+style+'</style></head><body><main><header><a href="/">كورهسطين KORASTINE</a></header><h1>'+esc(title)+'</h1>'+body+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main></body></html>');}
 const today=new Date();today.setHours(12,0,0,0);
 const days=[];
 let count=0,partial=0,skipped=0,duplicates=0;

@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "plan": "free",
+  "scope": "korastine.de5.net behind Cloudflare, origin stays GitHub Pages",
+  "note": "Five Transform Rules, three Cache Rules; CSP only on documents. No COOP or CORP without real compatibility proof.",
+  "prerequisites": [
+    "SSL/TLS > Overview > Encryption mode: Full (strict). GitHub Pages already serves a valid Let's Encrypt certificate for korastine.de5.net (notAfter 2027-02-28).",
+    "SSL/TLS > Edge Certificates > Always Use HTTPS: On. HSTS only takes effect after a successful HTTPS response, so keep this on before adding the header.",
+    "SSL/TLS > Edge Certificates > Automatic HTTPS Rewrites: On.",
+    "Do not enable the HSTS preload toggle at any stage: it is effectively irreversible in browser lists and this domain's certificate process has not been proven across a renewal yet.",
+    "Do not add includeSubDomains until every subdomain (admin.korastine.de5.net included) answers on HTTPS only."
+  ],
+  "rules": [
+    {
+      "order": 1,
+      "name": "Security headers",
+      "expression": "http.host eq \"korastine.de5.net\"",
+      "headers": {
+        "strict-transport-security": "max-age=300",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=()"
+      },
+      "why": "Preserve OAuth and public asset compatibility."
+    },
+    {
+      "order": 2,
+      "name": "CSP app",
+      "expression": "(http.host eq \"korastine.de5.net\") and (http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") and not (http.request.uri.path eq \"/login\" or starts_with(http.request.uri.path, \"/login/\")) and not (http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\"))",
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://*.espncdn.com https://images.fotmob.com https://thumb.wikimedia.org https://upload.wikimedia.org https://semedia.filgoal.com https://www.thesportsdb.com https://r2.thesportsdb.com https://en.wikipedia.org https://fr.wikipedia.org; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co https://korastine-live-proxy.gn-acc.workers.dev https://korastine-scoreboard-pilot.gn-acc.workers.dev https://korastine-data-api-preview.gn-acc.workers.dev https://site.api.espn.com https://site.web.api.espn.com https://www.thesportsdb.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      }
+    },
+    {
+      "order": 3,
+      "name": "CSP login",
+      "expression": "(http.host eq \"korastine.de5.net\") and (http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") and (http.request.uri.path eq \"/login\" or starts_with(http.request.uri.path, \"/login/\"))",
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "referrer-policy": "no-referrer"
+      }
+    },
+    {
+      "order": 4,
+      "name": "CSP admin",
+      "expression": "(http.host eq \"korastine.de5.net\") and (http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") and (http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\"))",
+      "headers": {
+        "content-security-policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "referrer-policy": "no-referrer"
+      }
+    },
+    {
+      "order": 5,
+      "name": "No browser cache for documents, data and the worker",
+      "expression": "(http.host eq \"korastine.de5.net\") and ((http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") or ends_with(http.request.uri.path, \".json\") or ends_with(http.request.uri.path, \".webmanifest\") or ends_with(http.request.uri.path, \".js\") or ends_with(http.request.uri.path, \".css\") or http.request.uri.path eq \"/robots.txt\" or http.request.uri.path eq \"/sitemap.xml\")",
+      "headers": {
+        "cache-control": "no-cache, must-revalidate"
+      },
+      "why": "Force revalidation of mutable documents, code and data."
+    }
+  ],
+  "deliberatelyOmitted": [
+    {
+      "header": "Cross-Origin-Embedder-Policy",
+      "reason": "require-corp blocks Google Fonts stylesheets and font files, which send CORS but not CORP headers; enabling it would break typography on every page."
+    },
+    {
+      "header": "Permissions-Policy: notifications=()",
+      "reason": "the app requests Notification permission for goal alerts (app.js). Closing the feature would disable an existing feature, which this work must not do."
+    },
+    {
+      "header": "access-control-allow-origin removal",
+      "reason": "GitHub Pages answers every request with access-control-allow-origin: *. The site serves no private data and sets no cookies, and the QA scripts in this repository probe the public JSON cross-origin, so removing it would break tooling without removing a real risk. securityheaders.com lists it as information, not a grading factor."
+    },
+    {
+      "header": "Cross-Origin-Opener-Policy: same-origin",
+      "reason": "Preserve authentication popup/opener compatibility."
+    },
+    {
+      "header": "Cross-Origin-Resource-Policy: same-origin",
+      "reason": "Preserve public cross-origin assets."
+    }
+  ],
+  "caveats": [
+    {
+      "risk": "GitHub Pages certificate renewal",
+      "detail": "GitHub issues and renews the Let's Encrypt certificate for the custom domain over HTTP-01 while the domain must look properly configured. With the record proxied, GitHub can report 'domain is not properly configured' and renewal can fail, which surfaces as a 526 from Cloudflare when Full (strict) is on.",
+      "mitigation": "Keep the origin certificate valid to 2027-02-28. Around 2027-02-01, set the record to DNS-only (grey cloud) for a few minutes, confirm GitHub shows the certificate renewed, then re-enable the proxy. scripts/qa-security-headers.mjs probes the live headers on every run, so a 526 or a missing header is visible immediately."
+    },
+    {
+      "risk": "DNS delegation prerequisite",
+      "detail": "korastine.de5.net is a CNAME to gn-2eg.github.io served by dnshe.org nameservers. A Cloudflare zone needs the subdomain delegated to Cloudflare's nameservers from the DNSHE panel (NS records for korastine.de5.net). Cloudflare's CNAME (partial) setup is a paid plan feature, so on Free the only route is a child zone with NS delegation.",
+      "mitigation": "Verify in the DNSHE panel that NS records can be set for the subdomain. If they cannot, this track is blocked and the meta-tag track is the only option on the current domain."
+    }
+  ],
+  "verification": [
+    "curl -sSI https://korastine.de5.net/ | grep -iE 'strict-transport-security|x-frame-options|x-content-type-options|referrer-policy|permissions-policy|content-security-policy|cross-origin'",
+    "node scripts/qa-security-headers.mjs   # after flipping security/headers-baseline.json to mode=proxied",
+    "https://securityheaders.com/?q=korastine.de5.net&followRedirects=on",
+    "https://clickjacktest.com/ and a manual iframe harness for /login/ and /admin/",
+    "curl -sSI https://korastine.de5.net/ | grep -i cache-control   # expect: no-cache, must-revalidate"
+  ],
+  "rollback": [
+    "Set the korastine.de5.net record back to DNS-only in Cloudflare (grey cloud): traffic returns to GitHub Pages immediately.",
+    "Disable the Transform Rules (toggle each rule off) if a header breaks a feature; the site keeps working because every policy also ships as a meta tag.",
+    "If GitHub reports the custom domain as improperly configured, remove and re-add the custom domain in the repository Pages settings, then re-enable HTTPS enforcement."
+  ],
+  "hsts": {
+    "mode": "staged",
+    "current_stage": 1,
+    "header_value": "max-age=300",
+    "rule": "the strict-transport-security value inside rule 1 (Security headers)",
+    "stages": [
+      {
+        "stage": 1,
+        "max_age_seconds": 300,
+        "header": "max-age=300",
+        "hold": "at least 24 hours",
+        "why": "first exposure: any mistake pins returning browsers to HTTPS for five minutes only",
+        "gate": "site loads over HTTPS with no mixed content; certificate valid; header present on every route"
+      },
+      {
+        "stage": 2,
+        "max_age_seconds": 86400,
+        "header": "max-age=86400",
+        "hold": "at least 72 hours",
+        "why": "a day of pinning: a certificate or redirect mistake stays visible for repeat visitors for up to a day",
+        "gate": "stage 1 held with zero incidents; no HTTP-only asset or redirect loop in the access log"
+      },
+      {
+        "stage": 3,
+        "max_age_seconds": 604800,
+        "header": "max-age=604800",
+        "hold": "at least one certificate renewal",
+        "why": "a week of pinning: the certificate renewal process must be proven while this is live",
+        "gate": "GitHub Pages certificate renewed once with HSTS at stage 2 and no 526 or TLS error observed"
+      },
+      {
+        "stage": 4,
+        "max_age_seconds": 2592000,
+        "header": "max-age=2592000",
+        "hold": "at least 30 days",
+        "why": "a month of pinning: only after the renewal process has been seen twice",
+        "gate": "one full renewal cycle at stage 3 with monitoring green"
+      },
+      {
+        "stage": 5,
+        "max_age_seconds": 31536000,
+        "header": "max-age=31536000",
+        "hold": "permanent",
+        "why": "final posture; rollback is slow for anyone who visited during the year",
+        "gate": "stages 1-4 completed, rollback runbook rehearsed"
+      }
+    ],
+    "never": [
+      "preload",
+      "includeSubDomains before every subdomain is HTTPS-only"
+    ],
+    "rollback": "Set rule 1 to max-age=0 and keep it for one full previous max-age period. Removing the header does not unpin browsers that already received it.",
+    "note": "Stage changes are a one-line edit to rule 1 and hsts.header_value. Nothing in the site code depends on the HSTS value."
+  }
+}
