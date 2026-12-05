@@ -1,0 +1,78 @@
+name: KORASTINE automatic news headlines and covers
+on:
+  schedule:
+    - cron: '23,53 * * * *'
+  workflow_dispatch:
+  push:
+    branches: ['qa/news-auto-publish-2026-12-05']
+    paths: ['.github/workflows/news-auto-publish.yml']
+permissions:
+  contents: read
+concurrency:
+  group: korastine-news-auto-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - run: node scripts/news/publish-source-headlines.mjs
+      - run: python scripts/news/build-editorial-graphics.py
+      - name: Prepare bounded news data patch
+        run: |
+          git add -- news/feed news/articles news/images
+          git diff --cached --binary -- news/ > /tmp/news.patch
+          git rev-parse HEAD > /tmp/news-base
+          test "$(wc -c </tmp/news.patch)" -le 5000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news-publication
+          path: |
+            /tmp/news.patch
+            /tmp/news-base
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/news-auto-publish-2026-12-05'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: news-publication
+          path: /tmp/news-publication
+      - name: Publish only validated news files; preserve concurrent changes
+        run: |
+          set -eu
+          base="$(cat /tmp/news-publication/news-base)"
+          test "$base" = "$(git rev-parse HEAD)"
+          patch=/tmp/news-publication/news.patch
+          test -s "$patch" || exit 0
+          git apply --check "$patch"
+          git apply --index "$patch"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          const changed=execFileSync('git',['diff','--cached','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
+          assert.ok(changed.every(p=>/^news\/(?:feed\/page-[1-5]\.json|articles\/[a-zA-Z0-9_-]{4,64}\.json|images\/[a-zA-Z0-9_-]+-graphic-(?:480|960)\.webp)$/.test(p)));
+          const first=JSON.parse(fs.readFileSync('news/feed/page-1.json','utf8')),seen=new Set();
+          for(let p=1;p<=first.total_pages;p++){const f=JSON.parse(fs.readFileSync('news/feed/page-'+p+'.json','utf8'));assert.equal(f.schema,'korastine.news.v1');assert.equal(f.page,p);assert.ok(f.items.length<=20&&f.total_pages<=5);for(const i of f.items){assert.ok(!seen.has(i.id)&&/^[a-zA-Z0-9_-]{4,64}$/.test(i.id));seen.add(i.id);assert.ok(i.headline.length<=200&&!/[<>]/.test(i.headline));assert.ok(Date.parse(i.published_at)<=Date.now());const a=JSON.parse(fs.readFileSync('news/articles/'+i.id+'.json','utf8'));assert.equal(a.id,i.id);assert.equal(a.headline,i.headline);if(i.image){for(const k of ['thumb','hero']){assert.match(i.image[k],/^news\/images\/[a-zA-Z0-9_-]+\.webp$/);assert.ok(fs.existsSync(i.image[k]))}}}}
+          console.log('NEWS_PUBLICATION_VALIDATED',seen.size);
+          JS
+          git config user.name 'korastine-bot'
+          git config user.email 'actions@users.noreply.github.com'
+          git diff --cached --quiet || git commit -m 'news: refresh verified source headlines and local editorial covers'
+          git push origin HEAD:"$GITHUB_REF_NAME"
