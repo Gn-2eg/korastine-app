@@ -97,7 +97,10 @@ a:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:
 @media(max-width:360px){header{padding:8px;gap:6px}header>a{font-size:13px}header img{height:24px}article{padding:12px}main>p:has(>a)>a{font-size:15px}}
 @media print{body{background:#fff;color:#111}header,footer{display:none}article{background:#fff;border-color:#ccc;break-inside:avoid}article p{color:#333}h1{font-size:18pt}a{color:#0f4a2e}}`;
 const pages=new Map();
-function render(route,title,desc,body){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'"><style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header><h1><bdi>'+esc(title)+'</bdi></h1>'+body+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main></body></html>');}
+const jsonld=o=>'<script type="application/ld+json">'+JSON.stringify(o).replace(/</g,"\\u003c")+'</script>';
+const og=(route,title,desc)=>'<meta property="og:type" content="website"><meta property="og:site_name" content="KORASTINE SPORTS | كورهسطين"><meta property="og:locale" content="ar_EG"><meta property="og:url" content="'+origin+route+'"><meta property="og:title" content="'+esc(title)+' | كورهسطين"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:image" content="'+origin+'/app-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="شعار كورهسطين"><meta name="twitter:card" content="summary">';
+const evStatus=m=>m.status==="ft"||m.status==="awarded"?"https://schema.org/EventCompleted":m.status==="cancelled"||m.status==="abandoned"?"https://schema.org/EventCancelled":m.status==="pp"||m.status==="suspended"?"https://schema.org/EventPostponed":"https://schema.org/EventScheduled";
+function render(route,title,desc,body,extraHead){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'">'+(extraHead||"")+'<style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header><h1><bdi>'+esc(title)+'</bdi></h1>'+body+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main></body></html>');}
 const today=new Date();today.setHours(12,0,0,0);
 const days=[];
 let count=0,partial=0,skipped=0,duplicates=0;
@@ -127,14 +130,17 @@ for(const [key,{d,data}] of byDay){
    const penalty=score&&Number.isInteger(m.ph)&&Number.isInteger(m.pa)&&m.ph>=0&&m.pa>=0&&m.ph!==m.pa?"ركلات الترجيح: "+m.ph+" – "+m.pa:"";
    const timing=m.status==="timeTbd"||m.status==="conditional"?"لم يُؤكد الموعد":timeLabel(new Date(m.date))+" بتوقيت القاهرة";
    const summary='<article><p><bdi>'+esc(m.home)+'</bdi> — <bdi>'+esc(m.away)+'</bdi></p><p>'+esc(details)+'</p><p>'+((m.status==="timeTbd"||m.status==="conditional")?esc(timing):'<time datetime="'+new Date(m.date).toISOString()+'">'+esc(timing)+'</time>')+'</p><p>'+esc(state(m))+(score?' · <bdi>'+esc(score)+'</bdi>':'')+'</p>'+(penalty?'<p>'+esc(penalty)+'</p>':'')+(m.ksStale?'<p>هذه البيانات محفوظة وقد لا تعكس آخر تحديث.</p>':'')+(m.venue?'<p>الملعب: '+esc(m.venue)+'</p>':'')+'</article>';
-   render(route,name+" – "+key,details+"؛ "+state(m)+(score?"، النتيجة "+score:"، "+timing),'<nav><a href="/scores/'+key+'/">كل مباريات هذا اليوم</a></nav>'+summary);
+   const desc=details+"؛ "+state(m)+(score?"، النتيجة "+score:"، "+timing);
+   const ld={"@context":"https://schema.org","@type":"SportsEvent","name":name,"description":desc,"sport":"Soccer","startDate":new Date(m.date).toISOString(),"eventStatus":evStatus(m),"url":origin+route,"homeTeam":{"@type":"SportsTeam","name":m.home},"awayTeam":{"@type":"SportsTeam","name":m.away},...(m.venue?{"location":{"@type":"Place","name":m.venue}}:{})};
+   render(route,name+" – "+key,desc,'<nav><a href="/scores/'+key+'/">كل مباريات هذا اليوم</a></nav>'+summary,jsonld(ld)+og(route,name+" – "+key,desc));
    rows.push('<article><a href="'+route+'"><bdi>'+esc(name)+'</bdi></a><p>'+esc(compName(m.comp))+' · '+esc(timing)+' · '+esc(state(m))+(score?' · <bdi>'+esc(score)+'</bdi>':'')+'</p></article>');
    count++;
  }
  if(!rows.length)continue;
  const route="/scores/"+key+"/";
  const title="نتائج ومواعيد مباريات "+dayLabel(d);
- render(route,title,title+" بتوقيت القاهرة، مع تفاصيل المباريات والنتائج المسجلة.",'<nav><a href="/scores/">جدول المباريات حسب التاريخ</a></nav>'+(data.errors?'<p>بعض البطولات غير متاحة في هذه النسخة من البيانات.</p>':'')+(data.stale?'<p>تتضمن الصفحة بيانات محفوظة قد لا تعكس آخر تحديث.</p>':'')+rows.join(""));
+ const crumb=jsonld({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"جدول المباريات","item":origin+"/scores/"},{"@type":"ListItem","position":2,"name":title,"item":origin+route}]});
+ render(route,title,title+" بتوقيت القاهرة، مع تفاصيل المباريات والنتائج المسجلة.",'<nav><a href="/scores/">جدول المباريات حسب التاريخ</a></nav>'+(data.errors?'<p>بعض البطولات غير متاحة في هذه النسخة من البيانات.</p>':'')+(data.stale?'<p>تتضمن الصفحة بيانات محفوظة قد لا تعكس آخر تحديث.</p>':'')+rows.join(""),crumb);
  days.push({route,label:dayLabel(d),key,count:rows.length});
 }
 assert.ok(count>0&&days.length>0,"No matches: refusing to produce empty sitemap");
@@ -142,11 +148,12 @@ render("/scores/","جدول نتائج ومواعيد مباريات كرة ال
 for(const [route,html] of pages){
  for(const m of html.matchAll(/href="(\/[^"]*)"/g)) assert.ok(m[1]==="/"||pages.has(m[1]),"broken internal link "+m[1]);
  assert.ok(html.includes('<link rel="canonical" href="'+origin+route+'">'));
- assert.ok(!/<script\b/i.test(html),"unexpected script");
+ assert.ok(!/<script\b/i.test(html.replace(/<script type="application\/ld\+json">.*?<\/script>/gs,"")),"unexpected script");
  const dest=path.join(root,route.slice(1),"index.html");
  await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
 }
 // Render explicitly verified legacy identities using their current canonical page.
+// Kept out of the archive rows and sitemap; only materialized when the target is generated.
 const legacyPages=new Map();
 for(const id of Object.keys(aliases.aliases)){
  const target=resolveId(id,aliases.aliases),route="/matches/"+id+"/",canonicalRoute="/matches/"+target+"/";
@@ -158,7 +165,9 @@ for(const id of Object.keys(aliases.aliases)){
  const dest=path.join(root,route.slice(1),"index.html");
  await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
 }
-const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+["/","/about/",...pages.keys()].map(r=>"<url><loc>"+esc(origin+r)+"</loc></url>").join("\n")+"\n</urlset>\n";
+// lastmod is the day the file was generated; it must never be a future date.
+const builtKey=dateKey(new Date());
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+["/","/about/",...pages.keys()].map(r=>"<url><loc>"+esc(origin+r)+"</loc><lastmod>"+builtKey+"</lastmod></url>").join("\n")+"\n</urlset>\n";
 await fs.writeFile(path.join(root,"sitemap.xml"),sitemap);
 const about=await fs.readFile("about/index.html","utf8");
 assert.ok(about.includes(origin+"/about/")&&about.includes("م / جورج نبيل"),"invalid founder page");

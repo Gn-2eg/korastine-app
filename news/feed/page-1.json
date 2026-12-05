@@ -1,10 +1,82 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T21:53:53.212Z",
+  "generated_at": "2026-12-05T22:21:34.747Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 2,
   "items": [
+    {
+      "id": "ww-52ee88c3dcae441e135404c5",
+      "kind": "news",
+      "headline": "هدية أرسنال تعيد إبراهيم دياز إلى حسابات مدرب ريال مدريد",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [
+        {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/هدية-أرسنال-تعيد-إبراهيم-دياز-إلى-حسابات-مدرب-ريال-مدريد"
+      },
+      "published_at": "2026-12-05T21:46:27.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-52ee88c3dcae441e135404c5-photo-480.webp",
+        "hero": "news/images/ww-52ee88c3dcae441e135404c5-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",
+        "credit": "Saggittarius A · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+      }
+    },
+    {
+      "id": "ww-d5f987f000ebc3bbb3a2e689",
+      "kind": "news",
+      "headline": "الهلال يقتنص نقطة ثمينة من المغرب الفاسي في أبطال أفريقيا",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/الهلال-يقتنص-نقطة-ثمينة-من-المغرب-الفاسي-في-أبطال-أفريقيا"
+      },
+      "published_at": "2026-12-05T21:46:12.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-480.webp",
+        "hero": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-f23968a1ae144031dfa19aa1",
+      "kind": "news",
+      "headline": "عصام الحضري: أنا أفضل من ياسين بونو وشوبير يقترب منه!",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/عصام-الحضري-أنا-أفضل-من-ياسين-بونو-وشوبير-يقترب-منه"
+      },
+      "published_at": "2026-12-05T21:42:56.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-f23968a1ae144031dfa19aa1-photo-480.webp",
+        "hero": "news/images/ww-f23968a1ae144031dfa19aa1-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "عصام الحضري في كأس العالم 2018 — صورة أرشيفية",
+        "credit": "Анна Нэсси · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized"
+      }
+    },
     {
       "id": "ww-1ea4f624d5a3555fd979a1c4",
       "kind": "news",
@@ -19,12 +91,12 @@
       "published_at": "2026-12-05T21:29:54.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-1ea4f624d5a3555fd979a1c4-graphic-480.webp",
-        "hero": "news/images/ww-1ea4f624d5a3555fd979a1c4-graphic-960.webp",
+        "thumb": "news/images/ww-1ea4f624d5a3555fd979a1c4-photo-480.webp",
+        "hero": "news/images/ww-1ea4f624d5a3555fd979a1c4-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "حسام حسن عام 2018 — صورة أرشيفية",
+        "credit": "Al AHLY TV · CC BY/3.0 · https://creativecommons.org/licenses/by/3.0/ · resized"
       }
     },
     {
@@ -63,12 +135,12 @@
       "published_at": "2026-12-05T17:04:25.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-35b47ba55dd07e7f2a41ddbe-graphic-480.webp",
-        "hero": "news/images/ww-35b47ba55dd07e7f2a41ddbe-graphic-960.webp",
+        "thumb": "news/images/ww-35b47ba55dd07e7f2a41ddbe-photo-480.webp",
+        "hero": "news/images/ww-35b47ba55dd07e7f2a41ddbe-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "صورة أرشيفية من ملعب الاتحاد في جدة، فبراير 2018",
+        "credit": "Alen Marošević · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       }
     },
     {
@@ -223,12 +295,12 @@
       "published_at": "2026-12-05T09:04:30.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/europe-saturday-fixtures-20261205-graphic-480.webp",
-        "hero": "news/images/europe-saturday-fixtures-20261205-graphic-960.webp",
+        "thumb": "news/images/europe-saturday-fixtures-20261205-photo-480.webp",
+        "hero": "news/images/europe-saturday-fixtures-20261205-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "مواجهة تشيلسي وليفربول في 6 مايو 2018 — صورة أرشيفية",
+        "credit": "@cfcunofficial (Chelsea Debs) London · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized"
       }
     },
     {
@@ -300,12 +372,12 @@
       "published_at": "2026-12-04T22:20:43.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/zamalek-mca-coach-20261205-graphic-480.webp",
-        "hero": "news/images/zamalek-mca-coach-20261205-graphic-960.webp",
+        "thumb": "news/images/zamalek-mca-coach-20261205-photo-480.webp",
+        "hero": "news/images/zamalek-mca-coach-20261205-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "جماهير الزمالك أمام شباب بلوزداد في أبريل 2026 — صورة أرشيفية",
+        "credit": "Hassan Hamdy wahidy · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       }
     },
     {
@@ -495,78 +567,12 @@
       "published_at": "2026-12-03T22:19:16.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/upamecano-transfer-reports-20261204-graphic-480.webp",
-        "hero": "news/images/upamecano-transfer-reports-20261204-graphic-960.webp",
+        "thumb": "news/images/upamecano-transfer-reports-20261204-photo-480.webp",
+        "hero": "news/images/upamecano-transfer-reports-20261204-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "ww-cf2427f23da56ac33f41d6ce",
-      "kind": "news",
-      "headline": "مونديال الناشئين | المغرب يودع والبرازيل تصطدم بإيطاليا",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/مونديال-الناشئين-المغرب-يودع-والبرازيل-تصطدم-بإيطاليا"
-      },
-      "published_at": "2026-12-03T18:15:47.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-480.webp",
-        "hero": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "ww-b7400eef499242f1da6665fb",
-      "kind": "news",
-      "headline": "تفاصيل صغيرة أطاحت بالمغرب من مونديال الناشئين أمام البرازيل",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/تفاصيل-صغيرة-أطاحت-بالمغرب-من-مونديال-الناشئين-أمام-البرازيل"
-      },
-      "published_at": "2026-12-03T17:51:58.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-b7400eef499242f1da6665fb-graphic-480.webp",
-        "hero": "news/images/ww-b7400eef499242f1da6665fb-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "ww-496a741bd83d2832cf486f6a",
-      "kind": "news",
-      "headline": "ملخص وأهداف مباراة البرازيل والمغرب في كأس العالم تحت 17",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/ملخص-وأهداف-مباراة-البرازيل-والمغرب-في-كأس-العالم-تحت-17"
-      },
-      "published_at": "2026-12-03T16:52:47.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-496a741bd83d2832cf486f6a-graphic-480.webp",
-        "hero": "news/images/ww-496a741bd83d2832cf486f6a-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "دايو أوباميكانو مع فرنسا في 30 يونيو 2026 — صورة أرشيفية",
+        "credit": "Bryan Berlin · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       }
     }
   ]
