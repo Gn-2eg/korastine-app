@@ -1,10 +1,39 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T13:49:42.193Z",
+  "generated_at": "2026-12-05T19:58:50.892Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "id": "chelsea-liverpool-postmatch-20261205",
+      "kind": "news",
+      "headline": "تشابي ألونسو يتحدث بعد فوز تشيلسي بثلاثية على ليفربول",
+      "summary": "تشيلسي حسم مواجهة الجولة الرابعة عشرة بثلاثة أهداف دون رد، وتحدث مدربه عن اللقاء بعد صافرة النهاية.",
+      "competition": {
+        "id": "eng.1",
+        "name": "الدوري الإنجليزي الممتاز"
+      },
+      "teams": [
+        {
+          "id": "363",
+          "name": "تشيلسي",
+          "name_en": "Chelsea"
+        },
+        {
+          "id": "364",
+          "name": "ليفربول",
+          "name_en": "Liverpool"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/تشابي-ألونسو-يكشف-أسرار-فوز-تشيلسي-العريض-على-ليفربول"
+      },
+      "published_at": "2026-12-05T16:37:12.000Z",
+      "is_breaking": false,
+      "image": null
+    },
     {
       "id": "europe-saturday-fixtures-20261205",
       "kind": "news",
