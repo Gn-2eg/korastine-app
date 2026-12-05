@@ -4,7 +4,7 @@ on:
     - cron: '23,53 * * * *'
   workflow_dispatch:
   push:
-    branches: ['qa/news-photos-transfers-final-2026-12-05']
+    branches: ['qa/news-photo-coverage-2026-12-06']
     paths: ['.github/workflows/news-auto-publish.yml']
 permissions:
   contents: read
@@ -30,6 +30,8 @@ jobs:
       - run: node scripts/news/publish-source-headlines.mjs
       - run: python scripts/news/build-real-photos.py
       - run: python scripts/news/build-editorial-graphics.py
+      - name: Verify local photo contract and coverage
+        run: python scripts/news/qa-photo-coverage.py
       - name: Prepare bounded news data patch
         run: |
           git add -- news/feed news/articles news/images
@@ -45,7 +47,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/news-photos-transfers-final-2026-12-05'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/news-photo-coverage-2026-12-06'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
