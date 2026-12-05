@@ -59,14 +59,14 @@
     if (typeof v !== "string") return "";
     return hideSource(v).replace(/\s+/g, " ").trim().slice(0, max || 300);
   }
-  // An image is shown only when it needs no attribution at all. A credit
-  // naming a CC license or an agency means the photo stays out until the
-  // data side ships an attribution-free replacement; labelling a licensed
-  // photo as an archive image does not make it free.
-  var ATTR_REQUIRED = /CC[\s-]?BY|creativecommons\.org\/licenses|©|Getty|AFP|Reuters|Associated Press|AP Photo|Shutterstock/i;
-  function needsAttribution(im) {
+  // Fail-closed: an image renders only when its credit carries a known-safe
+  // marker — our own editorial graphics or an explicit public-domain / CC0
+  // note. Anything else (CC BY, agency, unknown text, missing credit) does
+  // not render. Fewer images beats a licensed photo labelled as archive.
+  var SAFE_CREDIT = /^KORASTINE\b|public[\s-]?domain|ملكية عامة|CC0/i;
+  function attributionFree(im) {
     var c = im && im.credit;
-    return !!(c && ATTR_REQUIRED.test(c));
+    return !!(c && SAFE_CREDIT.test(c));
   }
   function rawName(v, max) {
     return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "";
@@ -355,7 +355,7 @@
   }
   function thumbFor(it, cls) {
     var box = el("div", cls || "nw-thumb");
-    if (it.image && it.image.thumb && !needsAttribution(it.image)) {
+    if (it.image && it.image.thumb && attributionFree(it.image)) {
       var img = el("img");
       img.src = it.image.thumb;
       img.alt = "";
@@ -798,7 +798,7 @@
     if (!it) return;
 
     var wrap = el("article", "nw-a");
-    if (it.image && it.image.hero && !needsAttribution(it.image)) {
+    if (it.image && it.image.hero && attributionFree(it.image)) {
       var fig = el("figure", "nw-a-fig");
       var img = el("img", "nw-a-img");
       img.src = it.image.hero;
