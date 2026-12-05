@@ -1,10 +1,55 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T19:58:50.892Z",
+  "generated_at": "2026-12-05T21:27:37.847Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "id": "ww-2b01d82ea08af36a6175cc8a",
+      "kind": "news",
+      "headline": "شاهد | انقض على فريسته.. بلومي يعود للتسجيل في البريميرليغ",
+      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/شاهد-انقض-على-فريسته-بلومي-يعود-للتسجيل-في-البريميرليغ"
+      },
+      "published_at": "2026-12-05T17:33:52.000Z",
+      "is_breaking": false,
+      "image": null
+    },
+    {
+      "id": "ww-35b47ba55dd07e7f2a41ddbe",
+      "kind": "news",
+      "headline": "3 سيناريوهات ترسم طريق تأهل الاتحاد السعودي قبل مباراة الوصل",
+      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/3-سيناريوهات-ترسم-طريق-تأهل-الاتحاد-السعودي-قبل-مباراة-الوصل"
+      },
+      "published_at": "2026-12-05T17:04:25.000Z",
+      "is_breaking": false,
+      "image": null
+    },
+    {
+      "id": "ww-34567a9564c4d6444765f444",
+      "kind": "news",
+      "headline": "نسخة من أسباير.. الجزائر تستفيد من مشروع جديد بدعم الفيفا",
+      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/نسخة-من-أسباير-الجزائر-تستفيد-من-مشروع-جديد-بدعم-الفيفا"
+      },
+      "published_at": "2026-12-05T16:51:26.000Z",
+      "is_breaking": false,
+      "image": null
+    },
     {
       "id": "chelsea-liverpool-postmatch-20261205",
       "kind": "news",
@@ -31,6 +76,43 @@
         "url": "https://www.winwin.com/الأخبار/تشابي-ألونسو-يكشف-أسرار-فوز-تشيلسي-العريض-على-ليفربول"
       },
       "published_at": "2026-12-05T16:37:12.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/chelsea-liverpool-postmatch-20261205-graphic-480.webp",
+        "hero": "news/images/chelsea-liverpool-postmatch-20261205-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-033e2837c644263067cd87ee",
+      "kind": "news",
+      "headline": "القرعة تحسم المنافسة في انتخابات الاتحاد الأردني لكرة القدم",
+      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/القرعة-تحسم-المنافسة-في-انتخابات-الاتحاد-الأردني-لكرة-القدم"
+      },
+      "published_at": "2026-12-05T16:30:46.000Z",
+      "is_breaking": false,
+      "image": null
+    },
+    {
+      "id": "ww-d382c01a5d3e39f6df430b56",
+      "kind": "news",
+      "headline": "لاعب توتنهام السابق يهاجم عمر مرموش: ليس نجما ومستواه كارثي!",
+      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/لاعب-توتنهام-السابق-يهاجم-عمر-مرموش-ليس-نجما-ومستواه-كارثي"
+      },
+      "published_at": "2026-12-05T16:22:13.000Z",
       "is_breaking": false,
       "image": null
     },
@@ -61,7 +143,14 @@
       },
       "published_at": "2026-12-05T09:04:30.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/europe-saturday-fixtures-20261205-graphic-480.webp",
+        "hero": "news/images/europe-saturday-fixtures-20261205-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "zamalek-mca-coach-20261205",
@@ -90,7 +179,14 @@
       },
       "published_at": "2026-12-04T22:20:43.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/zamalek-mca-coach-20261205-graphic-480.webp",
+        "hero": "news/images/zamalek-mca-coach-20261205-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "zamalek-said-role-20261205",
@@ -114,7 +210,14 @@
       },
       "published_at": "2026-12-04T22:14:11.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/zamalek-said-role-20261205-graphic-480.webp",
+        "hero": "news/images/zamalek-said-role-20261205-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "stuttgart-el-khannouss-role-20261205",
@@ -138,7 +241,14 @@
       },
       "published_at": "2026-12-04T22:13:12.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/stuttgart-el-khannouss-role-20261205-graphic-480.webp",
+        "hero": "news/images/stuttgart-el-khannouss-role-20261205-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "upamecano-transfer-reports-20261204",
@@ -189,7 +299,14 @@
       },
       "published_at": "2026-12-03T22:19:16.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/upamecano-transfer-reports-20261204-graphic-480.webp",
+        "hero": "news/images/upamecano-transfer-reports-20261204-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     }
   ]
 }
