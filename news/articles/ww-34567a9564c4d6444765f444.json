@@ -12,7 +12,14 @@
   },
   "published_at": "2026-12-05T16:51:26.000Z",
   "is_breaking": false,
-  "image": null,
+  "image": {
+    "thumb": "news/images/ww-34567a9564c4d6444765f444-graphic-480.webp",
+    "hero": "news/images/ww-34567a9564c4d6444765f444-graphic-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+  },
   "body": [
     {
       "type": "paragraph",

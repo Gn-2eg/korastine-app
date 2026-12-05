@@ -1,10 +1,32 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T21:27:37.847Z",
+  "generated_at": "2026-12-05T21:47:18.486Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "id": "ww-1ea4f624d5a3555fd979a1c4",
+      "kind": "news",
+      "headline": "خاص | حسام حسن يفجر مفاجأة مدوية بشأن التصويت في جوائز الكاف",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/خاص-حسام-حسن-يفجر-مفاجأة-مدوية-بشأن-التصويت-في-جوائز-الكاف"
+      },
+      "published_at": "2026-12-05T21:29:54.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-1ea4f624d5a3555fd979a1c4-graphic-480.webp",
+        "hero": "news/images/ww-1ea4f624d5a3555fd979a1c4-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
     {
       "id": "ww-2b01d82ea08af36a6175cc8a",
       "kind": "news",
@@ -18,7 +40,14 @@
       },
       "published_at": "2026-12-05T17:33:52.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/ww-2b01d82ea08af36a6175cc8a-graphic-480.webp",
+        "hero": "news/images/ww-2b01d82ea08af36a6175cc8a-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "ww-35b47ba55dd07e7f2a41ddbe",
@@ -33,7 +62,14 @@
       },
       "published_at": "2026-12-05T17:04:25.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/ww-35b47ba55dd07e7f2a41ddbe-graphic-480.webp",
+        "hero": "news/images/ww-35b47ba55dd07e7f2a41ddbe-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "ww-34567a9564c4d6444765f444",
@@ -48,7 +84,14 @@
       },
       "published_at": "2026-12-05T16:51:26.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/ww-34567a9564c4d6444765f444-graphic-480.webp",
+        "hero": "news/images/ww-34567a9564c4d6444765f444-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "chelsea-liverpool-postmatch-20261205",
@@ -78,8 +121,30 @@
       "published_at": "2026-12-05T16:37:12.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/chelsea-liverpool-postmatch-20261205-graphic-480.webp",
-        "hero": "news/images/chelsea-liverpool-postmatch-20261205-graphic-960.webp",
+        "thumb": "news/images/chelsea-liverpool-postmatch-20261205-photo-480.webp",
+        "hero": "news/images/chelsea-liverpool-postmatch-20261205-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تشابي ألونسو في تدريبات سابقة عام 2021 — صورة أرشيفية",
+        "credit": "Giovanni Batista Rodriguez · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized"
+      }
+    },
+    {
+      "id": "ww-837c5826f0640309599e16a1",
+      "kind": "news",
+      "headline": "أنيس حاج موسى يكتسب مكانة جديدة مع فينورد في الدوري الهولندي",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/أنيس-حاج-موسى-يكتسب-مكانة-جديدة-مع-فينورد-في-الدوري-الهولندي"
+      },
+      "published_at": "2026-12-05T16:36:41.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-837c5826f0640309599e16a1-graphic-480.webp",
+        "hero": "news/images/ww-837c5826f0640309599e16a1-graphic-960.webp",
         "width": 480,
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
@@ -99,7 +164,14 @@
       },
       "published_at": "2026-12-05T16:30:46.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/ww-033e2837c644263067cd87ee-graphic-480.webp",
+        "hero": "news/images/ww-033e2837c644263067cd87ee-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
     },
     {
       "id": "ww-d382c01a5d3e39f6df430b56",
@@ -114,7 +186,14 @@
       },
       "published_at": "2026-12-05T16:22:13.000Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "thumb": "news/images/ww-d382c01a5d3e39f6df430b56-photo-480.webp",
+        "hero": "news/images/ww-d382c01a5d3e39f6df430b56-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "عمر مرموش عام 2023 — صورة أرشيفية",
+        "credit": "Biso · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized"
+      }
     },
     {
       "id": "europe-saturday-fixtures-20261205",
@@ -211,12 +290,12 @@
       "published_at": "2026-12-04T22:14:11.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/zamalek-said-role-20261205-graphic-480.webp",
-        "hero": "news/images/zamalek-said-role-20261205-graphic-960.webp",
+        "thumb": "news/images/zamalek-said-role-20261205-photo-480.webp",
+        "hero": "news/images/zamalek-said-role-20261205-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "عبد الله السعيد مع منتخب مصر عام 2018 — صورة أرشيفية",
+        "credit": "Кирилл Венедиктов · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized"
       }
     },
     {
@@ -242,8 +321,52 @@
       "published_at": "2026-12-04T22:13:12.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/stuttgart-el-khannouss-role-20261205-graphic-480.webp",
-        "hero": "news/images/stuttgart-el-khannouss-role-20261205-graphic-960.webp",
+        "thumb": "news/images/stuttgart-el-khannouss-role-20261205-photo-480.webp",
+        "hero": "news/images/stuttgart-el-khannouss-role-20261205-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "بلال الخنوس مع منتخب المغرب في مارس 2026 — صورة أرشيفية",
+        "credit": "Abdelali Bentarki · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized"
+      }
+    },
+    {
+      "id": "ww-2e8e3e505f7a0f0330c09c31",
+      "kind": "news",
+      "headline": "كأس العالم للناشئين | ديربي بين السنغال ومالي في ربع النهائي",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/كأس-العالم-للناشئين-ديربي-بين-السنغال-ومالي-في-ربع-النهائي"
+      },
+      "published_at": "2026-12-04T19:12:32.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-480.webp",
+        "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-b4ba8b06ab3b52d587132f23",
+      "kind": "news",
+      "headline": "السر في آخر 30 مترًا.. مدرب المغرب يتحسر على توديع المونديال",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/السر-في-آخر-30-مترًا-مدرب-المغرب-يتحسر-على-توديع-المونديال"
+      },
+      "published_at": "2026-12-03T22:49:59.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-b4ba8b06ab3b52d587132f23-graphic-480.webp",
+        "hero": "news/images/ww-b4ba8b06ab3b52d587132f23-graphic-960.webp",
         "width": 480,
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
@@ -302,6 +425,50 @@
       "image": {
         "thumb": "news/images/upamecano-transfer-reports-20261204-graphic-480.webp",
         "hero": "news/images/upamecano-transfer-reports-20261204-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-cf2427f23da56ac33f41d6ce",
+      "kind": "news",
+      "headline": "مونديال الناشئين | المغرب يودع والبرازيل تصطدم بإيطاليا",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/مونديال-الناشئين-المغرب-يودع-والبرازيل-تصطدم-بإيطاليا"
+      },
+      "published_at": "2026-12-03T18:15:47.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-480.webp",
+        "hero": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-b7400eef499242f1da6665fb",
+      "kind": "news",
+      "headline": "تفاصيل صغيرة أطاحت بالمغرب من مونديال الناشئين أمام البرازيل",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/تفاصيل-صغيرة-أطاحت-بالمغرب-من-مونديال-الناشئين-أمام-البرازيل"
+      },
+      "published_at": "2026-12-03T17:51:58.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-b7400eef499242f1da6665fb-graphic-480.webp",
+        "hero": "news/images/ww-b7400eef499242f1da6665fb-graphic-960.webp",
         "width": 480,
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
