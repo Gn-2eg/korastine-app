@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check scripts/fetch-tv.mjs && node scripts/qa-tv-observation.mjs && node scripts/qa-complementary-pipeline.mjs
+      - run: node --check app.js && node --check sw.js && node --check scripts/fetch-tv.mjs && node scripts/qa-tv-observation.mjs && node scripts/qa-complementary-pipeline.mjs
       - name: Measure current coverage before any external refresh
         run: |
           node scripts/qa-metadata-coverage.mjs
