@@ -141,8 +141,12 @@ async function render(){
   try{a=await A.account()}catch{if(gen!==generation)return;renderAuth();msg("تعذر التحقق من الحساب. حاول تسجيل الدخول مجددًا.",true);return}
   if(gen!==generation)return;
   if(!a){renderAuth();return}
+  const back=returnTarget();if(back){location.replace(back);return}
   accountView(a);
 }
+const NEXT="ks_after_login_v1";
+try{if(new URLSearchParams(location.search).get("next")==="predict")sessionStorage.setItem(NEXT,JSON.stringify({to:"predict",at:Date.now()}))}catch{}
+function returnTarget(){try{const v=JSON.parse(sessionStorage.getItem(NEXT)||"null");sessionStorage.removeItem(NEXT);return v&&v.to==="predict"&&Date.now()-v.at<3600000?"../#/predict":null}catch{return null}}
 async function boot(){try{await A.finishCallback()}catch{msg("تعذر إكمال رابط الدخول أو الاستعادة. افتحه في نفس التبويب أو اطلب رابطًا جديدًا.",true)}await render()}
 window.addEventListener("pageshow",e=>{if(e.persisted)render()});
 boot();

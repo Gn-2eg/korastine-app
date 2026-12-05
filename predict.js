@@ -1,20 +1,8 @@
-/* التوقعات: لعبة توقع نتايج الماتشات. كل حاجة بتتخزن على جهاز المستخدم (localStorage)، من غير تسجيل دخول. */
+/* التوقعات: التوقع الجديد بيتم من حساب مسجّل (XP وترتيب المتصدرين على السيرفر). التوقعات القديمة المحفوظة على الجهاز (localStorage) بتفضل موجودة ومعروضة للقراءة بس، ومبتتمسحش ومبتتحسبش في نقاط الحساب. */
 (function () {
   var L = window.KS_LIVE;
   var root = document.getElementById("predictRoot");
   if (!L || !root) return;
-  // A signed-in account never reads or awards guest-only predictions.
-  function signedIn(){try{var s=JSON.parse(sessionStorage.getItem("ks_account_session_v1")||"null");return !!(s&&s.token&&!s.recovery&&s.expires>Date.now()+15000)}catch(e){return false}}
-  if(signedIn()){
-    var modulePromise=null;
-    function openAccount(){if(location.hash!=="#/predict")return;root.textContent="بنحمّل توقعات حسابك…";if(!modulePromise)modulePromise=import("./login/prediction-ui.js");modulePromise.then(function(m){if(location.hash==="#/predict")m.mount(root)}).catch(function(){root.textContent="تعذر تحميل نظام التوقعات. حدّث الصفحة."})}
-    window.addEventListener("hashchange",function(){if(location.hash==="#/predict")openAccount();else if(modulePromise)modulePromise.then(function(m){m.unmount()}).catch(function(){})});
-    window.addEventListener("pageshow",function(e){if(e.persisted){if(!signedIn())location.reload();else openAccount()}});
-    openAccount();return;
-  }
-  window.addEventListener("pageshow",function(e){if(e.persisted&&signedIn())location.reload()});
-
-
   var KEY = "ks_pred_v1";
   var AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
   function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
@@ -145,70 +133,9 @@
   }
 
   /* ---------- الشاشة ---------- */
-  var profileBox, listBox, boardBox;
-  function build() {
-    root.innerHTML = "";
-    profileBox = listBox = boardBox = null;
-    if (!S.name) { buildJoin(); return; }
-    profileBox = el("div", "pd-profile"); root.appendChild(profileBox);
-    var strip = el("div", "pd-days");
-    [["اليوم", 0], ["بكرة", 1]].forEach(function (d) {
-      var b = el("button", "pd-day" + (off === d[1] ? " on" : ""), d[0]); b.type = "button";
-      b.addEventListener("click", function () { off = d[1]; editing = {}; build(); refresh(false); });
-      strip.appendChild(b);
-    });
-    root.appendChild(strip);
-    root.appendChild(el("p", "pd-rule", "اختار الفائز أو اكتب النتيجة بالظبط. توقع النتيجة الصح = ١ نقطة، والنتيجة بالظبط = ٣ نقط. التوقع بيتقفل مع صافرة البداية."));
-    listBox = el("div", "pd-list"); root.appendChild(listBox);
-    boardBox = el("div", "pd-board"); root.appendChild(boardBox);
-    paintProfile(); paintBoard(); paintList();
-  }
-
-  function buildJoin() {
-    var box = el("div", "pd-join");
-    box.appendChild(el("h3", null, "العب وتوقّع"));
-    box.appendChild(el("p", null, "اكتب اسم مستعار (من غير تسجيل دخول) وابدأ توقع نتايج ماتشات النهاردة وبكرة. النقط بتتحسب لوحدها لما الماتش يخلص."));
-    var inp = el("input", "pd-name"); inp.type = "text"; inp.maxLength = 16; inp.placeholder = "اسمك المستعار"; inp.setAttribute("aria-label", "الاسم المستعار");
-    var go = el("button", "pd-btn", "ابدأ"); go.type = "button";
-    function ok() { var v = inp.value.trim().replace(/\s+/g, " "); if (v.length < 2) { inp.focus(); return; } if (!saveName(v)) { window.alert("تعذر حفظ الاسم على الجهاز."); return; } build(); refresh(false); }
-    go.addEventListener("click", ok);
-    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") ok(); });
-    box.appendChild(inp); box.appendChild(go);
-    root.appendChild(box);
-  }
-
-  function paintProfile() {
-    if (!profileBox) return;
-    var t = stats();
-    profileBox.innerHTML = "";
-    var top = el("div", "pd-ptop");
-    top.appendChild(el("b", "pd-pname", S.name));
-    var ren = el("button", "pd-link", "غيّر الاسم"); ren.type = "button";
-    ren.addEventListener("click", function () {
-      var v = (window.prompt("الاسم المستعار الجديد", S.name) || "").trim().replace(/\s+/g, " ").slice(0, 16);
-      if (v.length >= 2) { if (!saveName(v)) { window.alert("تعذر حفظ الاسم على الجهاز."); return; } paintProfile(); paintBoard(); }
-    });
-    top.appendChild(ren);
-    profileBox.appendChild(top);
-    var row = el("div", "pd-stats");
-    [[ar(t.pts), "نقطة"], [ar(t.n), "توقع"], [ar(t.ok), "نتيجة صح"], [ar(t.exact), "نتيجة بالظبط"]].forEach(function (x) {
-      var c = el("div", "pd-stat"); c.appendChild(el("b", null, x[0])); c.appendChild(el("span", null, x[1])); row.appendChild(c);
-    });
-    profileBox.appendChild(row);
-  }
-
-  function paintBoard() {
-    if (!boardBox) return;
-    var t = stats();
-    boardBox.innerHTML = "";
-    boardBox.appendChild(el("h3", null, "المتصدرين"));
-    var r = el("div", "pd-lb-row me");
-    r.appendChild(el("span", "pd-rank", "١"));
-    r.appendChild(el("span", "pd-lb-name", S.name + " (انت)"));
-    r.appendChild(el("b", null, ar(t.pts) + " نقطة"));
-    boardBox.appendChild(r);
-    boardBox.appendChild(el("p", "pd-note", "الترتيب ده على جهازك بس. الترتيب المشترك بين كل اللاعبين محتاج قاعدة بيانات مشتركة ولسه مش متوصلة، فمفيش لاعبين تانيين بيظهروا هنا دلوقتي."));
-  }
+  function signedIn(){try{var s=JSON.parse(sessionStorage.getItem("ks_account_session_v1")||"null");return !!(s&&s.token&&!s.recovery&&s.expires>Date.now()+15000)}catch(e){return false}}
+  var mode = signedIn() ? "account" : "guest";
+  var gateBox = null, legacyBox = null, legacyDay = {};
 
   function pickText(p, m) {
     var o = p.h != null ? sign(p.h, p.a) : p.o;
@@ -217,172 +144,86 @@
     return s;
   }
 
-  function card(m) {
-    var k = mkey(m), p = S.preds[k];
-    var open = m.status === "upcoming" && m.date > Date.now();
-    var c = el("article", "pdc" + (m.status === "live" ? " live" : "") + (m.status === "ft" ? " ft" : ""));
-    var head = el("div", "pdc-head");
-    head.appendChild(el("span", "pdc-comp", compName[m.comp] || ""));
-    var tm = el("span", "pdc-time");
-    tm.appendChild(el("i", "pdc-clock"));
-    tm.appendChild(el("span", null, m.status === "live" ? "مباشر" : m.status === "ft" ? "انتهت" : L.statusLabel(m.status) || hhmm(m.date)));
-    head.appendChild(tm);
-    c.appendChild(head);
+  function buildGate() {
+    gateBox.textContent = "";
+    var box = el("div", "pd-join pd-gate");
+    box.appendChild(el("h3", null, "سجّل دخولك عشان تتوقع"));
+    box.appendChild(el("p", null, "التوقعات دلوقتي بتتحفظ في حسابك على السيرفر. كل توقع صح بيزوّد الـ XP بتاعك، وبتظهر في ترتيب المتصدرين مع باقي اللاعبين."));
+    var list = el("ul", "pd-gate-list");
+    ["نقطة للنتيجة الصح و٣ نقط للنتيجة بالظبط", "التوقع بيتقفل مع صافرة البداية", "النقط بتتحسب بعد ما نتيجة الماتش تتأكد"].forEach(function (t) { list.appendChild(el("li", null, t)); });
+    box.appendChild(list);
+    var go = el("a", "pd-btn pd-cta", "تسجيل الدخول أو إنشاء حساب");
+    go.href = "./login/?next=predict";
+    box.appendChild(go);
+    box.appendChild(el("p", "pd-note", "ترتيب المتصدرين بيظهر بعد تسجيل الدخول."));
+    gateBox.appendChild(box);
+  }
 
-    if (!open) {
-      var rb = el("div", "pdc-body closed");
-      function t2(name, logo, cls) {
-        var t = el("div", "pdc-tile " + (cls || ""));
-        var box = el("div", "pdc-logobox"); var lg = small(logo); if (lg) box.appendChild(lg);
-        t.appendChild(box); t.appendChild(el("div", "pdc-name", name)); return t;
-      }
-      var midc = el("div", "pdc-mid");
-      var hasScore = validScore(m.hs) && validScore(m.as);
-      midc.appendChild(el("div", "pdc-vs", hasScore ? ar(m.hs) + " - " + ar(m.as) : "VS"));
-      rb.appendChild(t2(m.home, m.homeLogo)); rb.appendChild(midc); rb.appendChild(t2(m.away, m.awayLogo, "away"));
-      c.appendChild(rb);
-      var foot = el("div", "pdc-foot");
-      if (L.statusLabel(m.status)) { if (p) foot.appendChild(el("span", null, "توقعك: " + pickText(p, m))); foot.appendChild(el("span", "pd-muted", L.statusLabel(m.status) + "، مفيش توقعات جديدة.")); }
-      else if (!p) foot.appendChild(el("span", "pd-muted", "ما توقعتش الماتش ده."));
-      else {
-        foot.appendChild(el("span", null, "توقعك: " + pickText(p, m)));
-        if (p.res) {
-          var pill = el("b", "pd-res " + (p.res.exact ? "x" : p.res.ok ? "ok" : "no"), p.res.pts ? "+" + ar(p.res.pts) + (p.res.exact ? " بالظبط" : " نتيجة صح") : "غلط");
-          foot.appendChild(pill);
-        } else foot.appendChild(el("span", "pd-muted", m.status === "live" ? "لسه بيتلعب" : "في انتظار النتيجة"));
-      }
-      c.appendChild(foot);
-      return c;
-    }
+  function paintProfile() { paintLegacy(); }
+  function paintBoard() {}
 
-    if (p && !editing[k]) {
-      var f2 = el("div", "pdc-foot");
-      f2.appendChild(el("span", null, "توقعك: " + pickText(p, m)));
-      var ed = el("button", "pd-link", "عدّل"); ed.type = "button";
-      ed.addEventListener("click", function () { editing[k] = true; paintList(); });
-      f2.appendChild(ed); c.appendChild(f2);
-      return c;
-    }
-
-    var st = { o: p ? (p.h != null ? sign(p.h, p.a) : p.o) : null, h: p && p.h != null ? +p.h : null, a: p && p.a != null ? +p.a : null };
-
-    var body = el("div", "pdc-body");
-    function tile(name, logo, code) {
-      var t = el("button", "pdc-tile"); t.type = "button";
-      var box = el("div", "pdc-logobox"); var lg = small(logo); if (lg) box.appendChild(lg);
-      t.appendChild(box);
-      t.appendChild(el("div", "pdc-name", name));
-      var lab = el("div", "pdc-lab", "فوز");
-      t.appendChild(lab);
-      t.addEventListener("click", function () {
-        st.o = code;
-        if (st.h != null && st.a != null && sign(st.h, st.a) !== code) { st.h = null; st.a = null; }
-        mark();
-      });
-      return { el: t, lab: lab };
-    }
-    var homeT = tile(m.home, m.homeLogo, "1");
-    var awayT = tile(m.away, m.awayLogo, "2");
-    var mid = el("div", "pdc-mid");
-    mid.appendChild(el("div", "pdc-vs", "VS"));
-    var draw = el("button", "pdc-draw", "تعادل"); draw.type = "button";
-    draw.addEventListener("click", function () { st.o = "X"; st.h = null; st.a = null; mark(); });
-    mid.appendChild(draw);
-    body.appendChild(homeT.el); body.appendChild(mid); body.appendChild(awayT.el);
-    c.appendChild(body);
-
-    var srow = el("div", "pdc-scorerow");
-    var slab = el("span", "pdc-scorelab");
-    slab.appendChild(el("i", "pdc-target"));
-    slab.appendChild(el("span", null, "توقع النتيجة الدقيقة"));
-    srow.appendChild(slab);
-    var steps = el("div", "pdc-steps"), scoreLabels = {};
-    function stepper(code, val, name) {
-      var g = el("div", "pdc-step");
-      var mi = el("button", "pdc-sbtn", "−"); mi.type = "button";
-      mi.setAttribute("aria-label", "أنقص " + name);
-      var v = el("b", "pdc-val", val == null ? "–" : ar(val)); scoreLabels[code] = v;
-      var pl = el("button", "pdc-sbtn", "+"); pl.type = "button";
-      pl.setAttribute("aria-label", "زوّد " + name);
-      function set(d) {
-        var cur = code === "h" ? st.h : st.a;
-        var nv = cur == null ? (d > 0 ? 1 : 0) : Math.max(0, Math.min(20, cur + d));
-        if (code === "h") st.h = nv; else st.a = nv;
-        v.textContent = ar(nv);
-        if (st.h != null && st.a != null) st.o = sign(st.h, st.a);
-        mark();
-      }
-      mi.addEventListener("click", function () { set(-1); });
-      pl.addEventListener("click", function () { set(1); });
-      g.appendChild(mi); g.appendChild(v); g.appendChild(pl);
-      return g;
-    }
-    steps.appendChild(stepper("h", st.h, m.home));
-    steps.appendChild(el("span", "pdc-colon", ":"));
-    steps.appendChild(stepper("a", st.a, m.away));
-    srow.appendChild(steps);
-    c.appendChild(srow);
-
-    var sv = el("button", "pdc-btn", "ثبّت توقعي");
-    sv.type = "button";
-    function mark() {
-      homeT.el.classList.toggle("on", st.o === "1");
-      awayT.el.classList.toggle("on", st.o === "2");
-      draw.classList.toggle("on", st.o === "X");
-      homeT.lab.textContent = st.o === "1" ? "اختيارك ✓" : "فوز";
-      awayT.lab.textContent = st.o === "2" ? "اختيارك ✓" : "فوز";
-      scoreLabels.h.textContent = st.h == null ? "–" : ar(st.h);
-      scoreLabels.a.textContent = st.a == null ? "–" : ar(st.a);
-      sv.disabled = !st.o;
-    }
-    sv.addEventListener("click", function () {
-      if (!st.o || m.date <= Date.now()) { paintList(); return; }
-      var one = st.h != null && st.a != null;
-      var h = one ? Math.max(0, Math.min(20, Math.floor(st.h))) : null;
-      var a = one ? Math.max(0, Math.min(20, Math.floor(st.a))) : null;
-      var n = { o: one ? sign(h, a) : st.o, h: h, a: a, t: Date.now(), date: m.date, comp: m.comp, home: m.home, away: m.away, matchKey: stableKey(m) };
-      if (!saveRecord(k, n)) { window.alert("تعذر حفظ التوقع على الجهاز. حاول مرة أخرى."); return; }
-      delete editing[k]; paintProfile(); paintBoard(); paintList();
+  function paintLegacy() {
+    if (!legacyBox) return;
+    var keys = Object.keys(S.preds);
+    var open = legacyBox.firstChild && legacyBox.firstChild.open;
+    legacyBox.textContent = "";
+    if (!keys.length) { legacyBox.hidden = true; return; }
+    legacyBox.hidden = false;
+    var t = stats();
+    var det = el("details", "pd-legacy");
+    if (open || mode === "guest") det.open = true;
+    det.appendChild(el("summary", null, "توقعاتك القديمة على الجهاز (" + ar(t.n) + ")"));
+    det.appendChild(el("p", "pd-note", "دي توقعات اتسجلت قبل نظام الحسابات" + (S.name ? " باسم «" + S.name + "»" : "") + ". هي محفوظة على الجهاز ده كما هي ومتمسحتش، لكنها للعرض بس ومش بتتحسب في الـ XP ولا في ترتيب المتصدرين. النقط القديمة: " + ar(t.pts) + " (من " + ar(t.done) + " توقع اتحسب)."));
+    var rows = keys.map(function (k) { return S.preds[k]; }).sort(function (a, b) { return (b.date || 0) - (a.date || 0); });
+    var list = el("div", "pd-legacy-list");
+    rows.forEach(function (p) {
+      var row = el("div", "pd-legacy-row");
+      var top = el("div", "pd-legacy-top");
+      top.appendChild(el("span", "pd-legacy-match", p.home + " × " + p.away));
+      if (p.date) top.appendChild(el("span", "pd-muted", new Date(p.date).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })));
+      row.appendChild(top);
+      var foot = el("div", "pd-legacy-foot");
+      foot.appendChild(el("span", null, "توقعك: " + pickText(p, { home: p.home, away: p.away })));
+      if (p.res) foot.appendChild(el("b", "pd-res " + (p.res.exact ? "x" : p.res.ok ? "ok" : "no"), p.res.pts ? "+" + ar(p.res.pts) + (p.res.exact ? " بالظبط" : " نتيجة صح") : "غلط"));
+      else foot.appendChild(el("span", "pd-muted", "في انتظار النتيجة"));
+      row.appendChild(foot);
+      list.appendChild(row);
     });
-    mark();
-    c.appendChild(sv);
-    return c;
-  }
-
-  function paintList() {
-    if (!listBox) return;
-    var keep = window.pageYOffset;
-    listBox.innerHTML = "";
-    if (status) { listBox.appendChild(el("p", "pd-empty", status)); return; }
-    var list = matches.filter(function (m) { return !L.statusLabel(m.status) || S.preds[mkey(m)]; });
-    if (!list.length) { listBox.appendChild(el("p", "pd-empty", "مفيش ماتشات في اليوم ده.")); return; }
-    list.forEach(function (m) { listBox.appendChild(card(m)); });
-    window.scrollTo(0, keep);
-  }
-
-  function refresh(force) {
-    var my = ++loadId;
-    if (!matches.length) { status = "بنحمّل الماتشات…"; paintList(); }
-    L.loadDay(dayDate(off), !!force).then(function (r) {
-      if (my !== loadId) return;
-      matches = r.matches.slice().sort(function (a, b) { return a.date - b.date; });
-      status = "";
-      settle(matches); paintProfile();
-      var sig = matches.map(function (m) { return mkey(m) + m.status + m.hs + m.as; }).join(",") + Object.keys(editing).join(",");
-      var ae = document.activeElement;
-      if (ae && listBox && listBox.contains(ae) && ae.tagName === "INPUT") return;
-      if (sig !== lastKey) { lastKey = sig; paintList(); }
-    }).catch(function () { if (my === loadId) { status = "مقدرتش أجيب الماتشات. جرّب تاني."; paintList(); } });
+    det.appendChild(list);
+    legacyBox.appendChild(det);
   }
 
   function active() { return location.hash === "#/predict" && !document.hidden; }
-  function show() { S = readState(); build(); matches = []; lastKey = ""; refresh(false); settleOld(); }
-  window.addEventListener("hashchange", function () { if (location.hash === "#/predict") show(); });
-  window.addEventListener("storage", function(e) {
-    if (e.key === null || e.key === KEY || e.key === NAME || (e.key && e.key.indexOf(RECORD) === 0)) {
-      S = readState(); paintProfile(); paintBoard(); lastKey = "";
+  function showLegacy() { S = readState(); paintLegacy(); settleOld(); }
+
+  function mountShell() {
+    // The account module owns #predictRoot; the legacy list lives in its own box below it.
+    legacyBox = el("div", "pd-legacy-box"); legacyBox.hidden = true;
+    root.parentNode.insertBefore(legacyBox, root.nextSibling);
+    if (mode === "guest") { gateBox = root; buildGate(); }
+    window.addEventListener("storage", function (e) {
+      if (e.key === null || e.key === KEY || e.key === NAME || (e.key && e.key.indexOf(RECORD) === 0)) { S = readState(); paintLegacy(); }
+    });
+    if (location.hash === "#/predict") showLegacy(); else { S = readState(); paintLegacy(); }
+    window.addEventListener("hashchange", function () { if (location.hash === "#/predict") showLegacy(); });
+  }
+  mountShell();
+
+  if (mode === "account") {
+    var modulePromise = null;
+    function openAccount() {
+      if (location.hash !== "#/predict") return;
+      root.textContent = "بنحمّل توقعات حسابك…";
+      if (!modulePromise) modulePromise = import("./login/prediction-ui.js");
+      modulePromise.then(function (m) { if (location.hash === "#/predict") m.mount(root); }).catch(function () { root.textContent = "تعذر تحميل نظام التوقعات. حدّث الصفحة."; });
     }
-  });
-  setInterval(function () { if (active() && S.name) refresh(true); }, 30000);
-  if (location.hash === "#/predict") show(); else build();
+    window.addEventListener("hashchange", function () {
+      if (location.hash === "#/predict") openAccount();
+      else if (modulePromise) modulePromise.then(function (m) { m.unmount(); }).catch(function () {});
+    });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { if (!signedIn()) location.reload(); else openAccount(); } });
+    openAccount();
+  } else {
+    window.addEventListener("pageshow", function (e) { if (e.persisted && signedIn()) location.reload(); });
+  }
 })();
