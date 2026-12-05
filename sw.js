@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "perf-v138-tabdefer";
+const CACHE = PREFIX + "perf-v138-tabdefer-fonts";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -10,6 +10,7 @@ const SHELL = [
   "./ui-init.js?v=1",
   "./tab-loader.js?v=1",
   "./app.css?v=191",
+  "./fonts.css?v=1",
   "./live.js?v=193",
   "./predict.js?v=135",
   "./highlights.js?v=126",

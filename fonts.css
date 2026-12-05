@@ -1,0 +1,9 @@
+/* Self-hosted Cairo and Changa, the only two families the app and the console use.
+   These are the same files the legal, archive and match pages already serve, so no
+   page has to reach fonts.googleapis.com or fonts.gstatic.com any more. The weight
+   ranges match what the pages ask for: Cairo 400-900, Changa 600-800, Arabic and
+   Latin subsets, no italics. */
+@font-face{font-family:Cairo;src:url(legal/fonts/cairo-ar.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Cairo;src:url(legal/fonts/cairo-lat.woff2) format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-024F}
+@font-face{font-family:Changa;src:url(legal/fonts/changa-ar.woff2) format('woff2');font-weight:600 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Changa;src:url(legal/fonts/changa-lat.woff2) format('woff2');font-weight:600 800;font-display:swap;unicode-range:U+0000-024F}
