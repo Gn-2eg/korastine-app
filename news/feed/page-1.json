@@ -1,6 +1,6 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T21:52:04.650Z",
+  "generated_at": "2026-12-05T21:53:53.212Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 2,
@@ -47,43 +47,6 @@
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
         "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
-    },
-    {
-      "id": "ww-3e2a6b154804149be2f63442",
-      "kind": "transfer",
-      "headline": "متابعة مستقبل كريم أديمي في سوق الانتقالات",
-      "summary": "تطورات متداولة بشأن مستقبل كريم أديمي. لا يوجد تأكيد لإتمام انتقال.",
-      "competition": null,
-      "teams": [
-        {
-          "id": "83",
-          "name": "برشلونة",
-          "name_en": "Barcelona"
-        }
-      ],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/5-لاعبين-يراقبهم-برشلونة-ما-أحوالهم-الآن؟"
-      },
-      "published_at": "2026-12-05T17:18:39.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-3e2a6b154804149be2f63442-graphic-480.webp",
-        "hero": "news/images/ww-3e2a6b154804149be2f63442-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      },
-      "transfer": {
-        "status": "rumour",
-        "player": {
-          "name": "كريم أديمي"
-        },
-        "from_team": null,
-        "to_team": null,
-        "type": "undisclosed"
       }
     },
     {
@@ -230,41 +193,6 @@
         "height": 270,
         "caption": "عمر مرموش عام 2023 — صورة أرشيفية",
         "credit": "Biso · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized"
-      }
-    },
-    {
-      "id": "ww-066a9306cb5ae41ea36bdaff",
-      "kind": "transfer",
-      "headline": "متابعة مستقبل محمود حسن تريزيجيه في سوق الانتقالات",
-      "summary": "تطورات متداولة بشأن مستقبل محمود حسن تريزيجيه مع العين الإماراتي. لا يوجد تأكيد لإتمام انتقال.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/وكيل-تريزيجيه-وربيعة-يحسم-موقفهما-من-العودة-للأهلي"
-      },
-      "published_at": "2026-12-05T13:20:01.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-066a9306cb5ae41ea36bdaff-graphic-480.webp",
-        "hero": "news/images/ww-066a9306cb5ae41ea36bdaff-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      },
-      "transfer": {
-        "status": "rumour",
-        "player": {
-          "name": "محمود حسن تريزيجيه"
-        },
-        "from_team": {
-          "id": "al-ain",
-          "name": "العين الإماراتي",
-          "name_en": "Al Ain"
-        },
-        "to_team": null,
-        "type": "undisclosed"
       }
     },
     {
@@ -591,6 +519,50 @@
       "image": {
         "thumb": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-480.webp",
         "hero": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-b7400eef499242f1da6665fb",
+      "kind": "news",
+      "headline": "تفاصيل صغيرة أطاحت بالمغرب من مونديال الناشئين أمام البرازيل",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/تفاصيل-صغيرة-أطاحت-بالمغرب-من-مونديال-الناشئين-أمام-البرازيل"
+      },
+      "published_at": "2026-12-03T17:51:58.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-b7400eef499242f1da6665fb-graphic-480.webp",
+        "hero": "news/images/ww-b7400eef499242f1da6665fb-graphic-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+      }
+    },
+    {
+      "id": "ww-496a741bd83d2832cf486f6a",
+      "kind": "news",
+      "headline": "ملخص وأهداف مباراة البرازيل والمغرب في كأس العالم تحت 17",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/ملخص-وأهداف-مباراة-البرازيل-والمغرب-في-كأس-العالم-تحت-17"
+      },
+      "published_at": "2026-12-03T16:52:47.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-496a741bd83d2832cf486f6a-graphic-480.webp",
+        "hero": "news/images/ww-496a741bd83d2832cf486f6a-graphic-960.webp",
         "width": 480,
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
