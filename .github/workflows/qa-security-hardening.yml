@@ -8,6 +8,8 @@ on:
       - 'scripts/qa-security-browser.mjs'
       - 'scripts/qa-security-flows.mjs'
       - 'scripts/qa-security-sources.mjs'
+      - 'scripts/qa-cache-consistency.mjs'
+      - 'security/cloudflare/cache-rules.md'
       - 'scripts/apply-security-policies.mjs'
       - 'scripts/security-policies.mjs'
       - 'security/**'
@@ -38,6 +40,27 @@ jobs:
         with:
           name: security-headers-report
           path: security-report.json
+          if-no-files-found: warn
+          retention-days: 14
+  cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Edge cache vs Service Worker
+        run: node scripts/qa-cache-consistency.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cache-consistency-report
+          path: qa-cache-consistency.json
           if-no-files-found: warn
           retention-days: 14
   sources:

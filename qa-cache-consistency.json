@@ -1,0 +1,65 @@
+{
+  "ranAt": "2026-12-05T00:05:16.942Z",
+  "results": [
+    {
+      "mode": "rules",
+      "name": "data loads before the change",
+      "ok": true,
+      "detail": "probe=null"
+    },
+    {
+      "mode": "rules",
+      "name": "live data is fresh after the change",
+      "ok": true,
+      "detail": "probe=changed-rules"
+    },
+    {
+      "mode": "rules",
+      "name": "HTML is fresh after the change",
+      "ok": true,
+      "detail": "probe=changed-rules"
+    },
+    {
+      "mode": "rules",
+      "name": "Service Worker holds no data file",
+      "ok": true,
+      "detail": "cache=null"
+    },
+    {
+      "mode": "rules",
+      "name": "versioned asset served from the edge on the second request",
+      "ok": true,
+      "detail": "statuses=MISS,MISS,HIT originHits=1"
+    },
+    {
+      "mode": "naive",
+      "name": "data loads before the change",
+      "ok": true,
+      "detail": "probe=null"
+    },
+    {
+      "mode": "naive",
+      "name": "control: data goes stale at the edge",
+      "ok": true,
+      "detail": "probe=null"
+    },
+    {
+      "mode": "naive",
+      "name": "control: HTML goes stale at the edge",
+      "ok": true,
+      "detail": "probe=null"
+    },
+    {
+      "mode": "naive",
+      "name": "Service Worker holds no data file",
+      "ok": true,
+      "detail": "cache=null"
+    },
+    {
+      "mode": "naive",
+      "name": "versioned asset served from the edge on the second request",
+      "ok": true,
+      "detail": "statuses=MISS,MISS,HIT originHits=1"
+    }
+  ]
+}
