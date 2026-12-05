@@ -147,6 +147,7 @@ for(const [route,html] of pages){
  await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
 }
 // Render explicitly verified legacy identities using their current canonical page.
+// Kept out of the archive rows and sitemap; only materialized when the target is generated.
 const legacyPages=new Map();
 for(const id of Object.keys(aliases.aliases)){
  const target=resolveId(id,aliases.aliases),route="/matches/"+id+"/",canonicalRoute="/matches/"+target+"/";
