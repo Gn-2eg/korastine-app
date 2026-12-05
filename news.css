@@ -84,8 +84,7 @@
 .nw-tr-fee{color:var(--gold);font-size:11px;font-weight:800}
 .nw-tr-type{font-size:11px;font-weight:700;color:var(--muted)}
 .nw-tags{font-size:11px;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nw-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:2px;font-size:11px;color:var(--muted)}
-.nw-src{font-weight:800;color:var(--text);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:auto;padding-top:2px;font-size:11px;color:var(--muted)}
 .nw-time{flex:0 0 auto;font-weight:700}
 
 /* حالات فاضية + تحميل */
