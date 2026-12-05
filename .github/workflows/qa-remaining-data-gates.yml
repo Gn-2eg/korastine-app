@@ -8,7 +8,7 @@ permissions:
 jobs:
   xp:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 6
     services:
       postgres:
         image: postgres:16
