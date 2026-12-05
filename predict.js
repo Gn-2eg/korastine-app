@@ -153,7 +153,7 @@
     ["نقطة للنتيجة الصح و٣ نقط للنتيجة بالظبط", "التوقع بيتقفل مع صافرة البداية", "النقط بتتحسب بعد ما نتيجة الماتش تتأكد"].forEach(function (t) { list.appendChild(el("li", null, t)); });
     box.appendChild(list);
     var go = el("a", "pd-btn pd-cta", "تسجيل الدخول أو إنشاء حساب");
-    go.href = "./login/";
+    go.href = "./login/?next=predict";
     box.appendChild(go);
     box.appendChild(el("p", "pd-note", "ترتيب المتصدرين بيظهر بعد تسجيل الدخول."));
     gateBox.appendChild(box);
