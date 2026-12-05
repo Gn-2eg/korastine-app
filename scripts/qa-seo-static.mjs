@@ -31,7 +31,7 @@ for (const p of walk("seo-preview")) {
   if (!p.endsWith("index.html")) continue;
   if (p === "seo-preview/index.html") continue; // copy of the app homepage, has its own scripts
   const s = fs.readFileSync(p, "utf8");
-  const stripped = s.replace(/<script type="application\/ld\+json">.*?<\/script>/gs, "");
+  const stripped = s.replace(/<script type="application\/ld\+json">.*?<\/script>/gs, "").replace(/<script src="\/(ads-config|ks-ads)\.js\?v=1" defer><\/script>/g, "");
   if (/<script\b/i.test(stripped)) bad.push(p + " executable script");
   for (const mm of s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
     try { JSON.parse(mm[1]); } catch { bad.push(p + " invalid JSON-LD"); }
