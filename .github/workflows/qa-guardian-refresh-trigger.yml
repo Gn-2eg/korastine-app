@@ -1,0 +1,35 @@
+name: Guardian refresh trigger QA
+on:
+  push:
+    branches: ['qa/guardian-refresh-trigger-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-guardian-refresh-trigger.mjs
+      - run: node scripts/qa-guardian-ingest.mjs
+      - run: node scripts/qa-guardian360.mjs
+      - name: Check actual workflow wiring
+        run: |
+          python - <<'PY'
+          import yaml
+          d=yaml.safe_load(open('.github/workflows/guardian360-core.yml'))
+          o=d.get('on',d.get(True))
+          assert o['workflow_run']['workflows']==['KORASTINE Data Guardian','KORASTINE targeted freshness fallback']
+          assert o['workflow_run']['branches']==['main']
+          assert o['workflow_run']['types']==['completed']
+          job=d['jobs']['monitor']
+          assert 'node scripts/guardian-refresh-trigger.mjs' in [s.get('run') for s in job['steps']]
+          assert "conclusion == 'success'" in job['if']
+          assert d['jobs']['persist']['permissions']=={'contents':'read','id-token':'write'}
+          print('GUARDIAN_REFRESH_WIRING_PASS')
+          PY

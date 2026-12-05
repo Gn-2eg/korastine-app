@@ -23,7 +23,7 @@ jobs:
           import yaml
           d=yaml.safe_load(open('.github/workflows/guardian360-core.yml'))
           o=d.get('on',d.get(True))
-          assert o['workflow_run']['workflows']==['KORASTINE Data Guardian']
+          assert o['workflow_run']['workflows']==['KORASTINE Data Guardian','KORASTINE targeted freshness fallback']
           assert o['workflow_run']['branches']==['main']
           cond=d['jobs']['monitor']['if']
           assert all(s in cond for s in ["head_repository.full_name == github.repository","head_branch == 'main'","event == 'schedule'","conclusion == 'success'"])
@@ -32,5 +32,6 @@ jobs:
           assert refs['monitor']=="$"+"{{ github.ref == 'refs/heads/main' && 'main' || github.sha }}"
           assert refs['persist']=="$"+"{{ github.sha }}"
           assert 'GUARDIAN_SOURCE_COMMIT' in open('scripts/guardian360.mjs').read()
+          assert 'node scripts/guardian-refresh-trigger.mjs' in open('.github/workflows/guardian360-core.yml').read()
           print('GUARDIAN_FALLBACK_TRUST_PASS')
           PY

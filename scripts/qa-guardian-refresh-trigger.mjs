@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {permitted} from "./guardian-refresh-trigger.mjs";
+const repo="Gn-2eg/korastine-app",ref="refs/heads/main",r={full_name:repo,id:1474007864},run={name:"KORASTINE targeted freshness fallback",path:".github/workflows/freshness-fallback.yml",status:"completed",conclusion:"success",head_branch:"main",repository:r,head_repository:r,event:"push"};
+const check=v=>permitted({workflow_run:v},repo,ref);
+for(const event of ["push","schedule","workflow_dispatch","workflow_run"])assert.equal(check({...run,event}),true);
+const data={...run,name:"KORASTINE Data Guardian",path:".github/workflows/data-guardian.yml",event:"schedule"};
+assert.equal(check(data),true);assert.equal(check({...data,event:"push"}),false);
+for(const v of [{...run,head_branch:"qa"},{...run,conclusion:"failure"},{...run,event:"pull_request"},{...run,head_repository:{...r,id:99}},{...run,repository:{...r,full_name:"other/fork"}},{...run,path:".github/workflows/other.yml"},{...run,name:"untrusted"},{...run,status:"in_progress"},null])assert.equal(check(v),false);
+assert.equal(permitted({workflow_run:run},repo,"refs/heads/qa"),false);
+assert.equal(permitted({workflow_run:run},"other/fork",ref),false);
+console.log("GUARDIAN_REFRESH_TRIGGER_PASS");

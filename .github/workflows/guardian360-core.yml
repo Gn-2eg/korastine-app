@@ -2,13 +2,13 @@ name: Guardian 360 core monitoring
 on:
   push:
     branches: ['main','qa/guardian360-core-2026-12-04']
-    paths: ['.github/workflows/guardian360-core.yml','scripts/guardian360.mjs','scripts/guardian360-store.mjs','supabase/functions/guardian-ingest/**','docs/guardian360-incident-lifecycle.sql']
+    paths: ['.github/workflows/guardian360-core.yml','scripts/guardian360.mjs','scripts/guardian360-store.mjs','scripts/guardian-refresh-trigger.mjs','supabase/functions/guardian-ingest/**','docs/guardian360-incident-lifecycle.sql']
   schedule:
     - cron: '19 * * * *'
   workflow_dispatch:
   # Independent fallback when the existing two-hour data audit completes.
   workflow_run:
-    workflows: ['KORASTINE Data Guardian']
+    workflows: ['KORASTINE Data Guardian','KORASTINE targeted freshness fallback']
     types: [completed]
     branches: ['main']
 permissions:
@@ -23,7 +23,7 @@ jobs:
       (github.event_name != 'workflow_run' ||
       (github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.event == 'schedule' &&
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch' || github.event.workflow_run.event == 'workflow_run') &&
       github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -35,6 +35,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify trusted upstream workflow
+        if: github.event_name == 'workflow_run'
+        run: node scripts/guardian-refresh-trigger.mjs
+      - run: node scripts/qa-guardian-refresh-trigger.mjs
       - run: node scripts/qa-guardian360.mjs
       - name: Audit current trusted checkout
         run: |
