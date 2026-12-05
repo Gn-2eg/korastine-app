@@ -17,3 +17,7 @@ assert.equal(officialConfirmation(t,official,confirmed,now),true);
 assert.equal(officialConfirmation(t,"https://www.winwin.com/news/endrick",confirmed,now),false);
 assert.equal(officialConfirmation(t,official,{...confirmed,headline:"Endrick could sign"},now),false);
 console.log("OFFICIAL_TRANSFER_GUARD_PASS");
+
+assert.equal(transferFromArticle("وكيل تريزيجيه وربيعة يحسم موقفهما من العودة للأهلي","رامي ربيعة لاعب العين الإماراتي، تريزيجيه لاعب الرياض، انتقالات",{}),null);
+assert.equal(transferFromArticle("5 لاعبين يراقبهم برشلونة","انتقالات محتملة: كريم أديمي",{}),null);
+console.log("AMBIGUOUS_TRANSFER_REJECTION_PASS");
