@@ -1,0 +1,75 @@
+name: Pending data and real live goal observation
+on:
+  push:
+    branches: ['qa/toti-pending-audit-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const feed=JSON.parse(fs.readFileSync('news/feed/page-1.json'));
+          console.log('NEWS_AUDIT',JSON.stringify({items:feed.items.length,images:feed.items.filter(i=>i.image).length,articles:feed.items.filter(i=>fs.existsSync('news/articles/'+i.id+'.json')).length}));
+          const names=fs.readdirSync('provider-data');
+          const centers=names.filter(n=>/^center\..+\.json$/.test(n));
+          const playerFiles=names.filter(n=>/^matches\..+\.json$/.test(n));
+          const ratings=playerFiles.map(n=>{const j=JSON.parse(fs.readFileSync('provider-data/'+n));return {comp:j.competition,matches:j.matches.length,withRatings:j.matches.filter(m=>[...(m.homePlayers||[]),...(m.awayPlayers||[])].some(p=>typeof p.rating==='number'&&p.rating>0)).length}});
+          console.log('PLAYER_COVERAGE',JSON.stringify({centerFiles:centers.length,playerFiles:ratings.length,matches:ratings.reduce((s,r)=>s+r.matches,0),withRatings:ratings.reduce((s,r)=>s+r.withRatings,0),perComp:ratings}));
+          JS
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          try{
+            const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'Africa/Cairo'});
+            const boards=new Map(),observations=[],seen=new Map(),changes=[],pending=new Set();
+            let n=0;
+            page.on('response',r=>{
+              const u=new URL(r.url());
+              if(!u.hostname.startsWith('korastine-data-api-preview.')||!u.pathname.startsWith('/v3/scoreboard/'))return;
+              const t=Date.now(),job=(async()=>{try{
+                const j=await r.json();if(!r.ok()||j.stale||!Array.isArray(j.matches))return;
+                n++;boards.set(j.competition,j.fetchedAt);
+                for(const m of j.matches){
+                  if(!['live','ft'].includes(m.status)||!Number.isInteger(m.homeScore)||!Number.isInteger(m.awayScore))continue;
+                  const key=j.competition+'|espn|'+m.id,prev=seen.get(key);
+                  if(prev&&j.fetchedAt<=prev.at)continue;
+                  const score=m.homeScore+':'+m.awayScore;
+                  if(prev&&prev.score!==score&&prev.status==='live'){
+                    const change={key,from:prev.score,to:score,received:t,observed:j.fetchedAt,rendered:null};
+                    changes.push(change);
+                  }
+                  seen.set(key,{score,at:j.fetchedAt,status:m.status});
+                  observations.push({key,score,status:m.status});
+                }
+              }catch{}})();
+              pending.add(job);job.finally(()=>pending.delete(job));
+            });
+            const response=await page.goto('https://korastine.de5.net/',{waitUntil:'domcontentloaded',timeout:25000});
+            if(!response?.ok())throw Error('Homepage failed');
+            await page.waitForTimeout(5000);
+            const start=Date.now();let maxLive=0;
+            while(Date.now()-start<55000){
+              const rows=await page.locator('.match-row').evaluateAll(es=>es.map(e=>({key:e.dataset.gk,score:e.dataset.hs+':'+e.dataset.as,live:e.dataset.st==='live'})));
+              maxLive=Math.max(maxLive,rows.filter(r=>r.live).length);
+              const map=new Map(rows.map(r=>[r.key,r]));
+              for(const c of changes)if(c.rendered===null&&map.get(c.key)?.score===c.to)c.rendered=Date.now();
+              await page.waitForTimeout(500);
+            }
+            await Promise.allSettled([...pending]);
+            console.log('GOAL_OBSERVATION',JSON.stringify({durationMs:Date.now()-start,responses:n,boards:boards.size,maxLive,scoreChanges:changes.length,changes:changes.map(c=>({...c,apiToUiMs:c.rendered===null?null:c.rendered-c.received})),note:'Measures API receipt to displayed score, not stadium-to-source latency; no change means inconclusive.'}));
+            if(!maxLive||!n)console.log('LIVE_TEST_INCONCLUSIVE');
+          }finally{await browser.close()}
+          JS
