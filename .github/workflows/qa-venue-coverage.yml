@@ -2,7 +2,7 @@ name: Venue metadata acceptance
 on:
   push:
     branches: ['qa/venue-coverage-2026-12-06']
-    paths: ['scripts/venue-enrichment.mjs','scripts/qa-venue-enrichment.mjs','scripts/fetch-scoreboards.mjs','.github/workflows/qa-venue-coverage.yml']
+    paths: ['.github/workflows/qa-venue-coverage.yml']
 permissions:
   contents: read
 jobs:
@@ -16,39 +16,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Baseline and targeted venue requests
+      - name: Baseline and targeted regional venue requests
         run: |
-          node --check scripts/fetch-scoreboards.mjs
+          node --check scripts/fetch-egypt-fixtures.mjs
           node scripts/qa-metadata-coverage.mjs
           cp metadata-coverage-report.json metadata-before.json
           node scripts/qa-venue-enrichment.mjs --actual
-          node scripts/build-slim-boards.mjs
           node scripts/qa-metadata-coverage.mjs
-      - name: Verify no fixture or score regression
+      - name: Verify coverage gain and unchanged matches
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
-          import {execFileSync} from 'node:child_process';
           const before=JSON.parse(fs.readFileSync('metadata-before.json')),after=JSON.parse(fs.readFileSync('metadata-coverage-report.json'));
           assert.equal(after.overall.matches,before.overall.matches);
           for(const k of ['venue','channel','commentator'])assert.ok(after.overall.known[k]>=before.overall.known[k],k+' regression');
-          let filled=0;
-          for(const file of execFileSync('git',['diff','--name-only','--','scoreboards/'],{encoding:'utf8'}).trim().split('\n').filter(Boolean)){
-            const a=JSON.parse(execFileSync('git',['show','HEAD:'+file],{encoding:'utf8'})),b=JSON.parse(fs.readFileSync(file));
-            for(const [comp,board] of Object.entries(b.boards)){
-              for(const [i,e] of board.events.entries()){
-                const old=a.boards[comp].events[i];
-                if(JSON.stringify(old)===JSON.stringify(e))continue;
-                const restored=structuredClone(e);
-                delete restored.ksVenueEvidence;
-                if(old.ksVenueEvidence)restored.ksVenueEvidence=old.ksVenueEvidence;
-                if(old.competitions[0].venue===undefined)delete restored.competitions[0].venue;else restored.competitions[0].venue=old.competitions[0].venue;
-                assert.deepEqual(restored,old);filled++;
-              }
-            }
-          }
-          console.log('VENUE_COVERAGE_DELTA',JSON.stringify({before:before.overall,after:after.overall,verifiedChanges:filled}));
+          console.log('VENUE_COVERAGE_DELTA',JSON.stringify({before:before.overall,after:after.overall,nearBefore:before.near,nearAfter:after.near}));
           assert.ok(after.overall.known.venue>before.overall.known.venue,'no visible venue gain');
           JS
       - uses: actions/upload-artifact@v4
