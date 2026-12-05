@@ -47,7 +47,9 @@
     [/نقل موقع winwin تقريرًا إعلاميًا/gi, "نُقل تقرير إعلامي"],
     [/في تصريحات نقلها موقع winwin أن/gi, "في تصريحات له أن"],
     [/تناول تحليل منشور على winwin/gi, "تناول تحليل"],
-    [/المنشور لدى المصدر/g, "المنشور"]
+    [/المنشور لدى المصدر/g, "المنشور"],
+    // Fallback summary that promises a source link the UI does not show.
+    [/عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر\./g, "متابعة لأحدث مستجدات كرة القدم."]
   ];
   function hideSource(v) {
     for (var i = 0; i < SRC_REWORD.length; i++) v = v.replace(SRC_REWORD[i][0], SRC_REWORD[i][1]);
@@ -56,6 +58,15 @@
   function txt(v, max) {
     if (typeof v !== "string") return "";
     return hideSource(v).replace(/\s+/g, " ").trim().slice(0, max || 300);
+  }
+  // An image is shown only when it needs no attribution at all. A credit
+  // naming a CC license or an agency means the photo stays out until the
+  // data side ships an attribution-free replacement; labelling a licensed
+  // photo as an archive image does not make it free.
+  var ATTR_REQUIRED = /CC[\s-]?BY|creativecommons\.org\/licenses|©|Getty|AFP|Reuters|Associated Press|AP Photo|Shutterstock/i;
+  function needsAttribution(im) {
+    var c = im && im.credit;
+    return !!(c && ATTR_REQUIRED.test(c));
   }
   function rawName(v, max) {
     return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "";
@@ -344,7 +355,7 @@
   }
   function thumbFor(it, cls) {
     var box = el("div", cls || "nw-thumb");
-    if (it.image && it.image.thumb) {
+    if (it.image && it.image.thumb && !needsAttribution(it.image)) {
       var img = el("img");
       img.src = it.image.thumb;
       img.alt = "";
@@ -354,10 +365,13 @@
       img.height = 270;
       img.addEventListener("error", function () {
         if (img.parentNode) img.parentNode.removeChild(img);
+        var arch = box.querySelector(".nw-arch");
+        if (arch) arch.parentNode.removeChild(arch);
         box.classList.add("nw-noimg");
         box.appendChild(svgIcon("i-ball", "nw-noimg-i"));
       });
       box.appendChild(img);
+      box.appendChild(el("span", "nw-arch", "صورة أرشيفية"));
     } else {
       box.classList.add("nw-noimg");
       box.appendChild(svgIcon("i-ball", "nw-noimg-i"));
@@ -784,18 +798,14 @@
     if (!it) return;
 
     var wrap = el("article", "nw-a");
-    if (it.image && it.image.hero) {
+    if (it.image && it.image.hero && !needsAttribution(it.image)) {
       var fig = el("figure", "nw-a-fig");
       var img = el("img", "nw-a-img");
       img.src = it.image.hero;
       img.alt = "";
       img.decoding = "async";
       fig.appendChild(img);
-      if (it.image.caption) {
-        var cap = el("figcaption", null, it.image.caption);
-        if (it.image.credit) cap.appendChild(el("span", "nw-a-credit", " · " + it.image.credit));
-        fig.appendChild(cap);
-      }
+      fig.appendChild(el("figcaption", "nw-arch", "صورة أرشيفية"));
       wrap.appendChild(fig);
     }
     var h1 = el("h1", "nw-a-hl", it.headline);
