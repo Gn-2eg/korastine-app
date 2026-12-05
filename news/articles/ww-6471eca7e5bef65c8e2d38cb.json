@@ -1,0 +1,29 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "ww-6471eca7e5bef65c8e2d38cb",
+  "kind": "news",
+  "headline": "القنوات الناقلة لمباراة المغرب والبرازيل بكأس العالم تحت 17",
+  "summary": "متابعة لأحدث مستجدات كرة القدم.",
+  "competition": null,
+  "teams": [],
+  "source": {
+    "name": "winwin",
+    "url": "https://www.winwin.com/الأخبار/القنوات-الناقلة-لمباراة-المغرب-والبرازيل-كأس-العالم-تحت-17-2026"
+  },
+  "published_at": "2026-12-03T13:09:51.000Z",
+  "is_breaking": false,
+  "image": {
+    "thumb": "news/images/ww-6471eca7e5bef65c8e2d38cb-graphic-480.webp",
+    "hero": "news/images/ww-6471eca7e5bef65c8e2d38cb-graphic-960.webp",
+    "width": 480,
+    "height": 270,
+    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
+    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "متابعة لأحدث مستجدات كرة القدم."
+    }
+  ]
+}
