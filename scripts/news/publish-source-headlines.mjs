@@ -41,8 +41,9 @@ async function parseArticle(html,url){const m=meta(html),rows=structured(html),a
 }
 const previous=JSON.parse(await fs.readFile("news/feed/page-1.json","utf8"));
 assert.equal(previous.schema,schema);assert.ok(Number.isInteger(previous.total_pages)&&previous.total_pages>=1&&previous.total_pages<=5);
-const items=[],ids=new Set(),urls=new Set(),headlines=new Set();
-for(let page=1;page<=previous.total_pages;page++){const data=page===1?previous:JSON.parse(await fs.readFile("news/feed/page-"+page+".json","utf8"));assert.equal(data.schema,schema);for(const it of data.items){assert.match(it.id,/^[a-zA-Z0-9_-]{4,64}$/);assert.ok(!ids.has(it.id));const key=identity(it.discovered_url||it.source?.url);if(key)urls.add(key);ids.add(it.id);headlines.add(clean(it.headline));items.push(it)}}
+const rejectedHistorical=new Set(["ww-3e2a6b154804149be2f63442","ww-066a9306cb5ae41ea36bdaff"]);
+const items=[],ids=new Set(),urls=new Set(),headlines=new Set();let removed=0;
+for(let page=1;page<=previous.total_pages;page++){const data=page===1?previous:JSON.parse(await fs.readFile("news/feed/page-"+page+".json","utf8"));assert.equal(data.schema,schema);for(const it of data.items){if(rejectedHistorical.has(it.id)){removed++;continue;}assert.match(it.id,/^[a-zA-Z0-9_-]{4,64}$/);assert.ok(!ids.has(it.id));const key=identity(it.discovered_url||it.source?.url);if(key)urls.add(key);ids.add(it.id);headlines.add(clean(it.headline));items.push(it)}}
 const home=await read(origin+"/",true);
 const knownRecent=[
  "https://www.winwin.com/الأخبار/ريال-مدريد-يحسم-موقفه-من-مغادرة-إندريك-في-الميركاتو-الشتوي",
@@ -61,5 +62,5 @@ if(stopped)throw Error("Source declined access; preserve published feed");
 items.sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||a.id.localeCompare(b.id));
 const kept=items.slice(0,100);const total_pages=Math.ceil(kept.length/20);assert.ok(total_pages>=1);
 for(const [id,a] of Object.entries(articles)){if(!kept.some(x=>x.id===id))continue;await fs.writeFile("news/articles/"+id+".json",JSON.stringify(a,null,2)+"\n")}
-if(added){for(let p=1;p<=total_pages;p++){const data={schema,generated_at:new Date(now).toISOString(),page:p,page_size:20,total_pages,items:kept.slice((p-1)*20,p*20)};const s=JSON.stringify(data,null,2)+"\n";assert.ok(Buffer.byteLength(s)<=200000);await fs.writeFile("news/feed/page-"+p+".json",s)}}
-console.log("AUTO_NEWS_RESULT",JSON.stringify({previous:ids.size-added,added,transfers,total:kept.length,discovered:links.length,sourceRefused:stopped}));
+if(added||removed){for(let p=1;p<=total_pages;p++){const data={schema,generated_at:new Date(now).toISOString(),page:p,page_size:20,total_pages,items:kept.slice((p-1)*20,p*20)};const s=JSON.stringify(data,null,2)+"\n";assert.ok(Buffer.byteLength(s)<=200000);await fs.writeFile("news/feed/page-"+p+".json",s)}}
+console.log("AUTO_NEWS_RESULT",JSON.stringify({previous:ids.size-added,added,transfers,removed,total:kept.length,discovered:links.length,sourceRefused:stopped}));
