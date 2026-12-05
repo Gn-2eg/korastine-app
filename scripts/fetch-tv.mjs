@@ -163,7 +163,7 @@ for (const r of byId.values()) {
   const f = fresh.get(r.id);
   const kick = r.kick; // وقت القاهرة من جدول المباريات هو الصح؛ StartAt في صفحة الماتش بييجي متأخر ساعتين
   if (kick < now - 3 * 86400000 || kick > now + 10 * 86400000) continue;
-  const merged = mergeTvObservation(r,p,f,now);
+  const merged = mergeTvObservation(r,p,f,Date.now());
   if (merged) out.push(merged);
 }
 // احتفظ بماتشات قديمة لسه في النافذة وما ظهرتش في الجدول
