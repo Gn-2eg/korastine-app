@@ -1,0 +1,24 @@
+name: Live observation ordering and score correction QA
+on:
+  push:
+    branches: ['qa/live-observation-order-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check live.js && node --check app.js
+      - run: node scripts/qa-live-observation-order.mjs
+      - run: node scripts/qa-smart-live.mjs
+      - run: node scripts/qa-adaptive-live.mjs
+      - run: node scripts/qa-integrated-compact.mjs
+      - run: node scripts/qa-full-calendar.mjs
+      - run: node scripts/qa-regional-fixtures.mjs
