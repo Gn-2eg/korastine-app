@@ -327,10 +327,10 @@ body.dash-open{overflow:hidden}
 @media(max-width:520px){
   .dash-table{font-size:12px}
   .dash-table td{padding:7px 3px}
-  .dash-table th:nth-child(3),.dash-table td:nth-child(3),
-  .dash-table th:nth-child(4),.dash-table td:nth-child(4),
-  .dash-table th:nth-child(5),.dash-table td:nth-child(5),
-  .dash-table th:nth-child(6),.dash-table td:nth-child(6){display:none}
+  .dash-table:not(.dash-scorers) th:nth-child(3),.dash-table:not(.dash-scorers) td:nth-child(3),
+  .dash-table:not(.dash-scorers) th:nth-child(4),.dash-table:not(.dash-scorers) td:nth-child(4),
+  .dash-table:not(.dash-scorers) th:nth-child(5),.dash-table:not(.dash-scorers) td:nth-child(5),
+  .dash-table:not(.dash-scorers) th:nth-child(6),.dash-table:not(.dash-scorers) td:nth-child(6){display:none}
 }
 .lg-tap{cursor:pointer}
 .lg-tap:hover{background:rgba(53,224,125,.07)}
@@ -1158,4 +1158,16 @@ html[data-theme="light"] img[src$="lg/6-caf.nations.webp"]{
   .brand-mark{width:clamp(26px,8.2vw,36px)}
   .brand-name{font-size:clamp(13.5px,4.4vw,18px)}
   .brand-name small{font-size:8px;letter-spacing:1.8px}
+}
+
+/* Keep player, team and the actual goal/assist count visible together on narrow screens. */
+@media(max-width:520px){
+  .dash-table.dash-scorers{table-layout:fixed;width:100%;max-width:100%}
+  .dash-scorers th:first-child,.dash-scorers td.d-rank{width:22px}
+  .dash-scorers th:nth-child(3),.dash-scorers td.d-team:nth-child(3){width:28%;max-width:0;overflow:hidden;text-overflow:ellipsis;text-align:start}
+  .dash-scorers th:nth-child(4),.dash-scorers td:nth-child(4),.dash-scorers th:nth-child(5),.dash-scorers td:nth-child(5){width:58px;text-align:center;white-space:normal}
+  .dash-scorers td.d-team:nth-child(2){width:auto;max-width:0}
+  .dash-scorers td.d-team:nth-child(2) .logo{width:18px;height:18px;margin-inline-end:4px}
+  .dash-scorers td.d-team:nth-child(2) span{max-width:calc(100% - 24px)}
+  .dash-scorers td.d-pts{white-space:nowrap;font-variant-numeric:tabular-nums}
 }
