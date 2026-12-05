@@ -7,6 +7,15 @@ const regional=at=>({competitions:Object.fromEntries(REGIONAL.map(k=>[k,{at,matc
 const run=(readBoard=day=>data(day),r=regional(now-5*min),forceProbe=false)=>planFreshness({now,readBoard,regional:r,forceProbe});
 assert.equal(run().needed,false);
 const late=run(day=>data(day,now-2*hr),regional(now-2*hr));assert.equal(late.boards.filter(b=>b.reason==="near_day_due").length,150);assert.equal(late.regional.length,7);assert.ok(late.boards.every(b=>b.reason==="near_day_due"));
+// Refresh open/current UTC boards before they become stale, not afterward.
+const early=run(day=>data(day,now-20*min),regional(now-30*min));
+assert.deepEqual([...new Set(early.boards.map(b=>b.key.split("|")[0]))],["20261204"]);
+assert.equal(early.boards.length,30);assert.equal(early.regional.length,7);
+const yesterdayNow=Date.parse("2026-12-05T02:00:00Z");
+const crossMidnight=planFreshness({now:yesterdayNow,readBoard:day=>data(day,yesterdayNow-20*min),regional:regional(yesterdayNow-29*min)});
+assert.deepEqual([...new Set(crossMidnight.boards.map(b=>b.key.split("|")[0]))],["20261204","20261205"]);
+assert.equal(crossMidnight.regional.length,0);
+assert.equal(run(day=>data(day,now-19*min),regional(now-29*min)).needed,false);
 const future=run(day=>data(day,day==="20261220"?now-5*hr:now-5*min));assert.equal(future.boards.length,30);assert.ok(future.boards.every(b=>b.reason==="future_due"));
 const partial=run(day=>{const x=data(day);if(day==="20261204")delete x.boards["eng.1"];return x});assert.deepEqual(partial.boards,[{key:"20261204|eng.1",reason:"missing_or_invalid"}]);
 const old=run(day=>data(day,day==="20261201"?Date.parse("2026-12-01T12:00:00Z"):now-5*min));assert.equal(old.boards.length,30);assert.ok(old.boards.every(b=>b.reason==="historical_coverage_due"));

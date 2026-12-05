@@ -15,14 +15,17 @@ export function planFreshness({now,readBoard,regional,leagues=LEAGUES,regions=RE
   for(const league of leagues){
    const b=data?.day===day?data.boards?.[league]:null;let reason=null;
    if(!valid(b,"events",now))reason="missing_or_invalid";
-   else if(offset>=-2&&offset<=2&&now-b.at>=45*MIN)reason="near_day_due";
+   // Start refreshing before the consumer's 45-minute coverage deadline.
+   // Today's and still-open historical boards need more lead time; future boards
+   // have a six-hour consumer limit, so preserve their existing refresh cadence.
+   else if(offset>=-2&&offset<=2&&now-b.at>=(offset<=0&&end>now?20:45)*MIN)reason="near_day_due";
    else if(offset>2&&now-b.at>=5*HOUR)reason="future_due";
    else if(offset< -2&&b.at<end&&now-b.at>=HOUR)reason="historical_coverage_due";
    else if(offset< -2&&b.events.some(pending)&&now-b.at>=5*HOUR)reason="historical_pending_due";
    if(reason){const key=day+"|"+league;boards.push({key,reason});seen.add(key)}
   }
  }
- for(const comp of regions){const b=regional?.competitions?.[comp];if(!valid(b,"matches",now)||now-b.at>=40*MIN)regionalTargets.push(comp)}
+ for(const comp of regions){const b=regional?.competitions?.[comp];if(!valid(b,"matches",now)||now-b.at>=30*MIN)regionalTargets.push(comp)}
  if(forceProbe){
   const day=today.toISOString().slice(0,10).replaceAll("-","");
   const key=day+"|eng.1";
