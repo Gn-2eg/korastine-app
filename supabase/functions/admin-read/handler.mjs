@@ -25,12 +25,17 @@ export async function handle(req,{base,key,fetcher=fetch,now=Date.now()}){
   const profiles=await db("profiles",{select:"id,role,display_name",id:"eq."+user.id,limit:"1"});
   if(profiles[0]?.role!=="admin")return reply(403,{error:"admin required"});
   if(!routes.includes(path))return reply(501,{error:"not connected"});
+  let operational=null;
   if(path==="/session")return reply(200,{user:{id:user.id,role:"admin",display_name:profiles[0].display_name},capabilities:{},reads:routes});
+  if(path==="/guardian/status"){
+   // Independent monitoring remains distinguishable from report receipt.
+   try{const r=await fetcher(base+"/rest/v1/rpc/korastine_admin_operational_health",{method:"POST",headers:{...auth,"Content-Type":"application/json"},body:"{}",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(7000)});if(r.ok){const data=await r.json();if(data?.watchdog&&data?.scan&&data?.predictions)operational=data}}catch{}
+  }
   const latest=(await db("guardian_scan_runs",{select:"run_key,generated_at,received_at,status,report",order:"generated_at.desc",limit:"1"}))[0]||null;
   const r=latest?.report||{},age=latest?now-Date.parse(latest.received_at):null;
   const heartbeat=age===null?"missing":!Number.isFinite(age)||age< -300000?"unknown":age>7200000?"stale":"healthy";
   const lag=latest?(Date.parse(latest.received_at)-Date.parse(latest.generated_at))/1000:null;
-  const status={lastScan:latest?.generated_at??null,lastReceived:latest?.received_at??null,sourceCommit:r.sourceCommit??null,heartbeat,heartbeatBasis:"last received report, not independent cron execution",status:latest?.status??"unknown",stale:heartbeat!=="healthy",ingestLagSeconds:Number.isFinite(lag)?Math.max(0,Math.round(lag)):null,counts:r.counts??null,metrics:r.metrics??{},checks:Array.isArray(r.checks)?r.checks.map(c=>({name:c.name,ok:c.ok,ms:c.ms})):[],probes:Array.isArray(r.probes)?r.probes.map(c=>({name:c.name,ok:c.ok,ms:c.ms,http:c.http})):[]};
+  const status={operational,lastScan:latest?.generated_at??null,lastReceived:latest?.received_at??null,sourceCommit:r.sourceCommit??null,heartbeat,heartbeatBasis:"last received report, not independent cron execution",status:latest?.status??"unknown",stale:heartbeat!=="healthy",ingestLagSeconds:Number.isFinite(lag)?Math.max(0,Math.round(lag)):null,counts:r.counts??null,metrics:r.metrics??{},checks:Array.isArray(r.checks)?r.checks.map(c=>({name:c.name,ok:c.ok,ms:c.ms})):[],probes:Array.isArray(r.probes)?r.probes.map(c=>({name:c.name,ok:c.ok,ms:c.ms,http:c.http})):[]};
   if(path==="/guardian/status"||path==="/health/overview"||path==="/health/services")return reply(200,status);
   if(path==="/guardian/coverage")return reply(200,{lastScan:status.lastScan,stale:status.stale,calendarDays:r.metrics?.calendarDays??null,independentPayloads:r.metrics?.independentSources??null,identityMatched:r.metrics?.identityMatched??null,identityExpected:r.metrics?.identityExpected??null});
   if(path==="/guardian/identities")return reply(200,{lastScan:status.lastScan,stale:status.stale,findings:(Array.isArray(r.findings)?r.findings:[]).filter(f=>f.code==="IDENTITY").map(f=>({id:f.id,severity:f.severity,message:message(f.message)})),matched:r.metrics?.identityMatched??null,expected:r.metrics?.identityExpected??null});
