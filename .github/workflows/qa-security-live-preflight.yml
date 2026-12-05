@@ -1,0 +1,43 @@
+name: Security production preflight
+on:
+  push:
+    branches: ['qa/security-live-preflight-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check deployed CSP matches tested release over valid HTTPS
+        run: |
+          python3 - <<'PY'
+          import urllib.request, ssl, time
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Meta(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.csp=[]
+              def handle_starttag(self,tag,attrs):
+                  d=dict(attrs)
+                  if tag=='meta' and d.get('http-equiv','').lower()=='content-security-policy':
+                      self.csp.append(d.get('content',''))
+          def csp(html):
+              p=Meta()
+              p.feed(html)
+              return p.csp
+          for route,file in [('/', 'index.html'),('/login/','login/index.html'),('/admin/','admin/index.html'),('/about/','about/index.html')]:
+              expected=csp(Path(file).read_text())
+              assert len(expected)==1 and expected[0],file
+              req=urllib.request.Request('https://korastine.de5.net'+route+'?qa_preflight='+str(int(time.time())),headers={'Cache-Control':'no-cache','User-Agent':'KORASTINE production QA'})
+              with urllib.request.urlopen(req,timeout=20,context=ssl.create_default_context()) as res:
+                  assert res.status==200 and res.url.startswith('https://korastine.de5.net/'),route
+                  actual=csp(res.read().decode('utf-8'))
+                  assert actual==expected,'Deployed policy differs: '+route
+                  print('PRODUCTION_CSP_MATCH',route)
+          print('PRODUCTION_PREFLIGHT_PASS')
+          PY
