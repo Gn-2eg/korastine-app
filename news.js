@@ -41,9 +41,23 @@
     svg.appendChild(use);
     return svg;
   }
+  // The source's name is never shown to visitors. Three known sentences are reworded so the
+  // Arabic still reads naturally; anything else that names the source loses just the name.
+  var SRC_REWORD = [
+    [/نقل موقع winwin تقريرًا إعلاميًا/gi, "نُقل تقرير إعلامي"],
+    [/في تصريحات نقلها موقع winwin أن/gi, "في تصريحات له أن"],
+    [/تناول تحليل منشور على winwin/gi, "تناول تحليل"]
+  ];
+  function hideSource(v) {
+    for (var i = 0; i < SRC_REWORD.length; i++) v = v.replace(SRC_REWORD[i][0], SRC_REWORD[i][1]);
+    return v.replace(/\s*(?:موقع\s+)?winwin\b/gi, "");
+  }
   function txt(v, max) {
     if (typeof v !== "string") return "";
-    return v.replace(/\s+/g, " ").trim().slice(0, max || 300);
+    return hideSource(v).replace(/\s+/g, " ").trim().slice(0, max || 300);
+  }
+  function rawName(v, max) {
+    return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "";
   }
   function isoTs(v) {
     if (typeof v !== "string" || !v) return 0;
@@ -76,7 +90,7 @@
     return s;
   }
   function safeUrl(v) {
-    var s = txt(v, 500);
+    var s = rawName(v, 500);
     return /^https?:\/\/[^\s"'<>]+$/.test(s) ? s : "";
   }
   /* نفس تطبيع أسماء الفرق اللي بيستخدمه مخزن المفضلة في app.js */
@@ -153,7 +167,7 @@
     }
     var source = null;
     if (raw.source && typeof raw.source === "object") {
-      var sn = txt(raw.source.name, 80);
+      var sn = rawName(raw.source.name, 80);
       if (sn) source = { name: sn, url: safeUrl(raw.source.url) };
     }
     return {
