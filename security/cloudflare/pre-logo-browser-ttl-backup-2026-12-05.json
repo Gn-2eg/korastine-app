@@ -1,0 +1,143 @@
+{
+  "description": "",
+  "id": "d165194e99f347a8821b3927eff02c86",
+  "kind": "zone",
+  "last_updated": "2026-12-05T02:35:58.795688Z",
+  "name": "default",
+  "phase": "http_response_headers_transform",
+  "rules": [
+    {
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "permissions-policy": {
+            "operation": "set",
+            "value": "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=()"
+          },
+          "referrer-policy": {
+            "operation": "set",
+            "value": "strict-origin-when-cross-origin"
+          },
+          "strict-transport-security": {
+            "operation": "set",
+            "value": "max-age=300"
+          },
+          "x-content-type-options": {
+            "operation": "set",
+            "value": "nosniff"
+          },
+          "x-frame-options": {
+            "operation": "set",
+            "value": "DENY"
+          }
+        }
+      },
+      "description": "KORASTINE Security headers",
+      "enabled": true,
+      "expression": "http.host eq \"korastine.de5.net\"",
+      "id": "78bdf28983f3400c9da63facb21ffede",
+      "last_updated": "2026-12-05T01:05:01.986385Z",
+      "ref": "78bdf28983f3400c9da63facb21ffede",
+      "version": "1"
+    },
+    {
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "content-security-policy": {
+            "operation": "set",
+            "value": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://*.espncdn.com https://images.fotmob.com https://thumb.wikimedia.org https://upload.wikimedia.org https://semedia.filgoal.com https://www.thesportsdb.com https://r2.thesportsdb.com https://en.wikipedia.org https://fr.wikipedia.org; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co https://korastine-live-proxy.gn-acc.workers.dev https://korastine-scoreboard-pilot.gn-acc.workers.dev https://korastine-data-api-preview.gn-acc.workers.dev https://site.api.espn.com https://site.web.api.espn.com https://www.thesportsdb.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+          }
+        }
+      },
+      "description": "KORASTINE CSP app",
+      "enabled": true,
+      "expression": "(http.host eq \"korastine.de5.net\") and (http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") and not (http.request.uri.path eq \"/login\" or starts_with(http.request.uri.path, \"/login/\")) and not (http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\")) and not (http.request.uri.path eq \"/terms\" or starts_with(http.request.uri.path, \"/terms/\") or http.request.uri.path eq \"/privacy\" or starts_with(http.request.uri.path, \"/privacy/\"))",
+      "id": "cf091386869e4246af481d7d6bbb6b2a",
+      "last_updated": "2026-12-05T02:35:58.795688Z",
+      "ref": "cf091386869e4246af481d7d6bbb6b2a",
+      "version": "3"
+    },
+    {
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "content-security-policy": {
+            "operation": "set",
+            "value": "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          }
+        }
+      },
+      "description": "CSP docs",
+      "enabled": true,
+      "expression": "(http.host eq \"korastine.de5.net\") and (http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") and (http.request.uri.path eq \"/terms\" or starts_with(http.request.uri.path, \"/terms/\") or http.request.uri.path eq \"/privacy\" or starts_with(http.request.uri.path, \"/privacy/\"))",
+      "id": "8b700e731b3b44a49a64a37353ce48ba",
+      "last_updated": "2026-12-05T02:22:24.826795Z",
+      "ref": "8b700e731b3b44a49a64a37353ce48ba",
+      "version": "1"
+    },
+    {
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "content-security-policy": {
+            "operation": "set",
+            "value": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          },
+          "referrer-policy": {
+            "operation": "set",
+            "value": "no-referrer"
+          }
+        }
+      },
+      "description": "KORASTINE CSP login",
+      "enabled": true,
+      "expression": "(http.host eq \"korastine.de5.net\") and (http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") and (http.request.uri.path eq \"/login\" or starts_with(http.request.uri.path, \"/login/\"))",
+      "id": "a37794dc25244d8398cfc7158e5da76f",
+      "last_updated": "2026-12-05T01:05:01.986385Z",
+      "ref": "a37794dc25244d8398cfc7158e5da76f",
+      "version": "1"
+    },
+    {
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "content-security-policy": {
+            "operation": "set",
+            "value": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://snzbpzsuezieumkgjhyq.supabase.co; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          },
+          "referrer-policy": {
+            "operation": "set",
+            "value": "no-referrer"
+          }
+        }
+      },
+      "description": "KORASTINE CSP admin",
+      "enabled": true,
+      "expression": "(http.host eq \"korastine.de5.net\") and (http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") and (http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\"))",
+      "id": "a4a2b494b8b440df856bc989673fc919",
+      "last_updated": "2026-12-05T01:05:01.986385Z",
+      "ref": "a4a2b494b8b440df856bc989673fc919",
+      "version": "1"
+    },
+    {
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "cache-control": {
+            "operation": "set",
+            "value": "no-cache, must-revalidate"
+          }
+        }
+      },
+      "description": "KORASTINE No browser cache for documents, data and the worker",
+      "enabled": true,
+      "expression": "(http.host eq \"korastine.de5.net\") and ((http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\") or ends_with(http.request.uri.path, \".html\") or http.request.uri.path eq \"/login\" or http.request.uri.path eq \"/admin\") or ends_with(http.request.uri.path, \".json\") or ends_with(http.request.uri.path, \".webmanifest\") or ends_with(http.request.uri.path, \".js\") or ends_with(http.request.uri.path, \".css\") or http.request.uri.path eq \"/robots.txt\" or http.request.uri.path eq \"/sitemap.xml\")",
+      "id": "076c72100f124cd3863b0df92540444c",
+      "last_updated": "2026-12-05T01:05:01.986385Z",
+      "ref": "076c72100f124cd3863b0df92540444c",
+      "version": "1"
+    }
+  ],
+  "version": "4"
+}
