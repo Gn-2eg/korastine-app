@@ -77,7 +77,8 @@ function startEdge(originPort, mode) {
   const isAsset = p => /\.(?:png|webp|jpg|svg|css|js|woff2)$/.test(p);
 
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url, "http://x");
+    // Evaluate the real site hostname, not the local simulator hostname.
+    const url = new URL(req.url, "https://" + spec.scope);
     const key = url.pathname + url.search;
     const rules=mode==="rules"?matchingRules(spec,url):[];
     if(mode==="rules"&&rules.length!==1)throw Error("Cache rule overlap/gap "+url.pathname);
