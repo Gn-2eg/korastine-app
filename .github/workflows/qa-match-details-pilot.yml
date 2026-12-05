@@ -6,12 +6,16 @@ on:
       - 'scripts/build-winwin-match-pilot.mjs'
       - 'scripts/winwin-public-details.mjs'
       - '.github/workflows/qa-match-details-pilot.yml'
+      - 'scripts/qa-match-details-ui.mjs'
+      - 'mc.js'
+      - 'mc.css'
+      - 'sw.js'
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,6 +24,10 @@ jobs:
         with:
           node-version: 22
       - run: node --check scripts/build-winwin-match-pilot.mjs && node scripts/build-winwin-match-pilot.mjs
+      - run: node --check mc.js && node --check sw.js
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/qa-match-details-ui.mjs
       - uses: actions/upload-artifact@v4
         if: success()
         with:
