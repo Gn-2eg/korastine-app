@@ -1,33 +1,29 @@
 import assert from "node:assert/strict";
-import {verifiedVenue,retainSummaryVenue,enrichSummaryVenues} from "./venue-enrichment.mjs";
 import fs from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
-const now=Date.parse("2026-12-06T08:00:00Z"),kick="2026-12-05T15:00Z";
-const competitors=[{homeAway:"home",team:{id:"11"},score:"1"},{homeAway:"away",team:{id:"22"},score:"0"}];
-const status={type:{state:"post",name:"STATUS_FULL_TIME",completed:true}};
-const event={id:"123",date:kick,status,competitions:[{competitors}]};
-const summary={header:{id:"123",competitions:[{id:"123",date:kick,status,competitors}]},gameInfo:{venue:{fullName:"QA Stadium"}}};
-const proof=verifiedVenue(summary,event,now);assert.equal(proof.name,"QA Stadium");
-for(const patch of [{date:"2026-12-05T15:01Z"},{id:"124"},{ksRetained:true},{status:{type:{state:"post",name:"STATUS_CANCELLED"}}},{competitions:[{competitors:competitors.map((c,i)=>({...c,team:{id:String(i+33)}}))}]}])assert.equal(verifiedVenue(summary,{...event,...patch},now),null);
-assert.equal(verifiedVenue({...summary,gameInfo:{venue:{fullName:"TBD"}}},event,now),null);
-const dir=await fs.mkdtemp(path.join(os.tmpdir(),"venue-qa-"));
-try{
- const file=path.join(dir,"20261205.json");
- await fs.writeFile(file,JSON.stringify({day:"20261205",boards:{"eng.1":{at:now,events:[event]}}}));
- const result=await enrichSummaryVenues(dir,{now,pause:0,fetcher:async()=>({ok:true,text:async()=>JSON.stringify(summary)})});
- assert.equal(result.filled,1);
- const saved=JSON.parse(await fs.readFile(file,"utf8")).boards["eng.1"].events[0];
- assert.equal(saved.competitions[0].venue.fullName,"QA Stadium");
- assert.equal(saved.id,event.id);assert.equal(saved.date,event.date);assert.deepEqual(saved.status,event.status);
- assert.deepEqual(saved.competitions[0].competitors,event.competitions[0].competitors);
- assert.equal(retainSummaryVenue(event,saved,Date.now()).competitions[0].venue.fullName,"QA Stadium");
- assert.equal(retainSummaryVenue({...event,date:"2026-12-05T16:00Z"},saved,Date.now()).competitions[0].venue,undefined);
- const existing={...event,competitions:[{competitors,venue:{fullName:"New official venue"}}]};
- assert.deepEqual(retainSummaryVenue(existing,saved,Date.now()),existing);
-}finally{await fs.rm(dir,{recursive:true,force:true})}
-console.log("VENUE_UNIT_PASS");
+import {regionalVenue,enrichRegionalVenues} from "./venue-enrichment.mjs";
+import {createPublicReader} from "./public-page-reader.mjs";
+const now=Date.parse("2026-12-06T08:00:00Z"),date=Date.parse("2026-12-05T15:00Z");
+const row={comp:"egy",fotmobId:"123",providerHomeId:"11",providerAwayId:"22",date,status:"ft",hs:1,as:0};
+const raw={id:123,home:{id:11},away:{id:22},pageUrl:"/matches/test/123",status:{utcTime:new Date(date).toISOString(),finished:true,scoreStr:"1 - 0"}};
+const page={general:{matchId:123,homeTeam:{id:11},awayTeam:{id:22}},header:{status:raw.status},content:{matchFacts:{infoBox:{Stadium:{name:"QA Stadium"}}}}};
+assert.equal(regionalVenue(row,raw,page,now).name,"QA Stadium");
+for(const change of [{date:date+60000},{providerHomeId:"99"},{hs:2},{status:"cancelled"}])assert.equal(regionalVenue({...row,...change},raw,page,now),null);
+assert.equal(regionalVenue(row,raw,{...page,content:{matchFacts:{infoBox:{Stadium:{name:"TBD"}}}}},now),null);
+const comps={egy:{season:"2026/2027",at:now,matches:[row]}};
+const league={details:{selectedSeason:"2026/2027"},fixtures:{allMatches:[raw]}};
+const reader={league:async()=>league,match:async()=>page,refused:false};
+const test=await enrichRegionalVenues(comps,reader,{now,limit:1});
+assert.equal(test.filled,1);assert.equal(test.competitions.egy.matches[0].venue,"QA Stadium");
+assert.deepEqual(comps.egy.matches[0],row);
+const {venue,venueEvidence,...rest}=test.competitions.egy.matches[0];assert.deepEqual(rest,row);
+console.log("REGIONAL_VENUE_UNIT_PASS");
 if(process.argv.includes("--actual")){
- const r=await enrichSummaryVenues("scoreboards",{limit:20});
- console.log("VENUE_REAL_RESULT",JSON.stringify(r));
+ const payload=JSON.parse(await fs.readFile("egypt-fixtures.json","utf8"));
+ const result=await enrichRegionalVenues(payload.competitions,createPublicReader(),{limit:16});
+ for(const [comp,b] of Object.entries(result.competitions)){
+  const prior=payload.competitions[comp];assert.equal(b.at,prior.at);assert.equal(b.matches.length,prior.matches.length);
+  for(let i=0;i<b.matches.length;i++){const a=prior.matches[i],n=b.matches[i];if(a.venue===n.venue){assert.deepEqual(a,n);continue}assert.ok(!a.venue);const copy={...n};delete copy.venue;delete copy.venueEvidence;if(Object.hasOwn(a,"venue"))copy.venue=a.venue;assert.deepEqual(copy,a)}
+ }
+ await fs.writeFile("egypt-fixtures.json",JSON.stringify({...payload,competitions:result.competitions})+"\n");
+ console.log("REGIONAL_VENUE_ACTUAL",JSON.stringify({checked:result.checked,filled:result.filled,refused:result.refused,results:result.results}));
 }
