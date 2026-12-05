@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
-import {transferFromArticle,isTransferTopic,transferCopy} from "./transfer-classification.mjs";
+import {transferFromArticle,isTransferTopic,transferCopy,officialConfirmation,officialLinkAllowed} from "./transfer-classification.mjs";
 const origin="https://www.winwin.com",schema="korastine.news.v1",now=Date.now(),maxAge=7*86400000;
 const allowed=(x)=>{try{const u=new URL(x,origin),p=decodeURIComponent(u.pathname);if(u.origin!==origin||u.username||u.password||!/^\/(?:كرة-قدم\/)?الأخبار\/[^/]+\/?$/.test(p))return null;u.search="";u.hash="";u.pathname=p.replace(/\/$/,"");return u.href}catch{return null}};
 const identity=x=>{const a=allowed(x);return a?decodeURIComponent(new URL(a).pathname).replace(/^\/كرة-قدم\//,"/"):null};
@@ -13,33 +13,44 @@ function structured(html){const list=[];function walk(x){if(Array.isArray(x)){x.
 let stopped=false;
 async function read(url,home=false){if(stopped)throw Error("Source refused access");if(!home&&!allowed(url))throw Error("Unexpected URL");let current=url;for(let i=0;i<3;i++){const r=await fetch(current,{redirect:"manual",signal:AbortSignal.timeout(12000)});if([401,403,429].includes(r.status)){stopped=true;throw Error("Source refused access")};if([301,302,303,307,308].includes(r.status)){const next=new URL(r.headers.get("location")||"",current).href;if(!allowed(next)||identity(next)!==identity(url))throw Error("Unrelated redirect");current=next;continue}assert.ok(r.ok&&r.headers.get("content-type")?.includes("text/html"));const html=await r.text();assert.ok(Buffer.byteLength(html)<=8_000_000);return {html,url:current}}throw Error("Redirect limit")}
 const teamList=[["363","تشيلسي","Chelsea"],["364","ليفربول","Liverpool"],["86","ريال مدريد","Real Madrid"],["83","برشلونة","Barcelona"],["132","بايرن ميونخ","Bayern Munich"],["134","شتوتغارت","VfB Stuttgart"],["zamalek","الزمالك","Zamalek"]];
-function parseArticle(html,url){const m=meta(html),rows=structured(html),a=rows.find(x=>x.datePublished&&x.headline)||{};let headline=clean(a.headline||m["og:title"]).replace(/\s*[|–-]\s*winwin\s*$/i,"").trim();
+async function parseArticle(html,url){const m=meta(html),rows=structured(html),a=rows.find(x=>x.datePublished&&x.headline)||{};let headline=clean(a.headline||m["og:title"]).replace(/\s*[|–-]\s*winwin\s*$/i,"").trim();
  if(!plain(headline,200)||headline.length<8||headline.split(/\s+/).length>25||!/[\u0600-\u06ff]/.test(headline))return null;
  const section=[a.articleSection,m["article:section"],m["og:description"]].flat().filter(x=>typeof x==="string").join(" ");
- if(!decodeURIComponent(new URL(url).pathname).startsWith("/كرة-قدم/")&&!/كرة القدم|الدوري|دوري أبطال|كأس العالم|كرة قدم/.test(section+" "+headline))return null;
+
  const description=clean(a.description||m["og:description"]||"");
  const transfer=transferFromArticle(headline,description,a);
- if(isTransferTopic(headline)&&!transfer)return null;
+ if(isTransferTopic(headline)&&!transfer){console.log("TRANSFER_REVIEW_REQUIRED",headline.slice(0,130));return null;}
+ if(!transfer&&!decodeURIComponent(new URL(url).pathname).startsWith("/كرة-قدم/")&&!/كرة القدم|الدوري|دوري أبطال|كأس العالم|كرة قدم/.test(section+" "+headline))return null;
  if(m["og:url"]&&identity(m["og:url"])!==identity(url))return null;
  const times=[a.datePublished,m["article:published_time"],m["datePublished"]].filter(s=>typeof s==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/.test(s)).map(Date.parse);
  if(!times.length||times.some(x=>!Number.isFinite(x)||x>now||x<now-maxAge)||Math.max(...times)-Math.min(...times)>60000)return null;
  const published_at=new Date(times[0]).toISOString(),teams=teamList.filter(t=>headline.includes(t[1])).slice(0,4).map(([id,name,name_en])=>({id,name,name_en}));
  const id="ww-"+crypto.createHash("sha256").update(identity(url)).digest("hex").slice(0,24);
- const copy=transfer?transferCopy(transfer,headline):null;
- return {id,kind:transfer?"transfer":"news",headline:copy?.headline||headline,summary:copy?.summary||"متابعة لأحدث مستجدات كرة القدم.",competition:null,teams,source:{name:"winwin",url:decodeURIComponent(url)},published_at,is_breaking:false,image:null,...(transfer?{transfer,_body:copy.body}:{})};
+ let officialURL=null;
+ if(transfer&&transfer.to_team){
+  const links=[...new Set([...html.matchAll(/href\s*=\s*["'](https:\/\/[^"']+)["']/gi)].map(x=>x[1].replaceAll("&amp;","&")).filter(x=>officialLinkAllowed(transfer,x)))].slice(0,1);
+  for(const link of links){try{const rr=await fetch(link,{redirect:"error",signal:AbortSignal.timeout(10000)});if(!rr.ok||!rr.headers.get("content-type")?.includes("text/html"))continue;const hh=await rr.text();if(Buffer.byteLength(hh)>5000000)continue;const evidence=structured(hh).find(x=>officialConfirmation(transfer,link,x,now));if(evidence){transfer.status="official";officialURL=link;transfer.confirmation_url=link}}catch{}}
+ }
+ const copy=transfer?(transfer.status==="official"?{headline:"إتمام انتقال "+transfer.player.name+" إلى "+transfer.to_team.name,summary:"أعلن النادي إتمام انتقال اللاعب.",body:[{type:"paragraph",text:"أعلن "+transfer.to_team.name+" رسميًا إتمام انتقال "+transfer.player.name+"."}]}:transferCopy(transfer,headline)):null;
+ return {id,kind:transfer?"transfer":"news",headline:copy?.headline||headline,summary:copy?.summary||"متابعة لأحدث مستجدات كرة القدم.",competition:null,teams,source:{name:officialURL?transfer.to_team.name:"winwin",url:officialURL||decodeURIComponent(url)},...(officialURL?{discovered_url:decodeURIComponent(url)}:{}),published_at,is_breaking:false,image:null,...(transfer?{transfer,_body:copy.body}:{})};
 }
 const previous=JSON.parse(await fs.readFile("news/feed/page-1.json","utf8"));
 assert.equal(previous.schema,schema);assert.ok(Number.isInteger(previous.total_pages)&&previous.total_pages>=1&&previous.total_pages<=5);
 const items=[],ids=new Set(),urls=new Set(),headlines=new Set();
-for(let page=1;page<=previous.total_pages;page++){const data=page===1?previous:JSON.parse(await fs.readFile("news/feed/page-"+page+".json","utf8"));assert.equal(data.schema,schema);for(const it of data.items){assert.match(it.id,/^[a-zA-Z0-9_-]{4,64}$/);assert.ok(!ids.has(it.id));const key=identity(it.source?.url);if(key)urls.add(key);ids.add(it.id);headlines.add(clean(it.headline));items.push(it)}}
+for(let page=1;page<=previous.total_pages;page++){const data=page===1?previous:JSON.parse(await fs.readFile("news/feed/page-"+page+".json","utf8"));assert.equal(data.schema,schema);for(const it of data.items){assert.match(it.id,/^[a-zA-Z0-9_-]{4,64}$/);assert.ok(!ids.has(it.id));const key=identity(it.discovered_url||it.source?.url);if(key)urls.add(key);ids.add(it.id);headlines.add(clean(it.headline));items.push(it)}}
 const home=await read(origin+"/",true);
+const knownRecent=[
+ "https://www.winwin.com/الأخبار/ريال-مدريد-يحسم-موقفه-من-مغادرة-إندريك-في-الميركاتو-الشتوي",
+ "https://www.winwin.com/الأخبار/برشلونة-يرفض-رحيل-لاعبه-إلى-باريس-سان-جيرمان",
+ "https://www.winwin.com/الأخبار/شياخة-ومرموش-شراكة-جزائرية-مصرية-محتملة-في-البريميرليغ"
+];
 const rawLinks=[...new Set([...home.html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(x=>allowed(x[1].replaceAll("&amp;","&"))).filter(Boolean))].filter(x=>!urls.has(identity(x)));
 const transferLinks=rawLinks.filter(x=>isTransferTopic(decodeURIComponent(x).replaceAll("-"," ")));
-const links=[...new Set([...transferLinks.slice(0,8),...rawLinks.slice(0,10)])].slice(0,14);
+const links=[...new Set([...knownRecent.map(allowed).filter(Boolean),...transferLinks.slice(0,8),...rawLinks.slice(0,10)])].filter(x=>!urls.has(identity(x))).slice(0,14);
 let added=0,transfers=0;
 const articles={};
-for(const url of links){if(stopped||added>=6)break;await new Promise(r=>setTimeout(r,1500));try{const r=await read(url),it=parseArticle(r.html,r.url);if(!it||ids.has(it.id)||urls.has(identity(it.source.url))||headlines.has(it.headline))continue;
- const { _body, ...item }=it;ids.add(item.id);urls.add(identity(item.source.url));headlines.add(item.headline);items.push(item);articles[item.id]={schema,...item,body:_body||[{type:"paragraph",text:"متابعة لأحدث مستجدات كرة القدم."}]};added++;if(item.kind==="transfer")transfers++;
+for(const url of links){if(stopped||added>=6)break;await new Promise(r=>setTimeout(r,1500));try{const r=await read(url),it=await parseArticle(r.html,r.url);if(!it||ids.has(it.id)||urls.has(identity(it.discovered_url||it.source.url))||headlines.has(it.headline))continue;
+ const { _body, ...item }=it;ids.add(item.id);urls.add(identity(item.discovered_url||item.source.url));headlines.add(item.headline);items.push(item);articles[item.id]={schema,...item,body:_body||[{type:"paragraph",text:"متابعة لأحدث مستجدات كرة القدم."}]};added++;if(item.kind==="transfer")transfers++;
  }catch(e){console.log("AUTO_NEWS_SKIP",e.message.slice(0,120))}}
 if(stopped)throw Error("Source declined access; preserve published feed");
 items.sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||a.id.localeCompare(b.id));
