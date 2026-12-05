@@ -19,7 +19,8 @@ export const REFERRER_BY_PAGE = {
   app: REFERRER_POLICY,
   generated: REFERRER_POLICY,
   login: "no-referrer",
-  admin: "no-referrer"
+  admin: "no-referrer",
+  docs: REFERRER_POLICY
 };
 
 // Hosts observed in live traffic (browser trace of every route on 2026-12-05).
@@ -106,7 +107,19 @@ const ADMIN = {
   "frame-ancestors": ["'none'"]
 };
 
-export const POLICIES = {app: APP, generated: GENERATED, login: LOGIN, admin: ADMIN};
+// Legal documents: hand-maintained pages with no scripts. Styles and fonts come
+// from this origin, so no external host is allowed on them.
+const DOCS = {
+  "default-src": ["'none'"],
+  "style-src": ["'self'"],
+  "font-src": ["'self'"],
+  "img-src": ["'self'"],
+  "base-uri": ["'none'"],
+  "form-action": ["'none'"],
+  "frame-ancestors": ["'none'"]
+};
+
+export const POLICIES = {app: APP, generated: GENERATED, login: LOGIN, admin: ADMIN, docs: DOCS};
 
 // Directives a browser refuses to read from <meta>.
 const HEADER_ONLY = new Set(["frame-ancestors", "report-uri", "report-to"]);

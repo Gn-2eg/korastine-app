@@ -16,7 +16,9 @@ const PAGES = {
   "index.html": "app",
   "about/index.html": "generated",
   "login/index.html": "login",
-  "admin/index.html": "admin"
+  "admin/index.html": "admin",
+  "terms/index.html": "docs",
+  "privacy/index.html": "docs"
 };
 const HEADERS = "security/cloudflare/response-headers.json";
 const CSP_RULES = {"CSP app": "app", "CSP login": "login", "CSP admin": "admin"};
