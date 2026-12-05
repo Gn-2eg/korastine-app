@@ -1,7 +1,7 @@
 name: KORASTINE targeted freshness fallback
 on:
   push:
-    branches: ['main','qa/freshness-fallback-2026-12-04','qa/prediction-freshness-independent-2026-12-05','qa/prediction-final-recheck-2026-12-05']
+    branches: ['main','qa/freshness-fallback-2026-12-04','qa/prediction-freshness-independent-2026-12-05','qa/prediction-final-recheck-2026-12-05','qa/freshness-safe-publication-2026-12-05']
     paths: ['.github/workflows/freshness-fallback.yml','scripts/freshness-refresh-plan.mjs','scripts/qa-freshness-refresh-plan.mjs','live.js']
   schedule:
     - cron: '8,28,48 * * * *'
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     if: >-
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/freshness-fallback-2026-12-04' || github.ref == 'refs/heads/qa/prediction-freshness-independent-2026-12-05' || github.ref == 'refs/heads/qa/prediction-final-recheck-2026-12-05') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/qa/freshness-fallback-2026-12-04' || github.ref == 'refs/heads/qa/prediction-freshness-independent-2026-12-05' || github.ref == 'refs/heads/qa/prediction-final-recheck-2026-12-05' || github.ref == 'refs/heads/qa/freshness-safe-publication-2026-12-05') &&
       (github.event_name != 'workflow_run' ||
       (github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
@@ -38,6 +38,7 @@ jobs:
           node-version: 22
       - id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: node scripts/qa-freshness-concurrent-publication.mjs
       - run: node scripts/qa-freshness-refresh-plan.mjs
       - id: plan
         name: Select only due sources
@@ -99,18 +100,31 @@ jobs:
         with:
           name: freshness-validated
           path: verified-freshness
-      - name: Publish only validated data if main has not moved
+      - name: Publish validated data with optimistic concurrency
         run: |
           set -euo pipefail
           if [ ! -s verified-freshness/freshness.patch ]; then echo "No changes required"; exit 0; fi
           node scripts/validate-recovery-publication.mjs report verified-freshness/guardian-report.json
-          git fetch origin main
-          if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then echo "::warning::Newer main; skip stale publication"; exit 0; fi
+          base="$(git rev-parse HEAD)"
           git apply --check verified-freshness/freshness.patch
           git apply --index verified-freshness/freshness.patch
           node scripts/validate-recovery-publication.mjs staged
+          git reset --hard "$base"
           git config user.name "korastine-bot"
           git config user.email "actions@users.noreply.github.com"
-          git commit -m "data: targeted freshness fallback"
-          git push origin HEAD:main
+          published=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            latest="$(git rev-parse origin/main)"
+            git checkout --detach "$base"
+            node scripts/freshness-concurrent-publication.mjs "$base" "$latest"
+            git checkout --detach "$latest"
+            git apply --index verified-freshness/freshness.patch
+            node scripts/validate-recovery-publication.mjs staged
+            node scripts/validate-recovery-publication.mjs report verified-freshness/guardian-report.json
+            git commit -m "data: targeted freshness fallback"
+            if git push origin HEAD:main; then published=1; break; fi
+            echo "::warning::Concurrent main push; retrying validated publication"
+          done
+          test "$published" = 1
           curl --fail-with-body -sS -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds"
