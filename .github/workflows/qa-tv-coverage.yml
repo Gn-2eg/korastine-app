@@ -1,0 +1,66 @@
+name: TV metadata coverage acceptance
+on:
+  push:
+    branches: ['qa/tv-coverage-2026-12-06']
+    paths: ['scripts/tv-canonical.mjs','scripts/tv-winwin-fallback.mjs','scripts/qa-tv-canonical.mjs','scripts/fetch-tv.mjs','.github/workflows/qa-tv-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Baseline
+        run: |
+          node scripts/qa-metadata-coverage.mjs
+          cp metadata-coverage-report.json metadata-before.json
+      - name: Validate and enrich actual snapshot
+        run: |
+          node --check scripts/fetch-tv.mjs
+          node scripts/qa-tv-observation.mjs
+          node scripts/qa-tv-canonical.mjs --actual
+          node scripts/qa-metadata-coverage.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const before=JSON.parse(fs.readFileSync('metadata-before.json')),after=JSON.parse(fs.readFileSync('metadata-coverage-report.json'));
+          assert.equal(after.overall.matches,before.overall.matches);
+          for(const k of ['venue','channel','commentator'])assert.ok(after.overall.known[k]>=before.overall.known[k],k+' regression');
+          assert.ok(after.overall.known.channel>before.overall.known.channel,'no channel coverage gain');
+          console.log('TV_COVERAGE_DELTA',JSON.stringify({before:before.overall,after:after.overall,nearBefore:before.near,nearAfter:after.near}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-coverage-evidence
+          path: |
+            metadata-before.json
+            metadata-coverage-report.json
+            tv.json
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-tv.mjs
+        env:
+          MAX_DETAIL: '8'
+      - run: node scripts/qa-metadata-coverage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-real-refresh
+          path: |
+            metadata-coverage-report.json
+            tv.json
