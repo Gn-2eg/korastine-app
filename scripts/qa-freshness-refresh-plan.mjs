@@ -49,3 +49,12 @@ assert.equal(notDue.needed,false);
 const cancelled=run(day=>{const x=data(day,now-20*min);if(day==="20261205")x.boards["eng.1"].events=[{...upcoming,status:{type:{state:"pre",name:"STATUS_CANCELLED"}}}];return x});
 assert.ok(!cancelled.boards.some(x=>x.key==="20261205|eng.1"));
 console.log("PREDICTION_FUTURE_LEAD_TIME_PASS");
+
+const completed={date:"2026-12-04T17:00:00Z",status:{type:{state:"post",completed:true,name:"STATUS_FULL_TIME"}}};
+const finalPlan=(age,event=completed)=>run(day=>{const x=data(day,now-age*min);if(day==="20261204")x.boards["eng.1"].events=[event];return x});
+assert.deepEqual(finalPlan(10).boards,[{key:"20261204|eng.1",reason:"recent_final_recheck"}]);
+assert.equal(finalPlan(9).needed,false);
+assert.equal(finalPlan(10,{...completed,ksRetained:true}).needed,false);
+assert.equal(finalPlan(10,{...completed,status:{type:{state:"post",completed:true,name:"STATUS_CANCELLED"}}}).needed,false);
+assert.equal(finalPlan(10,{...completed,date:"2026-12-04T10:00:00Z"}).needed,false);
+console.log("RECENT_FINAL_RECHECK_PASS");
