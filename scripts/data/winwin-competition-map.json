@@ -31,7 +31,8 @@
       "competition": "egylc",
       "name": "كأس الرابطة المصرية",
       "path": null,
-      "evidence": "unverified"
+      "evidence": "news-only",
+      "note": "Keep existing fixture provider; no verified competition page."
     },
     {
       "competition": "egysuper",
@@ -144,14 +145,14 @@
     {
       "competition": "fifa.worldq.conmebol",
       "name": "تصفيات كأس العالم - أمريكا الجنوبية",
-      "path": null,
-      "evidence": "unverified"
+      "path": "/كرة-قدم/الدوريات/تصفيات-أمريكا-الجنوبية-لكأس-العالم",
+      "evidence": "public-page-reviewed"
     },
     {
       "competition": "caf.nations",
       "name": "كأس الأمم الأفريقية",
-      "path": null,
-      "evidence": "unverified"
+      "path": "/كرة-قدم/الدوريات/كأس-أمم-أفريقيا",
+      "evidence": "public-page-reviewed"
     },
     {
       "competition": "uefa.euro",
@@ -174,8 +175,8 @@
     {
       "competition": "arab.cup",
       "name": "كأس العرب",
-      "path": null,
-      "evidence": "unverified"
+      "path": "/كرة-قدم/الدوريات/كأس-العرب",
+      "evidence": "public-page-reviewed"
     },
     {
       "competition": "uefa.nations",
@@ -210,8 +211,8 @@
     {
       "competition": "ita.coppa_italia",
       "name": "كأس إيطاليا",
-      "path": null,
-      "evidence": "unverified"
+      "path": "/كرة-قدم/الدوريات/كأس-إيطاليا",
+      "evidence": "public-page-reviewed"
     },
     {
       "competition": "uae",
