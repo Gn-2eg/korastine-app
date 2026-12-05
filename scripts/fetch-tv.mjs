@@ -4,6 +4,8 @@
 // ما بيكتبش أي حاجة مش موجودة: لو المصدر مش ناشر قناة أو معلق، السطر ما بيتكتبش.
 import fs from 'node:fs';
 import {mergeTvObservation,sameTvIdentity} from './tv-observation.mjs';
+import {normalizeTvRows,readTvFixtures,restoreTvSourceNames,matchTvFixture} from './tv-canonical.mjs';
+import {refreshWinwinTv,mergeWinwinTv} from './tv-winwin-fallback.mjs';
 
 const UA = 'KorastineApp/1.0 (+https://gn-2eg.github.io/korastine-app/)';
 const SITE = 'https://www.filgoal.com';
@@ -102,7 +104,8 @@ async function matchTv(id) {
 }
 
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
-const prevMap = new Map((prev?.matches || []).map((m) => [String(m.id), m]));
+const prevMap = new Map((prev?.matches || []).filter(m=>m.provider!=="winwin").map(m=>[String(m.id),restoreTvSourceNames(m)]));
+const oldWinwin=(prev?.matches||[]).filter(m=>m.provider==="winwin");
 
 // 1) جدول المباريات: امبارح، النهارده، بكره، وبعده
 const days = [-1, 0, 1, 2].map(cairoDate);
@@ -123,7 +126,7 @@ for (const d of days) {
   await sleep(900);
 }
 
-if (!listingOK) { console.error('No usable listings; preserving tv.json'); process.exit(1); }
+if (!listingOK) console.warn('No usable FilGoal listings; preserve prior records and try independent source');
 const now = Date.now();
 const byId = new Map();
 for (const r of listing) if (r.kick) byId.set(r.id, r);
@@ -163,7 +166,10 @@ for (const r of byId.values()) {
   const f = fresh.get(r.id);
   const kick = r.kick; // وقت القاهرة من جدول المباريات هو الصح؛ StartAt في صفحة الماتش بييجي متأخر ساعتين
   if (kick < now - 3 * 86400000 || kick > now + 10 * 86400000) continue;
-  const merged = mergeTvObservation(r,p,f,Date.now());
+  // Do not relabel old fallback values as fresh FilGoal evidence.
+  const prior=p?{...p}:null;
+  if(prior?.complement?.provider==="winwin")for(const k of prior.complement.fields||[])if(["ch","cm","venue"].includes(k))delete prior[k];
+  const merged = mergeTvObservation(r,prior,f,Date.now());
   if (merged) out.push(merged);
 }
 // احتفظ بماتشات قديمة لسه في النافذة وما ظهرتش في الجدول
@@ -172,14 +178,26 @@ for (const p of prevMap.values()) {
   if (!p.kick || p.kick < now - 3 * 86400000 || p.kick > now + 10 * 86400000) continue;
   out.push(p);
 }
-out.sort((a, b) => a.kick - b.kick);
+const fixtures=await readTvFixtures([...out,...oldWinwin],now);
+const canonical=normalizeTvRows(out,fixtures);
+let combined=canonical.rows;
+for(const r of oldWinwin){
+ if(r.kick<now-3*86400000||r.kick>now+10*86400000)continue;
+ const f=matchTvFixture(r,fixtures);
+ if(!f)continue;
+ combined=mergeWinwinTv(combined,r,fixtures,now).rows;
+}
+const fallback=await refreshWinwinTv(combined,fixtures,{now});
+if(!listingOK&&!fallback.matched&&!canonical.changed){console.error("No fresh or newly matched observations; preserving tv.json");process.exit(1)}
+combined=fallback.rows.sort((a,b)=>a.kick-b.kick);
+console.log("TV_CANONICAL_SUMMARY",JSON.stringify({matched:canonical.matched,changed:canonical.changed,winwinChecked:fallback.checked,winwinMatched:fallback.matched,winwinFields:fallback.filled,blocked:fallback.blocked,errors:fallback.errors}));
 
 const payload = {
-  source: { name: 'FilGoal', url: SITE + '/matches', note: 'بيانات القنوات والمعلقين من FilGoal' },
+  source: { name: 'FilGoal', url: SITE + '/matches', note: 'بيانات البث من مصادر مطابقة، مع حفظ مصدر كل إثراء' },
   updatedAt: new Date().toISOString(),
-  matches: out
+  matches: combined
 };
-if (prev && JSON.stringify(prev.matches) === JSON.stringify(out)) { console.log('No TV data change'); process.exit(0); }
+if (prev && JSON.stringify(prev.matches) === JSON.stringify(combined)) { console.log('No TV data change'); process.exit(0); }
 fs.writeFileSync(OUT + '.tmp', JSON.stringify(payload, null, 0) + '\n');
 fs.renameSync(OUT + '.tmp', OUT);
-console.log('tv.json:', out.length, 'ماتش · فيهم قناة:', out.filter((m) => m.ch).length, '· فيهم معلق:', out.filter((m) => m.cm).length, '· صفحات اتقرت:', fetched);
+console.log('tv.json:', combined.length, 'ماتش · فيهم قناة:', combined.filter((m) => m.ch).length, '· فيهم معلق:', combined.filter((m) => m.cm).length, '· صفحات اتقرت:', fetched);
