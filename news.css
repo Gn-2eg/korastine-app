@@ -152,8 +152,9 @@ html[data-theme="light"] .nw-dot{box-shadow:0 0 0 3px rgba(208,43,43,.14)}
   .nw-hl{font-size:15px}
 }
 @media (min-width:900px){
-  .nw-brk-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));overflow:visible}
-  .nw-bcard{max-width:none}
+  .nw-brk{width:max-content;max-width:100%}
+  .nw-brk-rail{display:flex;flex-wrap:wrap;overflow:visible}
+  .nw-bcard{flex:0 0 240px;max-width:240px}
   .nw-list{grid-template-columns:1fr 1fr}
   .nw-art{max-width:820px;margin-inline:auto}
   .nw-a-img{max-height:420px}
