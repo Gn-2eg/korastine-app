@@ -67,6 +67,9 @@ const APP = {
 const GENERATED = {
   "default-src": ["'none'"],
   "style-src": ["'unsafe-inline'"],
+  // The archive and match pages carry their styling inline but load the site's
+  // self-hosted Cairo/Changa files, so fonts must come from our own origin only.
+  "font-src": ["'self'"],
   "img-src": ["'self'"],
   "base-uri": ["'none'"],
   "form-action": ["'none'"],
