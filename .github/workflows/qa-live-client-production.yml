@@ -1,0 +1,45 @@
+name: Live client production cadence
+on:
+  push:
+    branches: ['qa/live-worker-cadence-2026-12-05']
+    paths: ['.github/workflows/qa-live-client-production.yml']
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true});
+          try{
+            const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'Africa/Cairo'});
+            const start=Date.now(),responses=[],samples=[],pending=new Set();
+            page.on('response',r=>{
+              const u=new URL(r.url());
+              if(!u.hostname.startsWith('korastine-data-api-preview.')||!/^\/v[23]\/scoreboard\//.test(u.pathname))return;
+              const t=Date.now()-start,p=(async()=>{try{const j=await r.json();if(r.ok()&&Array.isArray(j.matches)){responses.push({at:t,comp:j.competition,observed:j.fetchedAt,stale:j.stale,cacheMs:j.cacheMs,active:j.matches.filter(m=>m.status==='live').map(m=>({id:m.id,clock:m.clock,hs:m.homeScore,as:m.awayScore}))})}}catch{}})();
+              pending.add(p);p.finally(()=>pending.delete(p));
+            });
+            const r=await page.goto('https://korastine.de5.net/',{waitUntil:'domcontentloaded',timeout:25000});assert.ok(r.ok());
+            await page.waitForTimeout(3500);
+            for(let i=0;i<9;i++){
+              const rows=await page.locator('.match-row.is-live').allTextContents();samples.push({at:Date.now()-start,rows:rows.slice(0,20)});if(i<8)await page.waitForTimeout(4000);
+            }
+            await Promise.allSettled([...pending]);
+            const groups={};for(const x of responses){(groups[x.comp]??=[]).push(x)}
+            const active=Object.entries(groups).filter(([k,v])=>v.some(x=>x.active.length));
+            console.log('CLIENT_SAMPLES',JSON.stringify(samples));
+            for(const [comp,v] of active){v.sort((a,b)=>a.at-b.at);console.log('CLIENT_ACTIVE_BOARD',JSON.stringify({comp,requests:v.length,gaps:v.slice(1).map((x,i)=>x.at-v[i].at),observations:v.map(x=>x.observed),matches:v.at(-1).active,stale:v.filter(x=>x.stale).length}))}
+            console.log('CLIENT_OBSERVATION_SUMMARY',JSON.stringify({activeBoards:active.length,liveUI:samples.some(x=>x.rows.length),totalBoardResponses:responses.length,elapsed:Date.now()-start}));
+            assert.ok(await page.locator('.match-row').count(),'No match cards loaded');
+          }finally{await browser.close()}
+          JS
