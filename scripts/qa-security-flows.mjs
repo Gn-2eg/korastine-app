@@ -76,6 +76,8 @@ function supabaseResponse(url, method) {
     return json(state.picks[0]);
   }
   if (pathname === "/rest/v1/rpc/korastine_set_display_name") return {status: 204, body: ""};
+  // Only the leaderboard branch calls this; harmless when it is not in the tree.
+  if (pathname === "/rest/v1/rpc/korastine_account_leaderboard") return json({top: [{rank: 1, name: "QA One", xp: 300, me: false}, {rank: 2, name: "QA Two", xp: 220, me: false}], me: {rank: 5, name: "George QA", xp: 120, me: true}, total: 37});
   return {status: 404, body: JSON.stringify({message: "not mocked"})};
 }
 
@@ -247,6 +249,15 @@ for (const [engineName, engine] of Object.entries(ENGINES)) {
     const text = await page2.locator("#predictRoot").innerText();
     assert(text.includes("George QA") || text.includes("QA Home"), "account prediction view did not load: " + text.slice(0, 80));
     return {chars: text.length};
+  });
+
+  await step(engineName, "leaderboard renders when present", async () => {
+    const text = await page2.locator("#predictRoot").innerText();
+    if (!/ترتيب المتصدرين/.test(text)) return {skipped: "leaderboard not in this tree"};
+    const rows = await page2.locator("#predictRoot .pd-lb-row").count();
+    assert(rows >= 1, "leaderboard heading rendered with no rows");
+    assert(/XP/.test(text), "leaderboard rows carry no XP");
+    return {rows};
   });
 
   await step(engineName, "accepted prediction is confirmed", async () => {
