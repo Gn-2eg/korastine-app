@@ -100,7 +100,7 @@ Search and filters run on the pages already loaded (the UI says so when more pag
 | `competition` | `{id,name}` \| `null` | recommended | `id` must be one of the app's competition ids (§4). `name` is the Arabic display name. |
 | `teams` | `{id,name,name_en}[]` | recommended | max 4; `name` must be the **same Arabic name used in match lists** so favourite-team matching works (§5) |
 | `image` | object \| `null` | recommended | §6 |
-| `source` | `{name,url}` | **yes in practice** | `name` ≤ 80 chars; `url` must be `https://`. Every item needs a named source: the UI shows it on the card and links out on the article page. |
+| `source` | `{name,url}` | **yes in practice** | `name` ≤ 80 chars; `url` must be `https://`. Every item needs a named source. The UI never displays the source name (George asked for it to be hidden); the article page links out to `url`. |
 | `transfer` | object \| `null` | required when `kind="transfer"` | §3.2 |
 
 Anything that fails validation is **dropped and logged to the console**, never guessed or repaired.
@@ -200,7 +200,7 @@ The site has a strict Content-Security-Policy and hotlinks nothing. Images must 
 
 - `id`, `headline`, `published_at` follow the same rules as the feed item. If a field is missing in the article file, the UI falls back to the feed item's value for `headline`, `published_at`, `competition`, `teams`, `image`, `source` and `transfer`.
 - `body` is an array of blocks, in order. Supported `type` values: `paragraph` (≤ 4000 chars), `heading` (≤ 200), `quote` (`text` + optional `attribution`), `list` (`items[]`, ≤ 30 strings). Unknown types are skipped. Plain text only — no HTML, no markdown; the UI inserts text, not markup.
-- **Copyright:** `body` is a short summary written in the site's own Arabic, not a copy of the source article. The source link is always shown («اقرأ التفاصيل على …»). Keep it to 2–5 paragraphs.
+- **Copyright:** `body` is a short summary written in the site's own Arabic, not a copy of the source article. The source link is always shown, labelled «اقرأ التفاصيل على المصدر»; the source name itself is not displayed. Keep it to 2–5 paragraphs.
 - If the article file is missing (404) the UI shows the feed item's summary plus the source link and says the full text isn't available. It does not fail silently and does not fabricate a body.
 
 ---

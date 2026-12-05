@@ -383,7 +383,6 @@
     var ml = metaLine(it);
     if (ml) body.appendChild(el("div", "nw-tags", ml));
     var foot = el("div", "nw-foot");
-    if (it.source && it.source.name) foot.appendChild(el("span", "nw-src", it.source.name));
     var time = el("time", "nw-time", fmtRel(it.pub));
     try { time.dateTime = new Date(it.pub).toISOString(); } catch (e) {}
     time.title = fmtFull(it.pub);
@@ -401,7 +400,6 @@
     body.appendChild(el("span", "nw-bdot"));
     body.appendChild(el("h3", "nw-bhl", it.headline));
     var foot = el("div", "nw-foot");
-    if (it.source && it.source.name) foot.appendChild(el("span", "nw-src", it.source.name));
     var time = el("time", "nw-time", fmtRel(it.pub));
     time.title = fmtFull(it.pub);
     foot.appendChild(time);
@@ -821,13 +819,11 @@
     }
 
     if (it.source && it.source.url) {
-      var src = el("a", "nw-btn nw-src-link", "اقرأ التفاصيل على " + it.source.name);
+      var src = el("a", "nw-btn nw-src-link", "اقرأ التفاصيل على المصدر");
       src.href = it.source.url;
       src.target = "_blank";
       src.rel = "noopener noreferrer";
       wrap.appendChild(src);
-    } else if (it.source && it.source.name) {
-      wrap.appendChild(el("p", "nw-a-src", "المصدر: " + it.source.name));
     }
     R.art.appendChild(wrap);
   }
