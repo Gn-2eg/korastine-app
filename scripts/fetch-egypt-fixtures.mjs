@@ -6,6 +6,7 @@ import {retainVerifiedMetadata} from "./complementary-enrichment.mjs";
 import {complementRegional} from "./refresh-complementary.mjs";
 import {saveVerifiedLineups} from "./complementary-lineups.mjs";
 import {readCachedMetadata} from "./cached-source-evidence.mjs";
+import {enrichRegionalVenues} from "./venue-enrichment.mjs";
 export const leagues={egy:[519,"Premier League"],egylc:[10270,"League Cup"],egycup:[9941,"Egypt Cup"],egysuper:[10314,"Super Cup"],"tur.1":[71,"Süper Lig","TUR"],uae:[538,"Pro League","UAE"],"usa.1":[130,"MLS","USA"]};
 const aliases={"National Bank":"National Bank of Egypt","Wadi Degla FC":"Wadi Degla","Al Ahly SC":"Al Ahly","Al Sharkeyah-ENPPI":"Enppi","Petrojet-Suez":"Petrojet","Abo Qir Semad":"Abu Qair Semad","Asyut Petroleum":"Asyut Petrol","Al Mokawloon Al Arab":"El Mokawloon","Tala'ea El Gaish":"El Geish","Ghazl Al Mahalla":"Ghazl El Mehalla","Al Masry SC":"AL Masry","Al Qanah":"Olympic El Qanah","Al Qanah FC":"Olympic El Qanah","ZED FC":"Masr","Modern Sport FC":"Future FC","Al Ittihad Alexandria":"Al Ittihad"};
 const str=x=>typeof x==="string"?x.trim().slice(0,120):"";
@@ -38,12 +39,12 @@ export function normalizeEgypt(raw,comp,now=Date.now()){
 }
 export async function refresh(){
  const file="egypt-fixtures.json";let prior;try{prior=JSON.parse(await fs.readFile(file,"utf8"))}catch{}
- const competitions={...prior?.competitions};const reader=createPublicReader();let success=0;const refreshed=new Set();const targets=process.env.KS_REPAIR_REGIONAL?new Set(JSON.parse(process.env.KS_REPAIR_REGIONAL)):null;
+ const competitions={...prior?.competitions};const reader=createPublicReader();let success=0;const refreshed=new Set(),leagueRows={};const targets=process.env.KS_REPAIR_REGIONAL?new Set(JSON.parse(process.env.KS_REPAIR_REGIONAL)):null;
  for(const [comp,[id,name,country="EGY"]] of Object.entries(leagues)){if(targets&&!targets.has(comp))continue;try{
- const data=normalizeEgypt(await reader.league({id,name,country}),comp);const old=prior?.competitions?.[comp];
+ const raw=await reader.league({id,name,country});const data=normalizeEgypt(raw,comp);const old=prior?.competitions?.[comp];
  if(!data.matches.length&&old?.matches?.some(m=>m.date>=Date.now()&&m.date<=Date.now()+33*86400000)&&old.season===data.season)throw Error("unexpected empty season snapshot");
  if(old?.season===data.season)assertSafeReplacement(old.matches,data.matches,{id:m=>m.sourceId,status:m=>m.status,retain:m=>m.date>=Date.now()-32*86400000&&m.date<=Date.now()+32*86400000&&(m.status!=="timeTbd"&&!(m.status==="upcoming"&&m.date<Date.now()-3*3600000)),terminal:v=>v==="ft"||v==="awarded"||v==="cancelled",active:v=>v==="upcoming"||v==="live"});
- data.matches=retainVerifiedMetadata(data.matches,old?.matches);competitions[comp]=data;refreshed.add(comp);success++;console.log("EGYPT_FIXTURES",comp,data.season,data.matches.length);
+ data.matches=retainVerifiedMetadata(data.matches,old?.matches);competitions[comp]=data;leagueRows[comp]=raw;refreshed.add(comp);success++;console.log("EGYPT_FIXTURES",comp,data.season,data.matches.length);
  }catch(e){console.log("EGYPT_SOURCE_SKIP",comp,e.message);const old=prior?.competitions?.[comp];if(old&&Array.isArray(old.matches))competitions[comp]=old}}
  if(!success)throw Error("all Egypt fixture sources failed; keep existing snapshot");
  // Only fresh snapshots may receive new observations. Complementary failure never blocks scores.
@@ -56,6 +57,11 @@ export async function refresh(){
    console.log("COMPLEMENTARY_REFRESH",JSON.stringify({observations:result.observations,filled:result.filled,review:result.review}));
   }
  }catch(e){console.log("COMPLEMENTARY_SKIP",e.message)}
+ if(!targets)try{
+  const eligible=Object.fromEntries(Object.entries(competitions).filter(([k])=>refreshed.has(k)));
+  const result=await enrichRegionalVenues(eligible,reader,{leagueRows});Object.assign(competitions,result.competitions);
+  console.log("REGIONAL_VENUE_REFRESH",JSON.stringify({checked:result.checked,filled:result.filled,refused:result.refused,results:result.results}));
+ }catch(e){console.log("REGIONAL_VENUE_SKIP",e.message)}
  await fs.writeFile(file,JSON.stringify({source:"FotMob",version:1,competitions})+"\n");
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await refresh();

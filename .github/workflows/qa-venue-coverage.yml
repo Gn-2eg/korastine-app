@@ -1,0 +1,43 @@
+name: Venue metadata acceptance
+on:
+  push:
+    branches: ['qa/venue-coverage-2026-12-06']
+    paths: ['.github/workflows/qa-venue-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Baseline and targeted regional venue requests
+        run: |
+          node --check scripts/fetch-egypt-fixtures.mjs
+          node scripts/qa-metadata-coverage.mjs
+          cp metadata-coverage-report.json metadata-before.json
+          node scripts/qa-venue-enrichment.mjs --actual
+          node scripts/qa-metadata-coverage.mjs
+      - name: Verify coverage gain and unchanged matches
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const before=JSON.parse(fs.readFileSync('metadata-before.json')),after=JSON.parse(fs.readFileSync('metadata-coverage-report.json'));
+          assert.equal(after.overall.matches,before.overall.matches);
+          for(const k of ['venue','channel','commentator'])assert.ok(after.overall.known[k]>=before.overall.known[k],k+' regression');
+          console.log('VENUE_COVERAGE_DELTA',JSON.stringify({before:before.overall,after:after.overall,nearBefore:before.near,nearAfter:after.near}));
+          assert.ok(after.overall.known.venue>before.overall.known.venue,'no visible venue gain');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: venue-coverage-evidence
+          path: |
+            metadata-before.json
+            metadata-coverage-report.json

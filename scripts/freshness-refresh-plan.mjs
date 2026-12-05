@@ -4,6 +4,7 @@ export const LEAGUES=["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","
 export const REGIONAL=["egy","egylc","egycup","egysuper","tur.1","uae","usa.1"];
 const MIN=60000,HOUR=60*MIN,DAY=24*HOUR;
 const valid=(b,rows,now)=>b&&Array.isArray(b[rows])&&Number.isFinite(b.at)&&b.at>0&&b.at<=now+120000;
+const interrupted=e=>/POSTPON|SUSPEND/i.test(e?.status?.type?.name||"");
 const pending=e=>["pre","in"].includes(e?.status?.type?.state)&&!/CANCEL|POSTPON|ABANDON|FORFEIT/i.test(e?.status?.type?.name||"");
 const recentFinal=(e,now)=>{const t=Date.parse(e?.date);return Number.isFinite(t)&&t<=now&&t>=now-8*HOUR&&e?.status?.type?.state==="post"&&e.status.type.completed===true&&!/CANCEL|POSTPON|ABANDON|FORFEIT|SUSPEND|UNVERIFIED/i.test(e.status.type.name||"")&&e.ksRetained!==true;};
 export function planFreshness({now,readBoard,regional,leagues=LEAGUES,regions=REGIONAL,forceProbe=false}){
@@ -20,8 +21,9 @@ export function planFreshness({now,readBoard,regional,leagues=LEAGUES,regions=RE
    // Today's and still-open historical boards need more lead time; future boards
    // have a six-hour consumer limit, so preserve their existing refresh cadence.
    else if(offset>=-1&&offset<=0&&now-b.at>=10*MIN&&now-b.at<20*MIN&&b.events.some(e=>recentFinal(e,now)))reason="recent_final_recheck";
-   else if(offset>=-2&&offset<=2&&now-b.at>=((offset<=0&&end>now)||b.events.some(e=>pending(e)&&Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)>now)?20:45)*MIN)reason="near_day_due";
+   else if(offset>=-2&&offset<=2&&now-b.at>=((offset<=0&&end>now)||b.events.some(e=>pending(e)&&(e.status.type.state==="in"||Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)>now))?20:45)*MIN)reason="near_day_due";
    else if(offset>2&&now-b.at>=5*HOUR)reason="future_due";
+   else if(offset>=-7&&offset<0&&b.events.some(interrupted)&&now-b.at>=HOUR)reason="interrupted_fixture_recheck";
    else if(offset< -2&&b.at<end&&now-b.at>=HOUR)reason="historical_coverage_due";
    else if(offset< -2&&b.events.some(pending)&&now-b.at>=5*HOUR)reason="historical_pending_due";
    if(reason){const key=day+"|"+league;boards.push({key,reason});seen.add(key)}
