@@ -18,7 +18,7 @@ export function cachedMetadata({curva,tv},now=Date.now()){
   for(const m of Array.isArray(tv.matches)?tv.matches:[]){
    if(!validTime(m?.fetchedAt,now,ttl)||!Number.isFinite(m.kick)||!m.lg)continue;
    if(!/^(كأس عاصمة مصر|كأس الرابطة المصرية|الدوري المصري الممتاز|الدوري المصري|كأس مصر|كأس السوبر المصري)$/.test(m.lg))continue;
-   out.push({source:"filgoal",id:String(m.id),comp:m.lg,home:m.home,away:m.away,date:m.kick,channel:m.ch,commentator:m.cm});
+   out.push({source:"filgoal",id:String(m.id),comp:m.lg,home:m.home,away:m.away,date:m.kick,channel:m.ch,commentator:m.cm,venue:m.venue});
   }
  }
  return out;
