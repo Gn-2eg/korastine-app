@@ -3,6 +3,7 @@
 // الطريقة: صفحة جدول المباريات (قناة + معاد) ثم صفحة كل ماتش قريب (قناة + معلق).
 // ما بيكتبش أي حاجة مش موجودة: لو المصدر مش ناشر قناة أو معلق، السطر ما بيتكتبش.
 import fs from 'node:fs';
+import {mergeTvObservation,sameTvIdentity} from './tv-observation.mjs';
 
 const UA = 'KorastineApp/1.0 (+https://gn-2eg.github.io/korastine-app/)';
 const SITE = 'https://www.filgoal.com';
@@ -72,11 +73,14 @@ function parseListing(html) {
   return out.filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
 }
 
+let sourceRefused = false;
 async function getText(url) {
+  if (sourceRefused) throw new Error('Source refused requests; stop this cycle');
   const r = await fetch(url, {
     headers: { 'User-Agent': UA, 'Accept-Language': 'ar,en;q=0.8', Accept: 'text/html' },
     signal: AbortSignal.timeout(25000)
   });
+  if ([401,403,429].includes(r.status)) sourceRefused=true;
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.text();
 }
@@ -105,12 +109,13 @@ const days = [-1, 0, 1, 2].map(cairoDate);
 const listing = [];
 let listingOK = 0;
 for (const d of days) {
+  if (sourceRefused) break;
   try {
     const html = await getText(SITE + '/matches?date=' + d);
     const rows = parseListing(html);
     if (!rows.some(r => Number.isFinite(r.kick))) throw new Error('No parseable fixture rows; keeping previous data');
     listingOK++;
-    for (const r of rows) listing.push(r);
+    for (const r of rows) listing.push({...r,listedAt:Date.now()});
     console.log('listing', d, rows.length);
   } catch (e) {
     console.log('listing skip', d, String(e.message || e));
@@ -128,7 +133,7 @@ const need = [];
 for (const r of byId.values()) {
   if (r.kick < now - 3 * HOUR || r.kick > now + 72 * HOUR) continue;
   const p = prevMap.get(r.id);
-  if (!p) { need.push(r); continue; }
+  if (!sameTvIdentity(r,p)) { need.push(r); continue; }
   const age = now - (p.fetchedAt || 0);
   const hasCh = !!p.ch, hasCm = !!p.cm;
   // اللي مالوش قناة بيتعاد عليه كل ٦ ساعات بس، واللي عنده قناة ومالوش معلق كل ٤ ساعات
@@ -140,9 +145,10 @@ need.sort((a, b) => a.kick - b.kick);
 let fetched = 0;
 const fresh = new Map();
 for (const r of need.slice(0, MAX_DETAIL)) {
+  if (sourceRefused) break;
   try {
     const d = await matchTv(r.id);
-    fresh.set(r.id, { ch: d.ch || r.ch || null, cm: d.cm || null, fetchedAt: Date.now(), startAt: d.startAt });
+    fresh.set(r.id, { ch: d.ch || null, cm: d.cm || null, fetchedAt: Date.now(), startAt: d.startAt });
     fetched++;
   } catch (e) {
     console.log('detail skip', r.id, String(e.message || e));
@@ -157,14 +163,8 @@ for (const r of byId.values()) {
   const f = fresh.get(r.id);
   const kick = r.kick; // وقت القاهرة من جدول المباريات هو الصح؛ StartAt في صفحة الماتش بييجي متأخر ساعتين
   if (kick < now - 3 * 86400000 || kick > now + 10 * 86400000) continue;
-  const ch = (f && f.ch) || (p && p.ch) || null;
-  const cm = (f && f.cm) || (p && p.cm) || null;
-  if (!ch && !cm && !f && !(p && (p.ch || p.cm))) continue; // ما نكتبش سطر فاضي ولا نعيد قراءة نفس الصفحة كل رن
-  out.push({
-    id: r.id, lg: r.lg, kick, home: r.home, away: r.away,
-    ch, cm, url: r.url,
-    fetchedAt: (f && f.fetchedAt) || (p && p.fetchedAt) || null
-  });
+  const merged = mergeTvObservation(r,p,f,now);
+  if (merged) out.push(merged);
 }
 // احتفظ بماتشات قديمة لسه في النافذة وما ظهرتش في الجدول
 for (const p of prevMap.values()) {
