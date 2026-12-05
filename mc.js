@@ -465,6 +465,7 @@ var KSMC = (function () {
 
     function activate(tab, focus) {
       tabs.forEach(function (x) { var on = x === tab; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; panels[x._k].hidden = !on; });
+      var extra=root.querySelector(".mc-supplement-host");if(extra)extra.hidden=tab._k!=="lineup";
       if (focus) tab.focus();
       ensure(tab._k);
     }
@@ -622,7 +623,7 @@ var KSMC = (function () {
     function supplement(){return supplementPending||(supplementPending=fetchSupplement(m))}
     function ensure(k) {
       if (painted[k]) return; painted[k] = true;
-      if (k === "lineup") { if (window.KSLineup) window.KSLineup.render(m, panels[k]); else state(panels[k], "na", "التشكيلة غير متاحة حالياً."); supplement().then(function(d){if(d&&cur===m&&panels[k].isConnected){var holder=el("div","mc-supplement-host");panels[k].parentNode.insertBefore(holder,panels[k].nextSibling);holder.hidden=panels[k].hidden;supplementalPlayers(holder,m,d,false);var observer=new MutationObserver(function(){holder.hidden=panels[k].hidden;if(!holder.isConnected)observer.disconnect()});observer.observe(panels[k],{attributes:true,attributeFilter:["hidden"]});}}); return; }
+      if (k === "lineup") { if (window.KSLineup) window.KSLineup.render(m, panels[k]); else state(panels[k], "na", "التشكيلة غير متاحة حالياً."); supplement().then(function(d){if(d&&cur===m&&panels[k].isConnected){var holder=el("div","mc-supplement-host");panels[k].parentNode.insertBefore(holder,panels[k].nextSibling);holder.hidden=panels[k].hidden;supplementalPlayers(holder,m,d,false);}}); return; }
       if(k==="h2h"){
         var box=panels[k];state(box,"load");
         function run(){state(box,"load");fetchH2H(m).then(function(r){if(cur===m&&box.isConnected)paintH2H(box,m,r)}).catch(function(){if(cur===m&&box.isConnected)state(box,"err","تعذر تحميل المواجهات السابقة.",run)})}
