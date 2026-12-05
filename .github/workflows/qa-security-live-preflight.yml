@@ -41,3 +41,17 @@ jobs:
                   print('PRODUCTION_CSP_MATCH',route)
           print('PRODUCTION_PREFLIGHT_PASS')
           PY
+  live-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify live proxy, headers, cache and framing
+        run: node scripts/qa-prod-security.mjs --expect-proxy
