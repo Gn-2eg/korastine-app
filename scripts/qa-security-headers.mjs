@@ -32,6 +32,8 @@ const failures = [], warnings = [], notes = [];
 const PAGES = {
   "index.html": "app",
   "about/index.html": "generated",
+  "privacy/index.html": "generated",
+  "terms/index.html": "generated",
   "login/index.html": "login",
   "admin/index.html": "admin"
 };
