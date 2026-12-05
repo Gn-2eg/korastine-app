@@ -510,7 +510,17 @@ body{background:var(--bg)!important;background-image:none!important}
 .pd-lb-row.me{border:1px solid var(--green)}
 .pd-rank{font-family:var(--display);color:var(--gold);font-size:18px}
 .pd-lb-name{flex:1}
-@media(max-width:900px){#predictRoot{padding-bottom:70px}}
+.pd-cta{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.pd-gate-list{margin:0 0 14px;padding:0 18px 0 0;color:var(--muted);font-size:14px;line-height:1.9}
+.pd-legacy-box{max-width:760px}
+.pd-legacy{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px}
+.pd-legacy summary{font-size:15px;font-weight:900;cursor:pointer}
+.pd-legacy-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 0}
+.pd-legacy-row{background:var(--bg2);border-radius:12px;padding:10px 12px}
+.pd-legacy-top,.pd-legacy-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pd-legacy-match{font-size:14px;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.pd-legacy-foot{margin-top:6px;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:900px){#view-predict{padding-bottom:70px}}
 
 /* ---------- الأهداف / الملخصات ---------- */
 #hlRoot{max-width:760px}
