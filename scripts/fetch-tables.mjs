@@ -2,6 +2,7 @@
 // and writes tables.json. Curva sends no CORS headers, so its tables have to be
 // prefetched here. Runs inside the existing fixtures workflow loop.
 import fs from 'node:fs';
+import {normalizeTableLogos} from './table-logo-mirror.mjs';
 
 const UA = 'KorastineApp/1.0 (+https://gn-2eg.github.io/korastine-app/)';
 const CURVA = 'https://curvaegypt.com/api/football/';
@@ -140,6 +141,7 @@ function fgScorers(html) {
 }
 
 const prev = fs.existsSync('tables.json') ? JSON.parse(fs.readFileSync('tables.json', 'utf8')) : null;
+if(prev&&normalizeTableLogos(prev)){fs.writeFileSync('tables.json',JSON.stringify(prev)+'\n');}
 if (prev && prev.updatedAt && Date.now() - Date.parse(prev.updatedAt) < FRESH_MS) {
   console.log('tables fresh, skipping');
   process.exit(0);
@@ -188,6 +190,7 @@ if (!Object.keys(out.leagues).length) {
   process.exit(0);
 }
 
+normalizeTableLogos(out);
 // متكتبش الملف لو البيانات زي ما هي (updatedAt بيتغير كل مرة فمش بنقارن بيه)
 if (prev && JSON.stringify(prev.leagues) === JSON.stringify(out.leagues)) {
   console.log('tables unchanged');
