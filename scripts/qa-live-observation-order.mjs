@@ -13,7 +13,7 @@ for(const c of L.COMPS){
  const pending=merge(goal,{minute:"83′",hs:1,goalIds:null,ksBoardAt:at+2000});assert.equal(pending.hs,2);assert.ok(pending.ksPendingCorrection);
  assert.equal(merge(pending,{minute:"84′",hs:1,goalIds:null,ksBoardAt:at+2000}).hs,2);
  assert.equal(merge(pending,{minute:"84′",hs:1,goalIds:null,ksBoardAt:at+6500}).hs,1);
- const half={...p,minute:"45+7′"};assert.equal(merge(half,{minute:"HT",ksBoardAt:at+2000}).minute,"45+7′");assert.equal(merge(half,{minute:"46′",ksBoardAt:at+2000}).minute,"46′");
+ const half={...p,minute:"45+7′"};assert.equal(merge(half,{minute:"HT",ksBoardAt:at+2000}).minute,"HT");assert.equal(merge({...half,minute:"HT"},{minute:"45+8′",ksBoardAt:at+2000}).minute,"HT");assert.equal(merge(half,{minute:"46′",ksBoardAt:at+2000}).minute,"46′");
  const end=merge(p,{status:"ft",minute:"",ksBoardAt:at+1000});assert.equal(merge(end,{status:"live",minute:"90′",ksBoardAt:at+2000}).status,"ft");
 }
 console.log("LIVE_ORDER_ALL_COMPETITIONS_PASS",JSON.stringify({competitions:L.COMPS.length,scenarios:12}));
