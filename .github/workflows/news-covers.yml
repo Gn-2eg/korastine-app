@@ -1,13 +1,23 @@
 name: news-covers
 
-# Resolve attribution-free cover images for new stories after each feed
-# refresh (feed lands at :23/:53, this follows at :08/:38). Static output in
+# Resolve attribution-free cover images for new stories. Static output in
 # assets/news-covers/; the front end overlays it at render time.
+#
+# Triggered by the news data landing on main, which is the event that actually
+# creates stories to cover: a story can only appear through a commit that
+# touches news/feed or news/articles. The schedule stays as a backstop, but the
+# pipeline no longer depends on GitHub's scheduler, which on this repo fires a
+# scheduled workflow only a few times a day instead of on its cron.
 
 on:
   schedule:
     - cron: '8,38 * * * *'
   workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'news/feed/**'
+      - 'news/articles/**'
 
 permissions:
   contents: write
@@ -40,5 +50,13 @@ jobs:
             exit 0
           fi
           git commit -m "news covers: resolve attribution-free covers for new stories"
-          git pull --rebase origin main
-          git push
+          # main moves several times an hour (data engine + news publication), so
+          # rebase and retry instead of failing the run on a lost race.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main || true
+            if git push; then exit 0; fi
+            echo "push attempt $attempt failed; retrying"
+            sleep 5
+          done
+          echo "could not publish covers after 3 attempts" >&2
+          exit 1
