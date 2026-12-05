@@ -1,0 +1,25 @@
+name: News data contract verification
+on:
+  push:
+    branches: ['qa/news-data-and-settlement-2026-12-05']
+    paths: ['scripts/news/**','.github/workflows/qa-news-data-contract.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check scripts/news/build-editorial-feed.mjs
+      - run: node scripts/news/build-editorial-feed.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-news-data
+          path: news/
+          if-no-files-found: error
