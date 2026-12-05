@@ -38,6 +38,32 @@ try{
    if(!arr.some(x=>x===u.pathname))arr.push(u.pathname);groups.set(name,arr);
   }catch{}
  }
+ // Discover actual match links in the already embedded public listing state.
+ const inventory={objects:0,matchObjects:0,links:0,shapes:[]},linked=new Set();
+ function walk(v,depth=0){
+  if(!v||typeof v!=="object"||depth>12||inventory.objects>=50000)return;
+  inventory.objects++;
+  if(!Array.isArray(v)){
+   const keys=Object.keys(v);
+   if((keys.some(k=>/team1|homeTeam/i.test(k))&&keys.some(k=>/team2|awayTeam/i.test(k)))||keys.includes("kickoffTime")){
+    inventory.matchObjects++;
+    if(inventory.shapes.length<5)inventory.shapes.push({keys:keys.slice(0,35),league:v.league?.name,leagueId:v.league?.id});
+   }
+   for(const k of ["link","url","href"]){
+    if(typeof v[k]!=="string")continue;
+    try{const u=new URL(v[k],origin),p=decodeURIComponent(u.pathname);
+     if(u.origin!==origin&&!u.search)continue;
+     if(u.origin===origin&&!u.search&&!u.hash&&p.startsWith("/كرة-قدم/مباراة/")&&p.split("/").length===4){
+      const label=v.league?.name??v.organizer?.name??"embedded-public";
+      if(!linked.has(u.pathname)){linked.add(u.pathname);const rows=groups.get(label)??[];if(!rows.includes(u.pathname))rows.push(u.pathname);groups.set(label,rows)}
+     }
+    }catch{}
+   }
+  }
+  for(const x of Object.values(v))walk(x,depth+1);
+ }
+ for(const [k,v] of Object.entries(s))if(/component-data-match-landing-section/.test(k))walk(v);
+ inventory.links=linked.size;report.embeddedInventory=inventory;console.log("WINWIN_EMBEDDED_INVENTORY",JSON.stringify(inventory));
  report.listing=[...groups].map(([league,paths])=>({league,matches:paths.length}));
  console.log("WINWIN_PUBLIC_LISTING",JSON.stringify(report.listing));
  const paths=[];for(let i=0;i<2;i++)for(const [league,arr] of groups)if(arr[i])paths.push({league,path:arr[i]});
@@ -53,6 +79,7 @@ try{
    result.id=m.id;result.leagueId=m.league?.id??null;result.status=m.status;
    result.identity={league:m.league?.name,home:m.team1?.name,away:m.team2?.name,day:m.date,clock:m.kickoffTime,stadium:m.stadium,channels:(m.matchChannels??[]).map(x=>x.name).filter(Boolean)};
    result.advertisedDetailLinks=[...new Set([...html.matchAll(/<a\b[^>]*href=["']([^"']+)["']/gi)].flatMap(a=>{try{const u=new URL(a[1].replace(/&amp;/g,"&"),origin);return u.origin===origin&&u.pathname.startsWith(path+"/")?[u.pathname]:[]}catch{return []}}))].slice(0,12);
+   result.componentShapes=Object.entries(s).filter(([k])=>/match-summary-section|subpage-navigation/.test(k)).map(([k,v])=>({key:k.includes("navigation")?"navigation":"summary",shape:Array.isArray(v)?v.slice(0,5).map(x=>({keys:Object.keys(x??{}).slice(0,25)})):Object.keys(v??{}).slice(0,35)}));
    result.stateKeys=Object.keys(s).map(k=>k.replace(/\d+/g,"#")).slice(0,35);
    result.fieldPresence=Object.fromEntries(Object.keys(m).filter(k=>/stadium|venue|referee|official|channel|comment|lineup|formation|event|stat|rating|score|kickoff/i.test(k)).map(k=>[k,!!value(m[k])]));
    result.channelFields=[...new Set((Array.isArray(m.matchChannels)?m.matchChannels:[]).flatMap(x=>Object.keys(x??{})))];
