@@ -80,8 +80,8 @@ function KSLiveStamp(m){return Math.max(Number(m.ksBoardAt)||0,Number(m.ksFastAt
 function KSClockOrder(m){
  if(m.status==="ft")return 10000000;
  var s=String(m.minute||"").trim().replace(/[’′']/g,""),d=String(m.detail||"");
- if(/^(?:HT|ا|استراحة|halftime)$/i.test(s)||/^(?:HT|Halftime|Half Time)$/i.test(d))return 450000;
- if(/^(?:BT|ET HT|AET HT)$/i.test(s))return 1050000;
+ if(/^(?:HT|ا|استراحة|halftime)$/i.test(s)||/^(?:HT|Halftime|Half Time)$/i.test(d))return 459999;
+ if(/^(?:BT|ET HT|AET HT)$/i.test(s))return 1059999;
  if(/^(?:PEN|P|PSO)$/i.test(s))return 1300000;
  var x=/^(\d{1,3})(?:\s*\+\s*(\d{1,2}))?(?::(\d{2}))?$/.exec(s);
  if(!x)return null;
