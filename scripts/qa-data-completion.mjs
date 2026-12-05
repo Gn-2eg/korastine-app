@@ -24,8 +24,8 @@ for(const e of [final,cancelled,suspended])assert.equal(reconcile(e,scheduled).r
 assert.equal(reconcile(postponed,{...scheduled,ksRetained:true}).removed.length,0);
 assert.equal(reconcile(postponed,scheduled,now,now-h).removed.length,0);
 assert.equal(reconcile(postponed,event("STATUS_SCHEDULED","pre",nextDate,"99")).removed.length,0);
-const plan=planFreshness({now,leagues:["ksa.1"],regions:[],readBoard:day=>({day,boards:{"ksa.1":{at:day==="20261204"?now-2*h:now,events:day==="20261204"?[postponed]:[]}}})});
-assert.equal(plan.boards.find(b=>b.key==="20261204|ksa.1")?.reason,"interrupted_fixture_recheck");
+const plan=planFreshness({now,leagues:["ksa.1"],regions:[],readBoard:day=>({day,boards:{"ksa.1":{at:day==="20261203"?now-2*h:now,events:day==="20261203"?[{...postponed,date:"2026-12-03T12:40Z"}]:[]}}})});
+assert.equal(plan.boards.find(b=>b.key==="20261203|ksa.1")?.reason,"interrupted_fixture_recheck");
 const url="/كرة-قدم/مباراة/نيوم-ضد-الخلود-2026-12-04";
 const m={id:3297989,link:url,league:{id:2980},team1:{id:1,name:"نيوم"},team2:{id:2,name:"الخلود"},status:"ended",team1Score:1,team2Score:3,date:"2026-12-04T00:00:00.000Z",kickoffTime:"12:40",matchChannels:[{name:"QA channel"}]};
 const html=(v)=>'<script id="ng-state">'+JSON.stringify({"api-https---www-winwin-com-api-matches-3297989-v-01":v})+'</script>';
