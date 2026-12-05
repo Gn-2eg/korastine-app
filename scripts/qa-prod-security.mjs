@@ -116,7 +116,7 @@ async function main() {
     const page = await browser.newPage();
     const blocked = [];
     const delivered = [];
-    page.on("requestfailed", r => { if (/BLOCKED_BY_RESPONSE|frame-ancestors|X-Frame/i.test(r.failure()?.errorText || "")) blocked.push(r.url()); });
+    page.on("requestfailed", r => { if (r.isNavigationRequest() && r.url() === BASE + "/" && /BLOCKED_BY_RESPONSE|frame-ancestors|X-Frame/i.test(r.failure()?.errorText || "")) blocked.push(r.url()); });
     page.on("response", r => { if (r.url().startsWith(BASE) && r.status() === 200) delivered.push(r.url()); });
     await page.setContent('<style>iframe{width:800px;height:600px}</style><iframe id="f" src="' + BASE + '/"></iframe>');
     await page.waitForTimeout(3500);
@@ -126,7 +126,8 @@ async function main() {
     const header = (await head(BASE + "/")).headers;
     const refuses = /frame-ancestors 'none'/i.test(header.get("content-security-policy") || "") || /DENY/i.test(header.get("x-frame-options") || "");
     if (expectProxy) {
-      check("page cannot be framed", refuses ? !framed || blocked.length > 0 : !framed, "headerRefuses=" + refuses + " framed=" + framed + " blockedRequests=" + blocked.length);
+      // Require explicit browser evidence for the target navigation, not just a missing response.
+      check("page cannot be framed", refuses && blocked.length > 0, "headerRefuses=" + refuses + " blockedRequests=" + blocked.length + " delivered=" + delivered.length);
     } else {
       note("framing check (before activation)", "headerRefuses=" + refuses + " framed=" + framed + " — expected to be frameable until the proxy sends the header");
     }
