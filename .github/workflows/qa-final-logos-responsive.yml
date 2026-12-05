@@ -1,0 +1,38 @@
+name: Final logos and responsive review
+on:
+  push:
+    branches: ['qa/final-logos-responsive-2026-12-06']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify approved logos and favorites
+        run: |
+          node scripts/qa-approved-logos.mjs
+          node scripts/qa-favorite-logos.mjs
+      - name: Install browsers
+        if: always()
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Review public screens in both themes
+        if: always()
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 > /tmp/qa-server.log 2>&1 &
+          node scripts/qa-final-logos-responsive.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-logo-responsive-report
+          path: qa-final-results/
+          if-no-files-found: warn
