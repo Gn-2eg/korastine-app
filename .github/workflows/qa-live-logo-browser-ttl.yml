@@ -1,0 +1,49 @@
+name: Live logo browser TTL verification
+on:
+  push:
+    branches: ['qa/immutable-logo-browser-ttl-2026-12-05']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate the real Cloudflare responses
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='https://korastine.de5.net';
+          const get=async path=>{
+            const r=await fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(15000)});
+            const v={path,status:r.status,cache:r.headers.get('cache-control')||'',edge:r.headers.get('cf-cache-status')||'',type:r.headers.get('content-type')||'',hsts:r.headers.get('strict-transport-security')||''};
+            await r.body?.cancel();
+            console.log(JSON.stringify(v));return v;
+          };
+          for(const path of ['/logos/mirror/003e2c588dcda919354d3543.png','/logos/thumb-v2/003e2c588dcda919354d3543.webp']){
+            let hit=false;
+            for(let i=0;i<3;i++){
+              const v=await get(path);
+              assert.equal(v.status,200,path);assert.match(v.type,/^image\//i);
+              assert.match(v.cache,/max-age=31536000/);assert.match(v.cache,/immutable/);
+              if(v.edge==='HIT')hit=true;
+            }
+            assert.ok(hit,'edge HIT missing '+path);
+          }
+          for(const path of ['/logos/mirror/ffffffffffffffffffffffff.png','/logos/thumb-v2/ffffffffffffffffffffffff.webp']){
+            const v=await get(path);assert.equal(v.status,404,path);
+            assert.doesNotMatch(v.cache,/max-age=31536000|immutable/);
+          }
+          for(const path of ['/','/login/','/admin/','/about/','/privacy/','/terms/','/sw.js','/app.js?v=239','/app.css','/egypt-fixtures.json','/logos/mirror-index.json']){
+            const v=await get(path);assert.equal(v.status,200,path);
+            assert.match(v.cache,/no-cache/);assert.doesNotMatch(v.cache,/max-age=31536000|immutable/);
+            assert.ok(['BYPASS','DYNAMIC'].includes(v.edge),path);
+            assert.equal(v.hsts,'max-age=300',path);
+          }
+          const v=await get('/app-512.png');assert.equal(v.status,200);
+          assert.doesNotMatch(v.cache,/max-age=31536000|immutable/);
+          console.log('LIVE_LOGO_BROWSER_TTL_PASS');
+          JS

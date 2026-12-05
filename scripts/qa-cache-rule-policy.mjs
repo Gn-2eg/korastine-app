@@ -6,4 +6,14 @@ assert.equal(matchingRules(spec,new URL("https://unrelated.example/app-512.png")
 for(const path of execFileSync("git",["ls-files","logos/mirror","logos/thumb-v2"],{encoding:"utf8"}).trim().split("\n").filter(Boolean)){assert.match(path,/^logos\/(?:mirror\/[a-f0-9]{24}\.(png|jpg|webp)|thumb-v2\/[a-f0-9]{24}\.webp)$/);const r=matchingRules(spec,new URL(path,"https://korastine.de5.net"));assert.equal(r.length,1);assert.equal(r[0].name,"Immutable logo assets")}
 for(const p of ["/login","/login/","/admin","/admin/"]){const r=headers.rules.filter(x=>evaluate(x.expression,{path:p}));assert.equal(r.filter(x=>x.headers["content-security-policy"]).length,1);assert.equal(r.filter(x=>x.headers["referrer-policy"]).at(-1).headers["referrer-policy"],"no-referrer")}
 assert.ok(headers.rules.every(r=>!("cross-origin-opener-policy" in r.headers)&&!("cross-origin-resource-policy" in r.headers)));
+const browserRule=headers.rules.find(r=>r.name==="Immutable successful logo browser cache");
+assert.ok(browserRule);
+for(const path of ["/logos/mirror/003e2c588dcda919354d3543.png","/logos/thumb-v2/003e2c588dcda919354d3543.webp"]){
+ assert.equal(evaluate(browserRule.expression,{path,responseCode:200,mediaType:"image/webp"}),true);
+ for(const responseCode of [301,304,404,500,526])assert.equal(evaluate(browserRule.expression,{path,responseCode}),false);
+ assert.equal(evaluate(browserRule.expression,{path,responseCode:200,mediaType:"text/html"}),false);
+ assert.equal(evaluate(browserRule.expression,{path,host:"unrelated.example"}),false);
+}
+for(const path of ["/","/app-512.png","/app.js","/app.css","/egypt-fixtures.json","/logos/mirror-index.json","/logos/mirror/file.json"])assert.equal(evaluate(browserRule.expression,{path}),false);
+assert.equal(browserRule.headers["cache-control"],"public, max-age=31536000, immutable");
 console.log("CACHE_RULE_EXPRESSION_POLICY_PASS");
