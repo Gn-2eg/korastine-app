@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "live-v3-client-2026-12-05-summaries-v1";
+const CACHE = PREFIX + "live-v3-client-2026-12-05-notifications-v1";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -11,9 +11,9 @@ const SHELL = [
   "./tab-loader.js?v=1",
   "./app.css?v=193",
   "./fonts.css?v=1",
-  "./ks-extra.css?v=1",
+  "./ks-extra.css?v=2",
   "./ks-offline.js?v=1",
-  "./ks-prefs.js?v=1",
+  "./ks-prefs.js?v=2",
   "./offline.html",
   "./news.css?v=2",
   "./live.js?v=195",
@@ -21,7 +21,7 @@ const SHELL = [
   "./highlights.js?v=127",
   "./lockers.js?v=99",
   "./news.js?v=4",
-  "./app.js?v=244",
+  "./app.js?v=245",
   "./mc.css?v=10",
   "./mc.js?v=18",
   "./manifest.webmanifest",
@@ -88,6 +88,15 @@ async function fromNetwork(request, cache, useFallback) {
     return (useFallback && await cache.match(request)) || Response.error();
   }
 }
+
+/* لمس إشعار هدف: يفتح الصفحة المفتوحة أو يفتح الموقع */
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow("./");
+  }));
+});
 
 self.addEventListener("fetch", event => {
   const request = event.request;

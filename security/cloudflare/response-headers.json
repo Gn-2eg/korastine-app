@@ -16,7 +16,7 @@
       "name": "Security headers",
       "expression": "http.host eq \"korastine.de5.net\"",
       "headers": {
-        "strict-transport-security": "max-age=300",
+        "strict-transport-security": "max-age=86400",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
         "referrer-policy": "strict-origin-when-cross-origin",
@@ -125,8 +125,8 @@
   ],
   "hsts": {
     "mode": "staged",
-    "current_stage": 1,
-    "header_value": "max-age=300",
+    "current_stage": 2,
+    "header_value": "max-age=86400",
     "rule": "the strict-transport-security value inside rule 1 (Security headers)",
     "stages": [
       {

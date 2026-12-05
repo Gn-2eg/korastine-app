@@ -235,6 +235,8 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
   document.addEventListener("keydown",unlockAudio);
   function beep(){
     var P=window.KSPREFS;if(P&&(!P.sound()||!P.goals()))return;
+    /* النغمة الافتراضية (classic) والصوت العادي بيكملوا في الكود الأصلي تحت من غير أي تغيير */
+    if(P&&P.play&&(P.tone()!=="classic"||P.vol()!=="normal")){try{if(audio&&audio.state==="running")P.play(audio)}catch(e){}return}
     try{if(!audio||audio.state!=="running")return;var o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=680;g.gain.value=.07;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.3);o.onended=function(){try{o.disconnect();g.disconnect()}catch(e){}}}catch(e){}
   }
   function goal(row,side){
@@ -249,9 +251,10 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
     clearTimeout(row._ksGoalTimer);
     row._ksGoalTimer=setTimeout(function(){row.classList.remove("ks-goal-h","ks-goal-a");if(g.parentNode)g.parentNode.removeChild(g);row._ksGoalTimer=null},4200);
   }
-  function notify(txt){
+  function notify(txt,tag){
     var P=window.KSPREFS;if(P&&!P.goals())return;
     if(!("Notification" in window)||Notification.permission!=="granted")return;
+    if(P&&P.show){P.show(txt,tag);return}
     try{new Notification("كورهسطين",{body:txt})}catch(e){}
   }
   function check(matches,keyOf){
@@ -281,11 +284,11 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
       prev[key]={h:Math.max(p.h,m.hs),a:Math.max(p.a,m.as),actualH:m.hs,actualA:m.as,ids:ids,seen:seen,st:st,date:m.date};
       if(document.hidden||!(st==="live"||(st==="ft"&&p.st==="live")))return;
       var row=visible[key],side=upH?"h":"a",k=m.home+"|"+m.away,al=alerts[k]||(window.KSPREFS&&window.KSPREFS.teamAlert(m.home,m.away));
-      if(removed&&al)notify("تم تعديل النتيجة: "+m.home+" "+m.hs+" - "+m.as+" "+m.away);
+      if(removed&&al)notify("تم تعديل النتيجة: "+m.home+" "+m.hs+" - "+m.as+" "+m.away,"ks-"+key);
       if(!(upH||upA))return;
       if(row)goal(row,side);
       else if(al)beep();
-      if(al)notify(side==="h"?m.home+" "+m.hs+" - "+m.as+" "+m.away:m.away+" "+m.as+" - "+m.hs+" "+m.home);
+      if(al)notify(side==="h"?m.home+" "+m.hs+" - "+m.as+" "+m.away:m.away+" "+m.as+" - "+m.hs+" "+m.home,"ks-"+key);
     });
     var cutoff=Date.now()-14*86400000;
     Object.keys(prev).forEach(function(k){if(prev[k].date<cutoff)delete prev[k];});

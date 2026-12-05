@@ -29,3 +29,8 @@ html[data-theme="light"] .ks-offline-t b,html[data-theme="light"] .ksn-title,htm
 html[data-theme="light"] .ks-offline-btn,html[data-theme="light"] .ks-update-btn,html[data-theme="light"] .ksn-btn{color:#805b18;border-color:#805b18}
 @media (prefers-reduced-motion:reduce){.ksn-switch i{transition:none}}
 @media (min-width:900px){.ks-offline{inset-inline:auto 24px;bottom:24px;margin:0}.ks-update{inset-inline:auto 24px;bottom:24px;margin:0}}
+.ksn-segrow{align-items:flex-start;flex-wrap:wrap}
+.ksn-seg{display:flex;gap:6px;flex-wrap:wrap}
+.ksn-seg .ksn-btn{min-height:36px;padding:0 12px}
+.ksn-btn.on{background:rgba(243,196,85,.25);border-color:var(--gold);color:var(--gold)}
+.ksn-btn:disabled{opacity:.5;cursor:default}
