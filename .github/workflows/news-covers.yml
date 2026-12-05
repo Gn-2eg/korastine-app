@@ -42,6 +42,30 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core
       - name: resolve covers
         run: python3 scripts/build-news-covers.py
+      - name: drop timestamp-only manifest churn
+        # The resolver stamps generated_at on every run. When no story was
+        # added or re-resolved that stamp is the only diff, and committing it
+        # would add a noise commit on every run, so restore the previous stamp.
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess
+          path = 'assets/news-covers/manifest.json'
+          new_raw = open(path).read()
+          try:
+              old_raw = subprocess.check_output(['git', 'show', 'HEAD:' + path]).decode()
+          except subprocess.CalledProcessError:
+              print('first manifest; keeping it')
+              raise SystemExit(0)
+          if json.loads(old_raw).get('items') != json.loads(new_raw).get('items'):
+              print('story items changed; keeping the new manifest')
+              raise SystemExit(0)
+          m = re.search(r'"generated_at":\s*"([^"]+)"', old_raw)
+          if not m:
+              raise SystemExit(0)
+          restored = re.sub(r'("generated_at":\s*")[^"]+(")', r'\g<1>' + m.group(1) + r'\g<2>', new_raw, count=1)
+          open(path, 'w').write(restored)
+          print('items unchanged; previous generated_at restored')
+          PY
       - name: commit new covers
         run: |
           git config user.name korastine-bot
