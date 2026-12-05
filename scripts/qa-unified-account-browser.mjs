@@ -19,7 +19,7 @@ try{for(const [engine,name,opts] of [[chromium,"chromium",{}],[webkit,"webkit",d
  if(u.pathname.endsWith("/guardian/incidents"))return send(200,{rows:[{incident_id:"KS-QA-EXAMPLE",message:"QA only",severity:"warning",status:"open",occurrences:1}]});
  return send(501,{error:"not connected"});
  });
- const root="http://127.0.0.1:8767";await p.goto(root+"/login/");await p.locator('input[type=email]').fill("qa@example.invalid");await p.locator('input[type=password]').fill("synthetic");await p.locator('button[type=submit]').click();await p.getByText("QA account",{exact:true}).waitFor();assert.equal(await p.getByRole("link",{name:"لوحة الإدارة",exact:true}).count(),0);
+ const root="http://127.0.0.1:8767";await p.goto(root+"/login/");await p.locator('input[type=email]').fill("qa@example.invalid");await p.locator('button[type=submit]').click();await p.locator('input[type=password]').fill("synthetic");await p.locator('button[type=submit]').click();await p.getByText("QA account",{exact:true}).waitFor();assert.equal(await p.getByRole("link",{name:"لوحة الإدارة",exact:true}).count(),0);
  await p.goto(root+"/admin/#/guardian360");await p.locator('input[type=email]').waitFor();assert.equal(reads,0);
  role="admin";await p.goto(root+"/login/");await p.getByRole("link",{name:"لوحة الإدارة",exact:true}).waitFor();await p.getByRole("link",{name:"لوحة الإدارة",exact:true}).click();await p.getByText("KS-QA-EXAMPLE",{exact:true}).waitFor();assert.equal(reads,3);
  await p.getByText("إنهاء جلسة الإدارة",{exact:true}).click();await p.locator('input[type=email]').waitFor();await p.goto(root+"/login/");await p.locator('input[type=email]').waitFor();

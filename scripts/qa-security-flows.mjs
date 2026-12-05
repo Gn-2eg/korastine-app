@@ -234,6 +234,7 @@ for (const [engineName, engine] of Object.entries(ENGINES)) {
 
   await step(engineName, "sign in renders the account", async () => {
     await page2.locator("input[type=email]").fill("qa@example.invalid");
+    await page2.locator("button[type=submit]").click(); // ticket flow asks for the email first
     await page2.locator("input[type=password]").fill("qa-password-123");
     await page2.locator("button[type=submit]").click();
     await page2.waitForTimeout(2500);
