@@ -18,7 +18,12 @@ async function parseArticle(html,url){const m=meta(html),rows=structured(html),a
  const section=[a.articleSection,m["article:section"],m["og:description"]].flat().filter(x=>typeof x==="string").join(" ");
 
  const description=clean(a.description||m["og:description"]||"");
- const transfer=transferFromArticle(headline,description,a);
+ // Only the article's own structured body or first article paragraphs, never the whole page.
+ const ownBody=typeof a.articleBody==="string"?clean(a.articleBody).slice(0,1200):"";
+ const articleRegion=html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1]||"";
+ const firstParagraphs=[...articleRegion.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].slice(0,3).map(x=>clean(x[1].replace(/<[^>]*>/g," "))).join(" ").slice(0,1000);
+ const transferEvidence=[description,ownBody||firstParagraphs].filter(Boolean).join(" ");
+ const transfer=transferFromArticle(headline,transferEvidence,a);
  if(isTransferTopic(headline)&&!transfer){console.log("TRANSFER_REVIEW_REQUIRED",headline.slice(0,130));return null;}
  if(!transfer&&!decodeURIComponent(new URL(url).pathname).startsWith("/كرة-قدم/")&&!/كرة القدم|الدوري|دوري أبطال|كأس العالم|كرة قدم/.test(section+" "+headline))return null;
  if(m["og:url"]&&identity(m["og:url"])!==identity(url))return null;
