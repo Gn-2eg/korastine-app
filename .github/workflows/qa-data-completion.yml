@@ -2,7 +2,7 @@ name: Data completion acceptance
 on:
   push:
     branches: ['qa/data-completion-2026-12-06']
-    paths: ['.github/workflows/qa-data-completion.yml']
+    paths: ['.github/workflows/qa-data-completion.yml','scripts/qa-data-completion.mjs','scripts/board-observations.mjs','scripts/reconcile-scoreboards.mjs','scripts/freshness-refresh-plan.mjs','scripts/winwin-enrichment.mjs']
   workflow_dispatch:
 permissions:
   contents: read
