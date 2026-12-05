@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {transferFromArticle,isTransferTopic} from "./transfer-classification.mjs";
+let t=transferFromArticle("تقارير عن انتقال إندريك إلى باريس سان جيرمان","لاعب ريال مدريد قد ينتقل على سبيل الإعارة",{});
+assert.equal(t.status,"rumour");assert.equal(t.player.name,"إندريك");assert.equal(t.from_team.name,"ريال مدريد");assert.equal(t.to_team.name,"باريس سان جيرمان");assert.equal(t.type,"loan");
+assert.equal(transferFromArticle("رسميا انتقال إندريك إلى باريس سان جيرمان","إعلان إعلامي عن انتقال اللاعب",{}),null);
+assert.equal(transferFromArticle("انتقال الكرة إلى منطقة الجزاء","",{}),null);
+assert.equal(transferFromArticle("مفاوضات انتقال محمد صلاح وعمر مرموش","",{}),null);
+assert.equal(transferFromArticle("تمديد عقد محمد صلاح","انتقالات",{}),null);
+assert.equal(transferFromArticle("تقارير انتقال لاعب مجهول","",{}),null);
+assert.equal(isTransferTopic("سوق الانتقالات"),true);
+console.log("TRANSFER_CLASSIFICATION_PASS");
