@@ -22,9 +22,16 @@ EXTRA=[
 ("europe-saturday-fixtures-20261205","Chelsea_1_Liverpool_0_(41947684632).jpg","@cfcunofficial (Chelsea Debs) London","by-sa/2.0","مواجهة تشيلسي وليفربول في 6 مايو 2018 — صورة أرشيفية","fb71594bf88aead9ee0da5024ef4b8418bf9dceb"),
 ("zamalek-mca-coach-20261205","Zamalek_SC_fans_Tifo_against_CR_Belouizdad,_Cairo_Stadium,_Confederation_Cup_01.jpg","Hassan Hamdy wahidy","by-sa/4.0","جماهير الزمالك أمام شباب بلوزداد في أبريل 2026 — صورة أرشيفية",None)
 ]
+EXTRA.extend([
+("ww-52ee88c3dcae441e135404c5","Diaz_Milan_2022.jpg","Saggittarius A","by-sa/4.0","إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",None),
+("ww-f23968a1ae144031dfa19aa1","Essam_El-Hadary_in_World_Cup_2018.jpg","Анна Нэсси","by-sa/3.0","عصام الحضري في كأس العالم 2018 — صورة أرشيفية",None),
+("ww-35b47ba55dd07e7f2a41ddbe","Ittihad_stadium,_Saudi_Arabia,_Jeddah.jpg","Alen Marošević","by-sa/4.0","صورة أرشيفية من ملعب الاتحاد في جدة، فبراير 2018",None)
+])
 SPECS.extend((aid,title,commons_original(title),author,license,caption,sha) for aid,title,author,license,caption,sha in EXTRA)
 # Reviewed subjects only; match explicit names, never a guessed image search.
 SUBJECTS={
+ "إبراهيم دياز":"ww-52ee88c3dcae441e135404c5",
+ "عصام الحضري":"ww-f23968a1ae144031dfa19aa1",
  "حسام حسن":"ww-1ea4f624d5a3555fd979a1c4",
  "دايو أوباميكانو":"upamecano-transfer-reports-20261204",
  "عمر مرموش":"ww-d382c01a5d3e39f6df430b56",
@@ -55,7 +62,8 @@ def render(im,sz,limit):
     raise ValueError("Photo size limit")
 credits_path=out/"photo-credits.json"
 credits=read(credits_path) if credits_path.exists() else {}
-pages=[(p,read(p)) for p in sorted((root/"feed").glob("page-*.json"))]
+first=read(root/"feed/page-1.json")
+pages=[(root/f"feed/page-{n}.json",read(root/f"feed/page-{n}.json")) for n in range(1,first["total_pages"]+1)]
 count=0
 spec_by_id={spec[0]:spec for spec in SPECS}
 known_ids=set(spec_by_id)
