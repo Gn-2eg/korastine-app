@@ -19,7 +19,7 @@ t("credit span is no longer rendered", !/nw-a-credit", " · "/.test(js));
 t("error fallback removes the archive line with the image", /querySelector\("\.nw-arch"\)/.test(js));
 t("source-link fallback summary is reworded", /التفاصيل الكاملة متاحة عبر رابط الخبر/.test(js));
 t("archive line styled small and muted", /\.nw-arch\{[^}]*font-size:9px/.test(css));
-t("news.js and news.css versions bumped together", /news\.js\?v=6/.test(idx) && /news\.js\?v=6/.test(sw) && /news\.css\?v=3/.test(idx) && /news\.css\?v=3/.test(sw));
+t("news.js and news.css versions bumped together", /news\.js\?v=7/.test(idx) && /news\.js\?v=7/.test(sw) && /news\.css\?v=4/.test(idx) && /news\.css\?v=4/.test(sw));
 
 if (fail) { console.error("news card: " + fail + " failed"); process.exit(1); }
 console.log("news card: all passed");

@@ -68,6 +68,38 @@
     var c = im && im.credit;
     return !!(c && SAFE_CREDIT.test(c));
   }
+  // صورة أرشيفية belongs under a real archival photo only. Our own editorial
+  // graphics are artwork, not archive images, so they carry no caption.
+  function isArchivePhoto(it) {
+    if (it.ksTier === 1) return true;
+    var c = (it.image && it.image.credit) || "";
+    return /public[\s-]?domain|CC0/i.test(c);
+  }
+  // Publish-time cover resolver (scripts/build-news-covers.py) overlays one
+  // attribution-free image per story. Static manifest, fetched once.
+  var coversPromise = null;
+  function covers() {
+    if (!coversPromise) {
+      coversPromise = fetch("assets/news-covers/manifest.json").then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function (m) {
+        return m && m.items && typeof m.items === "object" ? m.items : {};
+      }).catch(function () { return {}; });
+    }
+    return coversPromise;
+  }
+  function applyCover(cv, item) {
+    var c = cv && cv[item.id];
+    if (!c || !c.thumb) return;
+    item.image = {
+      thumb: c.thumb,
+      hero: c.hero || c.thumb,
+      caption: "",
+      credit: c.tier === 1 ? "Public domain · Wikimedia Commons" : "KORASTINE — رسم تحريري"
+    };
+    item.ksTier = c.tier === 1 ? 1 : 2;
+  }
   function rawName(v, max) {
     return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "";
   }
@@ -274,7 +306,8 @@
     S.err = "";
     paintList();
     paintMore();
-    feedPromise = fetchJSON(FEED_BASE + n + ".json").then(function (j) {
+    feedPromise = Promise.all([fetchJSON(FEED_BASE + n + ".json"), covers()]).then(function (res) {
+      var j = res[0], cv = res[1];
       var raw = j && Array.isArray(j.items) ? j.items : Array.isArray(j) ? j : null;
       if (!raw) throw new Error("shape");
       var dropped = 0;
@@ -282,6 +315,7 @@
         var item = cleanItem(r);
         if (!item) { dropped++; return; }
         if (S.seen[item.id]) return;
+        applyCover(cv, item);
         S.seen[item.id] = 1;
         S.items.push(item);
       });
@@ -371,7 +405,7 @@
         box.appendChild(svgIcon("i-ball", "nw-noimg-i"));
       });
       box.appendChild(img);
-      box.appendChild(el("span", "nw-arch", "صورة أرشيفية"));
+      if (isArchivePhoto(it)) box.appendChild(el("span", "nw-arch", "صورة أرشيفية"));
     } else {
       box.classList.add("nw-noimg");
       box.appendChild(svgIcon("i-ball", "nw-noimg-i"));
@@ -805,7 +839,7 @@
       img.alt = "";
       img.decoding = "async";
       fig.appendChild(img);
-      fig.appendChild(el("figcaption", "nw-arch", "صورة أرشيفية"));
+      if (isArchivePhoto(it)) fig.appendChild(el("figcaption", "nw-arch", "صورة أرشيفية"));
       wrap.appendChild(fig);
     }
     var h1 = el("h1", "nw-a-hl", it.headline);
@@ -854,8 +888,9 @@
     if (!R.artTitleSaved) { R.artTitleSaved = document.title; }
     paintArticle("loading");
     var gen = ++S.gen;
-    fetchJSON(ART_BASE + encodeURIComponent(id) + ".json").then(function (j) {
+    Promise.all([fetchJSON(ART_BASE + encodeURIComponent(id) + ".json"), covers()]).then(function (res) {
       if (gen !== S.gen) return;
+      var j = res[0], cv = res[1];
       var raw = Object.assign({}, j || {});
       raw.id = id;
       if (!raw.published_at && fallback) raw.published_at = new Date(fallback.pub).toISOString();
@@ -879,6 +914,7 @@
       }
       var base = cleanItem(raw);
       if (!base) throw new Error("shape");
+      applyCover(cv, base);
       base.subhead = txt(j && j.subhead, 240);
       base.body = j && j.body;
       paintArticle("ok", base, fallback);
