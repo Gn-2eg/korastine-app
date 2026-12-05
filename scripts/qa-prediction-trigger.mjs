@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {permitted} from "./prediction-trigger.mjs";
+const repo="Gn-2eg/korastine-app",ref="refs/heads/main",r={full_name:repo,id:1474007864},run={name:"KORASTINE targeted freshness fallback",path:".github/workflows/freshness-fallback.yml",status:"completed",conclusion:"success",head_branch:"main",repository:r,head_repository:r,event:"push"};
+const check=(v)=>permitted("workflow_run",{workflow_run:v},repo,ref);
+assert.equal(check(run),true);
+assert.equal(check({...run,name:"Refresh same-origin scoreboards",path:".github/workflows/scoreboards.yml",event:"schedule"}),true);
+assert.equal(check({...run,name:"Regional season fixtures",path:".github/workflows/egypt-season-fixtures.yml",event:"schedule"}),true);
+for(const v of [{...run,head_branch:"qa"},{...run,conclusion:"failure"},{...run,event:"pull_request"},{...run,head_repository:{...r,id:99}},{...run,repository:{...r,full_name:"elsewhere/fork"}},{...run,path:".github/workflows/other.yml"},{...run,name:"untrusted"},{...run,status:"in_progress"},null])assert.equal(check(v),false);
+for(const ev of ["schedule","workflow_dispatch","push"])assert.equal(permitted(ev,{},repo,ref),true);
+assert.equal(permitted("workflow_run",{workflow_run:run},repo,"refs/heads/qa"),false);
+assert.equal(permitted("pull_request",{},repo,ref),false);
+console.log("PREDICTION_REFRESH_TRIGGER_PASS");

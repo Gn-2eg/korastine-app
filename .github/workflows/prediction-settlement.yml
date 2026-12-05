@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['KORASTINE targeted freshness fallback','Refresh same-origin scoreboards','Regional season fixtures']
+    types: [completed]
+    branches: ['main']
 permissions:
   contents: read
 concurrency:
@@ -13,7 +17,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -27,6 +36,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node scripts/prediction-trigger.mjs
+      - run: node scripts/qa-prediction-trigger.mjs
       - run: node scripts/qa-prediction-catalog.mjs
       - run: node scripts/prediction-catalog.mjs
       - run: node scripts/prediction-catalog-store.mjs
