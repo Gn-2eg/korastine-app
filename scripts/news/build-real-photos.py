@@ -8,6 +8,9 @@ SPECS=[
  ("ww-d382c01a5d3e39f6df430b56","Omar_Marmoush_in_2023.jpg","https://upload.wikimedia.org/wikipedia/commons/4/41/Omar_Marmoush_in_2023.jpg","Biso","by/4.0","عمر مرموش عام 2023 — صورة أرشيفية","4d22f910b36475b346080e41cfb53ce9af61bb33"),
  ("zamalek-said-role-20261205","Abdallah_Said.jpg","https://upload.wikimedia.org/wikipedia/commons/d/da/Abdallah_Said.jpg","Кирилл Венедиктов","by-sa/3.0","عبد الله السعيد مع منتخب مصر عام 2018 — صورة أرشيفية","532bfeee40de29760f8957a0b7b8c21d08f50f96"),
  ("stuttgart-el-khannouss-role-20261205","Bilal_El_Khannouss_against_Paraguay.jpg","https://upload.wikimedia.org/wikipedia/commons/8/82/Bilal_El_Khannouss_against_Paraguay.jpg","Abdelali Bentarki","by/4.0","بلال الخنوس مع منتخب المغرب في مارس 2026 — صورة أرشيفية","7c65d387472e613977e1124447317b80f3bd34ca")
+,
+ ("ww-e193101b18d7cfd4c5d5f104","Endrick-Palmeiras-Liverpool-abr24-2.jpg","https://upload.wikimedia.org/wikipedia/commons/0/0d/Endrick-Palmeiras-Liverpool-abr24-2.jpg","NullReason / Sepguilherme","by-sa/4.0","إندريك مع بالميراس في أبريل 2024 — صورة أرشيفية",None),
+ ("ww-837c5826f0640309599e16a1","MCI_VS_FER_2024_(Anis_Hadj_Moussa).jpg","https://upload.wikimedia.org/wikipedia/commons/5/57/MCI_VS_FER_2024_%28Anis_Hadj_Moussa%29.jpg","Hainotdeptrai","cc0","أنيس حاج موسى في مباراة سابقة عام 2024 — صورة أرشيفية",None)
 ]
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -37,7 +40,7 @@ for aid,title,url,author,license,caption,expected in SPECS:
     hits=[(p,d,i) for p,d in pages for i in d["items"] if i["id"]==aid]
     if not hits:continue
     p,d,item=hits[0];thumb=out/f"{aid}-photo-480.webp";hero=out/f"{aid}-photo-960.webp"
-    license_url="https://creativecommons.org/licenses/"+license+"/"
+    license_url="https://creativecommons.org/publicdomain/zero/1.0/" if license=="cc0" else "https://creativecommons.org/licenses/"+license+"/"
     try:
         if not (thumb.exists() and hero.exists() and aid in credits):
             raw=download(url,expected)
@@ -49,7 +52,7 @@ for aid,title,url,author,license,caption,expected in SPECS:
             credits[aid]={"author":author,"license":license_url,"original":"https://commons.wikimedia.org/wiki/File:"+title,"modification":"Resized, letterboxed and converted to WebP","sha1":hashlib.sha1(raw).hexdigest()}
         for f,sz,limit in [(thumb,(480,270),60000),(hero,(960,540),160000)]:
             with Image.open(f) as im:assert im.size==sz and im.format=="WEBP" and f.stat().st_size<=limit
-        credit=f"{author} · CC {license.upper()} · {license_url} · resized"
+        credit=f"{author} · "+("CC0" if license=="cc0" else "CC "+license.upper())+f" · {license_url} · resized"
         assert len(credit)<=120
         image={"thumb":str(thumb),"hero":str(hero),"width":480,"height":270,"caption":caption,"credit":credit}
         article=root/"articles"/(aid+".json");a=read(article);assert a["id"]==aid
