@@ -4,7 +4,7 @@ on:
     branches: ['main','qa/freshness-fallback-2026-12-04']
     paths: ['.github/workflows/freshness-fallback.yml','scripts/freshness-refresh-plan.mjs','scripts/qa-freshness-refresh-plan.mjs','live.js']
   schedule:
-    - cron: '23,53 * * * *'
+    - cron: '8,28,48 * * * *'
   workflow_dispatch:
   workflow_run:
     workflows: ['KORASTINE Data Guardian','KORASTINE Guardian safe recovery']
