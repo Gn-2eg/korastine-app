@@ -1,0 +1,31 @@
+name: Discover fresh public news for editorial verification
+on:
+  schedule:
+    - cron: '13 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['qa/news-discovery-and-live-goal-2026-12-05']
+    paths: ['.github/workflows/news-discovery.yml']
+permissions:
+  contents: read
+concurrency:
+  group: news-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/news/discover-public-news.mjs --links-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editorial-candidates
+          path: qa-output/news-discovery.json
+          retention-days: 3
+          if-no-files-found: error

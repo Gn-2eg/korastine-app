@@ -35,7 +35,7 @@ assert.ok(links.length>0,'No public article links');
 const known=new Set(prior.items.map(x=>canonicalArticle(x.source.url)));
 const queue=links.filter(x=>!known.has(x)).slice(0,20);
 const photos=[];
-for(const x of prior.items){
+for(const x of process.argv.includes('--links-only')?[]:prior.items){
  if(blocked)break;
  await new Promise(r=>setTimeout(r,1500));
  try{
