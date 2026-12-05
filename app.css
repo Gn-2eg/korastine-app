@@ -36,6 +36,13 @@ a{color:inherit;text-decoration:none}
 .live-pill i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(53,224,125,.6);animation:pulse 1.8s infinite}
 .icon-btn{font-family:var(--font);font-size:13px;font-weight:700;color:#04120a;background:var(--green);
   border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+/* account button: green-to-gold gradient ring around a dark core */
+#accountLink{width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border:2px solid transparent;border-radius:50%;color:var(--text);
+  background:linear-gradient(#0a141b,#0a141b) padding-box,linear-gradient(135deg,var(--green) 8%,#9ef0bd 46%,var(--gold) 96%) border-box}
+html[data-theme="light"] #accountLink{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--green) 8%,#63d99a 46%,var(--gold) 96%) border-box;color:#0c6b3f}
+#accountLink:hover{filter:brightness(1.12)}
+#accountLink:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,224,125,.55)}70%{box-shadow:0 0 0 10px rgba(53,224,125,0)}100%{box-shadow:0 0 0 0 rgba(53,224,125,0)}}
 
 /* shell */
@@ -1139,4 +1146,16 @@ html[data-theme="light"] img[src$="lg/31-uefa.europa.conf.webp"],
 html[data-theme="light"] img[src$="lg/32-uefa.europa.webp"],
 html[data-theme="light"] img[src$="lg/6-caf.nations.webp"]{
   filter:drop-shadow(0 0 1px #23382b);
+}
+
+/* narrow phones: tighten the header so the brand, the live pill, the theme
+   toggle and the account button all fit without the wordmark running under a
+   control. 390px and up keep the full-size header. */
+@media(max-width:389px){
+  .topbar{gap:6px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .topbar-actions{gap:5px}
+  .brand{gap:5px}
+  .brand-mark{width:clamp(26px,8.2vw,36px)}
+  .brand-name{font-size:clamp(13.5px,4.4vw,18px)}
+  .brand-name small{font-size:8px;letter-spacing:1.8px}
 }
