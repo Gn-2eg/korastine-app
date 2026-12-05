@@ -123,7 +123,11 @@ async function main() {
     const header = (await head(BASE + "/")).headers;
     const refuses = /frame-ancestors 'none'/i.test(header.get("content-security-policy") || "") || /DENY/i.test(header.get("x-frame-options") || "");
     if (expectProxy) {
-      check("page cannot be framed", refuses ? !framed || blocked.length > 0 : !framed, "headerRefuses=" + refuses + " framed=" + framed + " blockedRequests=" + blocked.length);
+      // With the header in place the frame must be refused by the browser, not
+      // merely delivered: a 200 that Chromium then declines to render still shows
+      // up in the response log, so the blocked request is the signal that counts.
+      const framedOk = refuses ? blocked.length > 0 : !framed;
+      check("page cannot be framed", framedOk, "headerRefuses=" + refuses + " blockedRequests=" + blocked.length + " delivered=" + delivered.length);
     } else {
       note("framing check (before activation)", "headerRefuses=" + refuses + " framed=" + framed + " — expected to be frameable until the proxy sends the header");
     }
