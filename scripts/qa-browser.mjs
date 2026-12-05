@@ -63,14 +63,23 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
     assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"0");
     await page.waitForTimeout(500);
     assert.equal(await page.locator("#dayStrip [aria-current=date]").getAttribute("data-offset"),"0");
-    for(const section of (await page.locator('nav.tabbar [data-nav="leagues"]').count() ? ["predict","highlights","leagues","more","scores"] : ["predict","lockers","highlights","scores"])){
+    // The tab bar is the source of truth for which views it carries: Leagues moved into
+    // المزيد, so the list is read from the DOM and ends on scores for the match-card checks below.
+    const ksNav=async view=>{
+      if(!(await page.locator('nav.tabbar [data-nav="'+view+'"]').count())){
+        await page.locator('nav.tabbar [data-nav="more"]').click();
+        await page.locator("#view-more .ks-more-leagues").click();
+      }else await page.locator('nav.tabbar [data-nav="'+view+'"]').click();
+      await page.locator("#view-"+view).waitFor({state:"visible"});
+    };
+    for(const section of (await page.$$eval('nav.tabbar a[data-nav]',as=>as.map(a=>a.dataset.nav))).filter(v=>v!=="scores").concat("scores")){
       await page.locator('nav.tabbar [data-nav="'+section+'"]').click();
       await page.locator("#view-"+section).waitFor({state:"visible"});
       await page.waitForTimeout(300);
       const dims=await page.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));
       assert.ok(dims.w<=dims.v+2,name+" overflow "+section+" "+JSON.stringify(dims));
     }
-    if(await page.locator('nav.tabbar [data-nav="leagues"]').count()){
+    if(true){
       const row=page.locator(".match-wrap").first();
       await row.locator(".more-btn").click();
       await row.locator(".mc-tab").first().waitFor({timeout:12000});
@@ -87,7 +96,7 @@ for(const [name,engine,opts] of [["chromium",chromium,{viewport:{width:390,heigh
       await page.locator('nav.tabbar [data-nav="highlights"]').click();
       await page.locator("#hlRoot .hl-links").first().waitFor({timeout:15000});
       assert.equal(await page.locator("#hlRoot .mc-root").count(),0,"highlights-only page");
-      await page.locator('nav.tabbar [data-nav="leagues"]').click();
+      await ksNav("leagues");
       if(await page.locator("#leaguesRoot .league-category").count()){
         assert.deepEqual(await page.locator("#leaguesRoot .league-category > h3").allTextContents(),["الدوريات المحلية","البطولات القارية للأندية","الكؤوس المحلية","بطولات المنتخبات","التصفيات الدولية","المباريات الودية"]);
         const actual=await page.locator("#leaguesRoot .fx-row").evaluateAll(nodes=>nodes.map(n=>n.dataset.comp));
