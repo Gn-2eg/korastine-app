@@ -1,6 +1,6 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T22:16:31.974Z",
+  "generated_at": "2026-12-05T22:21:34.747Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 2,
@@ -25,8 +25,30 @@
       "published_at": "2026-12-05T21:46:27.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-52ee88c3dcae441e135404c5-graphic-480.webp",
-        "hero": "news/images/ww-52ee88c3dcae441e135404c5-graphic-960.webp",
+        "thumb": "news/images/ww-52ee88c3dcae441e135404c5-photo-480.webp",
+        "hero": "news/images/ww-52ee88c3dcae441e135404c5-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",
+        "credit": "Saggittarius A · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+      }
+    },
+    {
+      "id": "ww-d5f987f000ebc3bbb3a2e689",
+      "kind": "news",
+      "headline": "الهلال يقتنص نقطة ثمينة من المغرب الفاسي في أبطال أفريقيا",
+      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/الهلال-يقتنص-نقطة-ثمينة-من-المغرب-الفاسي-في-أبطال-أفريقيا"
+      },
+      "published_at": "2026-12-05T21:46:12.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-480.webp",
+        "hero": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-960.webp",
         "width": 480,
         "height": 270,
         "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
@@ -47,12 +69,12 @@
       "published_at": "2026-12-05T21:42:56.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-f23968a1ae144031dfa19aa1-graphic-480.webp",
-        "hero": "news/images/ww-f23968a1ae144031dfa19aa1-graphic-960.webp",
+        "thumb": "news/images/ww-f23968a1ae144031dfa19aa1-photo-480.webp",
+        "hero": "news/images/ww-f23968a1ae144031dfa19aa1-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "عصام الحضري في كأس العالم 2018 — صورة أرشيفية",
+        "credit": "Анна Нэсси · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized"
       }
     },
     {
@@ -113,12 +135,12 @@
       "published_at": "2026-12-05T17:04:25.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-35b47ba55dd07e7f2a41ddbe-graphic-480.webp",
-        "hero": "news/images/ww-35b47ba55dd07e7f2a41ddbe-graphic-960.webp",
+        "thumb": "news/images/ww-35b47ba55dd07e7f2a41ddbe-photo-480.webp",
+        "hero": "news/images/ww-35b47ba55dd07e7f2a41ddbe-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "صورة أرشيفية من ملعب الاتحاد في جدة، فبراير 2018",
+        "credit": "Alen Marošević · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
       }
     },
     {
@@ -551,28 +573,6 @@
         "height": 270,
         "caption": "دايو أوباميكانو مع فرنسا في 30 يونيو 2026 — صورة أرشيفية",
         "credit": "Bryan Berlin · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
-      }
-    },
-    {
-      "id": "ww-cf2427f23da56ac33f41d6ce",
-      "kind": "news",
-      "headline": "مونديال الناشئين | المغرب يودع والبرازيل تصطدم بإيطاليا",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/مونديال-الناشئين-المغرب-يودع-والبرازيل-تصطدم-بإيطاليا"
-      },
-      "published_at": "2026-12-03T18:15:47.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-480.webp",
-        "hero": "news/images/ww-cf2427f23da56ac33f41d6ce-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
       }
     }
   ]
