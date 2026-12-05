@@ -1,74 +1,53 @@
-import fs from "node:fs/promises";
 import {validMetadata} from "./source-evidence.mjs";
-const HOUR=3600000,DAY=24*HOUR;
-const blockedStatus=e=>/CANCEL|POSTPON|SUSPEND|ABANDON|FORFEIT|UNVERIFIED|TBD/i.test(e?.status?.type?.name||"");
-const venueName=v=>[v?.fullName,v?.name].find(validMetadata)?.trim();
-function identity(e){
- const cs=e?.competitions?.[0]?.competitors;
- const t=e?.status?.type;
- if(!t||!["pre","in","post"].includes(t.state)||blockedStatus(e)||e.ksRetained||e.ifNecessary||e.competitions?.[0]?.ifNecessary||!Array.isArray(cs)||cs.length!==2)return null;
- const h=cs.find(c=>c.homeAway==="home"),a=cs.find(c=>c.homeAway==="away"),kick=Date.parse(e.date);
- if(!/^\d+$/.test(String(e.id??""))||!/^\d+$/.test(String(h?.team?.id??""))||!/^\d+$/.test(String(a?.team?.id??""))||String(h.team.id)===String(a.team.id)||!Number.isFinite(kick))return null;
- return {id:String(e.id),kick,home:String(h.team.id),away:String(a.team.id),state:t.state,hs:h.score,as:a.score};
+const DAY=86400000;
+const compMap={egy:[519,"Premier League","EGY"],egylc:[10270,"League Cup","EGY"],egycup:[9941,"Egypt Cup","EGY"],egysuper:[10314,"Super Cup","EGY"],"tur.1":[71,"Süper Lig","TUR"],uae:[538,"Pro League","UAE"],"usa.1":[130,"MLS","USA"]};
+const id=v=>String(v??"");
+const time=v=>Date.parse(v);
+function sameFixture(row,raw){
+ return row&&raw&&id(row.fotmobId)===id(raw.id)&&id(row.providerHomeId)===id(raw.home?.id)&&id(row.providerAwayId)===id(raw.away?.id)&&row.date===time(raw.status?.utcTime)&&["ft","upcoming","live"].includes(row.status)&&!raw.status?.cancelled&&!raw.status?.awarded;
 }
-function same(a,b){return a&&b&&a.id===b.id&&a.kick===b.kick&&a.home===b.home&&a.away===b.away&&a.state===b.state&&(a.state!=="post"||(String(a.hs)===String(b.hs)&&String(a.as)===String(b.as)))}
-export function verifiedVenue(summary,e,now=Date.now()){
- const a=identity(e),header=summary?.header,c=header?.competitions?.[0];
- if(!a||!header||!c||String(header.id??c.id)!==a.id||String(c.id)!==a.id)return null;
- const b=identity({id:c.id,date:c.date,status:c.status,competitions:[c]});
- if(!same(a,b))return null;
- const name=venueName(summary.gameInfo?.venue)||venueName(c.venue);
- if(!name)return null;
- return {name,observedAt:now,source:"espn-summary"};
+function score(s){const m=/^(\d+)\s*-\s*(\d+)$/.exec(String(s??""));return m?[Number(m[1]),Number(m[2])]:null}
+export function regionalVenue(row,raw,p,now=Date.now()){
+ if(!sameFixture(row,raw)||id(p?.general?.matchId)!==id(raw.id)||id(p.general?.homeTeam?.id)!==id(raw.home.id)||id(p.general?.awayTeam?.id)!==id(raw.away.id)||time(p.header?.status?.utcTime)!==row.date)return null;
+ const status=p.header.status;
+ if(status.cancelled||status.awarded)return null;
+ if(row.status==="ft"){const a=score(raw.status.scoreStr),b=score(status.scoreStr);if(raw.status.finished!==true||status.finished!==true||!a||!b||a[0]!==row.hs||a[1]!==row.as||b[0]!==row.hs||b[1]!==row.as)return null;}
+ else if(row.status==="upcoming"){if(status.started||status.finished||raw.status.started||raw.status.finished||row.date<now-5*60000)return null;}
+ else return null;
+ const box=p.content?.matchFacts?.infoBox;
+ // Only explicit match information; never team home ground or league default.
+ const v=box?.Stadium??box?.stadium;
+ const name=[v?.name,v?.fullName,typeof v==="string"?v:null,p.general?.matchVenue?.name].find(validMetadata);
+ return name?{name:name.trim(),source:"public-match-page",observedAt:now}:null;
 }
-function withVenue(e,proof){
- if(!proof||venueName(e.competitions?.[0]?.venue))return e;
- return {...e,ksVenueEvidence:proof,competitions:e.competitions.map((c,i)=>i===0?{...c,venue:{...c.venue,fullName:proof.name}}:c)};
-}
-export function retainSummaryVenue(e,old,now=Date.now()){
- if(!same(identity(e),identity(old)))return e;
- const p=old?.ksVenueEvidence;
- if(p?.source!=="espn-summary"||!validMetadata(p.name)||venueName(old.competitions?.[0]?.venue)!==p.name||!Number.isFinite(p.observedAt)||p.observedAt>now+120000)return e;
- if(identity(e).state!=="post"&&now-p.observedAt>24*HOUR)return e;
- return withVenue(e,p);
-}
-export async function enrichSummaryVenues(dir,{fetcher=fetch,now=Date.now(),limit=16,pause=900}={}){
- const files=[],tasks=[],seen=new Set();
- for(const file of (await fs.readdir(dir)).filter(n=>/^\d{8}\.json$/.test(n)).sort()){
-  const p=dir+"/"+file,data=JSON.parse(await fs.readFile(p,"utf8"));if(data.day!==file.slice(0,8))continue;
-  const item={p,data,dirty:false};files.push(item);
-  for(const [comp,b] of Object.entries(data.boards||{})){
-   if(!/^[a-z0-9.]+$/.test(comp))continue;
-   for(const [i,e] of (b.events||[]).entries()){
-    const a=identity(e);if(!a||venueName(e.competitions?.[0]?.venue)||Math.abs(a.kick-now)>32*DAY)continue;
-    const key=comp+"|"+a.id;if(seen.has(key))continue;seen.add(key);
-    tasks.push({item,b,i,e,a,comp,key});
-   }
+export async function enrichRegionalVenues(competitions,reader,{now=Date.now(),limit=12,leagueRows={}}={}){
+ const out=structuredClone(competitions),keys=Object.keys(out).filter(k=>compMap[k]&&out[k]?.matches?.some(m=>!validMetadata(m.venue)&&["ft","upcoming"].includes(m.status)&&Math.abs(m.date-now)<=32*DAY));
+ // Rotate competitions across hourly cycles; prioritize each competition's nearest matches.
+ const shift=keys.length?Math.floor(now/3600000)%keys.length:0,order=keys.slice(shift).concat(keys.slice(0,shift));
+ const results=[],queues=[];let checked=0,filled=0;
+ for(const comp of order){
+  if(reader.refused)break;
+  try{
+   const [leagueId,name,country]=compMap[comp],data=leagueRows[comp]??await reader.league({id:leagueId,name,country});
+   if(data.details?.selectedSeason!==out[comp].season)throw Error("season mismatch");
+   const index=new Map((data.fixtures?.allMatches||[]).map(x=>[id(x.id),x]));
+   const rows=out[comp].matches.filter(m=>!validMetadata(m.venue)&&["ft","upcoming"].includes(m.status)&&Math.abs(m.date-now)<=32*DAY).map(row=>({row,raw:index.get(id(row.fotmobId))})).filter(x=>sameFixture(x.row,x.raw)&&typeof x.raw.pageUrl==="string"&&x.raw.pageUrl.startsWith("/matches/")).sort((a,b)=>Math.abs(a.row.date-now)-Math.abs(b.row.date-now));
+   const n=rows.length?Math.floor(now/3600000)%rows.length:0;
+   queues.push({comp,rows:rows.slice(n).concat(rows.slice(0,n))});
+   results.push({comp,candidates:rows.length});
+  }catch(e){results.push({comp,error:String(e.message).slice(0,120)})}
+ }
+ while(checked<limit&&queues.some(q=>q.rows.length)&&!reader.refused){
+  for(const q of queues){
+   if(checked>=limit||reader.refused)break;
+   const x=q.rows.shift();if(!x)continue;
+   checked++;
+   try{
+    const p=await reader.match(x.raw),proof=regionalVenue(x.row,x.raw,p,now);
+    if(proof){x.row.venue=proof.name;x.row.venueEvidence=proof;filled++;results.push({comp:q.comp,id:x.row.fotmobId,venue:proof.name});}
+    else results.push({comp:q.comp,id:x.row.fotmobId,reason:"no verified venue",infoBoxKeys:Object.keys(p.content?.matchFacts?.infoBox??{}).slice(0,15),generalVenue:!!p.general?.matchVenue});
+   }catch(e){results.push({comp:q.comp,id:x.row.fotmobId,error:String(e.message).slice(0,120)})}
   }
  }
- // Keep a small rotating budget: prioritize the next/past 72 hours but reserve half for older/future gaps.
- tasks.sort((a,b)=>Math.abs(a.a.kick-now)-Math.abs(b.a.kick-now)||a.key.localeCompare(b.key));
- const near=tasks.filter(x=>Math.abs(x.a.kick-now)<=72*HOUR),far=tasks.filter(x=>Math.abs(x.a.kick-now)>72*HOUR);
- const rotate=a=>{const n=a.length?Math.floor(now/HOUR)*Math.max(1,Math.floor(limit/2))%a.length:0;return a.slice(n).concat(a.slice(0,n))};
- const first=rotate(near).slice(0,Math.ceil(limit/2)),selected=[...first,...rotate(far).slice(0,limit-first.length)];
- if(selected.length<limit)selected.push(...rotate(near).filter(x=>!selected.includes(x)).slice(0,limit-selected.length));
- let checked=0,blocked=false,filled=0;const results=[];
- for(const x of selected){
-  if(blocked)break;
-  if(pause&&checked)await new Promise(r=>setTimeout(r,pause));
-  checked++;
-  try{
-   const url="https://site.api.espn.com/apis/site/v2/sports/soccer/"+x.comp+"/summary?event="+x.a.id;
-   const r=await fetcher(url,{redirect:"error",signal:AbortSignal.timeout(10000)});
-   if([401,403,429].includes(r.status))blocked=true;
-   if(!r.ok)throw Error("HTTP "+r.status);
-   const raw=await r.text();if(Buffer.byteLength(raw)>4_000_000)throw Error("oversized summary");
-   const proof=verifiedVenue(JSON.parse(raw),x.e,Date.now());
-   if(!proof){results.push({key:x.key,reason:"no exact verified venue"});continue}
-   x.b.events[x.i]=withVenue(x.e,proof);x.item.dirty=true;filled++;
-   results.push({key:x.key,name:proof.name});
-  }catch(e){results.push({key:x.key,reason:String(e.message).slice(0,100)})}
- }
- for(const f of files.filter(x=>x.dirty)){await fs.writeFile(f.p+".venue.tmp",JSON.stringify(f.data)+"\n");await fs.rename(f.p+".venue.tmp",f.p)}
- return {candidates:tasks.length,near:near.length,checked,filled,blocked,results};
+ return {competitions:out,checked,filled,refused:reader.refused,results};
 }
