@@ -58,6 +58,7 @@ export function mergeWinwinTv(rows,obs,fixtures,now=Date.now()){
  const {r,i}=hits[0],next={...r},fields=[];
  // An expired primary observation is not refreshed by a fallback. Keep it separate until
  // the primary source returns new evidence; do not create duplicate UI rows.
+ if(r.provider==="winwin"&&r.id===obs.id){return {rows:rows.map((x,j)=>j===i?obs:x),filled:["ch","cm","venue"].filter(k=>!validMetadata(r[k])&&validMetadata(obs[k])).length};}
  if(!usable(r,now))return {rows,filled:0};
  for(const k of ["ch","cm","venue"]){if(!validMetadata(r[k])&&validMetadata(obs[k])){next[k]=obs[k];fields.push(k)}}
  if(!fields.length)return {rows,filled:0};
