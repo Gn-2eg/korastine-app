@@ -25,14 +25,15 @@ const ids=new Set(),items=[],articles={};
 for(const row of seed){
  try{
   assert.match(row.id,/^[A-Za-z0-9_-]{4,64}$/);assert.ok(!ids.has(row.id));assert.ok(validText(row.headline,200)&&row.headline.length>=8&&validText(row.summary,300));assert.ok(row.teams.length<=4);
-  const url=new URL(row.source.url);assert.equal(url.origin,"https://www.winwin.com");assert.ok(decodeURIComponent(url.pathname).startsWith("/الأخبار/"));
+  const url=new URL(row.source.url);assert.equal(url.origin,"https://www.winwin.com");assert.ok(/^\/(?:كرة-قدم\/)?الأخبار\//.test(decodeURIComponent(url.pathname)));
   const r=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(15000)});
   if([401,403,429].includes(r.status))throw new Error("Source refused access; stop further requests");
   assert.ok(r.ok&&new URL(r.url).origin===url.origin&&r.headers.get("content-type")?.includes("text/html"),"Unexpected source response");
   const html=await r.text();assert.ok(Buffer.byteLength(html)<=8*1024*1024);
-  const actual=new URL(r.url);assert.equal(decodeURIComponent(actual.pathname).replace(/\/$/,""),decodeURIComponent(url.pathname).replace(/\/$/,""),"Article identity changed");
+  const actual=new URL(r.url);assert.equal(decodeURIComponent(actual.pathname).replace(/^\/كرة-قدم\//,"/").replace(/\/$/,""),decodeURIComponent(url.pathname).replace(/^\/كرة-قدم\//,"/").replace(/\/$/,""),"Article identity changed");
   const published_at=publication(html);
-  const {body,...item}=row;assert.ok(body.length>=2&&body.length<=5&&body.every(b=>b.type==="paragraph"&&validText(b.text,4000)));
+  if(row.evidenceTerms)assert.ok(row.evidenceTerms.every(term=>html.includes(term)),"Missing expected article evidence");
+  const {body,evidenceTerms,...item}=row;assert.ok(body.length>=2&&body.length<=5&&body.every(b=>b.type==="paragraph"&&validText(b.text,4000)));
   if(item.kind==="transfer")assert.equal(item.transfer.status,"rumour");
   Object.assign(item,{published_at,is_breaking:false,image:null});ids.add(row.id);items.push(item);
   articles[item.id]={schema,...item,body};console.log("NEWS_VERIFIED",item.id,published_at);
