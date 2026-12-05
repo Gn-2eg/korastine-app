@@ -37,11 +37,11 @@ reset role;
 set role service_role;
 select public.korastine_import_prediction_fixtures(jsonb_build_array(jsonb_build_object('fixture_key','international:eng.1:123','competition','eng.1','home_id','1','away_id','2','home_name','Home','away_name','Away','kickoff',(select kickoff from public.korastine_prediction_fixtures),'observed_at',now()-interval '10 minutes','status','final','home_goals',1,'away_goals',1)));
 reset role;
-do $ begin if public.korastine_settle_account_picks()<>0 then raise exception 'single final observation settled';end if;end $;
+do $$ begin if public.korastine_settle_account_picks()<>0 then raise exception 'single final observation settled';end if;end $$;
 set role service_role;
 select public.korastine_import_prediction_fixtures(jsonb_build_array(jsonb_build_object('fixture_key','international:eng.1:123','competition','eng.1','home_id','1','away_id','2','home_name','Home','away_name','Away','kickoff',(select kickoff from public.korastine_prediction_fixtures),'observed_at',now(),'status','final','home_goals',1,'away_goals',1)));
 reset role;
-do $ begin
+do $$ begin
  if has_table_privilege('service_role','public.profiles','UPDATE') then raise exception 'unexpected XP privilege';end if;
  if public.korastine_settle_account_picks()<>2 then raise exception 'settlement failed';end if;
  if public.korastine_settle_account_picks()<>0 then raise exception 'duplicate settlement';end if;
