@@ -7,19 +7,50 @@ permissions:
 jobs:
   inventory:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
       - run: |
           node --input-type=module <<'JS'
-          const r=await fetch("https://www.winwin.com/leagues",{signal:AbortSignal.timeout(15000),redirect:"error"});
-          console.log("HTTP",r.status);if(!r.ok)process.exit(1);
-          const html=await r.text();
-          const state=JSON.parse(html.match(/<script\b[^>]*id=["']ng-state["'][^>]*>([\s\S]*?)<\/script>/i)[1]);
-          for(const [k,v] of Object.entries(state)){
-            if(!/league|landing/i.test(k))continue;
-            console.log("STATE",k,JSON.stringify(v).slice(0,15000));
-          }
+          import {chromium} from "playwright";
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({viewport:{width:1200,height:900}});
+          let refused=false;
+          const ids=new Map(),paths=new Set();
+          page.on("response",async r=>{
+            if(!r.url().includes("winwin.com"))return;
+            if([401,403,429].includes(r.status())&&/league/i.test(r.url()))refused=true;
+            if(!/\/api\/leagues\//.test(r.url())||!r.ok())return;
+            try{
+              const j=await r.json(); const arr=Array.isArray(j)?j:[];let n=0;
+              for(const a of arr)if(a.id!=null&&a.name&&a.link){ids.set(String(a.id),a.name);paths.add(decodeURIComponent(new URL(a.link,"https://www.winwin.com").pathname));n++}
+              console.log("DIRECTORY_RESPONSE",r.url(),n,"unique ids",ids.size);
+            }catch{}
+          });
+          try{
+            const response=await page.goto("https://www.winwin.com/leagues",{waitUntil:"domcontentloaded",timeout:30000});
+            console.log("HTTP",response.status());if(!response.ok())throw Error("Page inaccessible");
+            await page.waitForTimeout(2000);
+            for(let i=0;i<60&&!refused;i++){
+              const info=await page.evaluate(()=>{
+                const paths=[...document.querySelectorAll('a[href]')].flatMap(a=>{try{const p=decodeURIComponent(new URL(a.href).pathname);return /^\/كرة-قدم\/الدوريات\/[^/]+\/?$/.test(p)?[p.replace(/\/$/,"")]:[]}catch{return []}});
+                const buttons=[...document.querySelectorAll("button,a,[role=button]")].filter(e=>e.getBoundingClientRect().width&&e.getBoundingClientRect().height).map(e=>({label:(e.innerText||e.getAttribute("aria-label")||"").trim().slice(0,80),title:e.title||""})).filter(x=>x.label||x.title).slice(-50);
+                return {paths:[...new Set(paths)],buttons,tail:document.body.innerText.slice(-450)};
+              });
+              for(const p of info.paths)paths.add(p);
+              console.log("UI_STEP",i,"distinct paths",paths.size,"ids",ids.size,JSON.stringify(info.buttons.slice(-20)));
+              const more=page.getByText(/^(عرض المزيد|تحميل المزيد|المزيد|شاهد المزيد|عرض المزيد من البطولات|إظهار المزيد|Load more|Show more)$/i).filter({visible:true});
+              const before=paths.size;
+              if(await more.count()){await more.last().click({timeout:3000}).catch(()=>{});}else{await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))}
+              await page.waitForTimeout(1100);
+              const newLinks=await page.evaluate(()=>[...document.querySelectorAll('a[href]')].map(a=>{try{return decodeURIComponent(new URL(a.href).pathname).replace(/\/$/,"")}catch{return ""}}).filter(p=>/^\/كرة-قدم\/الدوريات\/[^/]+$/.test(p)));
+              newLinks.forEach(p=>paths.add(p));
+              if(paths.size===before&&i>=3){console.log("UI_STOP","no new directory links");break}
+            }
+            console.log("INVENTORY_SUMMARY",JSON.stringify({uniquePaths:paths.size,uniqueIds:ids.size,refused,names:[...ids.values()]}));
+          }finally{await browser.close()}
           JS
