@@ -236,7 +236,9 @@ if (typeof module !== "undefined") module.exports = KSHL;
     chip("all", "الكل", list.length);
     order.forEach(function (c) { chip(c, compName[c] || c, cnt[c]); });
   }
+  function isOff() { return navigator.onLine === false || document.documentElement.classList.contains("ks-is-offline"); }
   function paint(list, msg) {
+    if (msg && isOff() && /مش متاحة|مقدرتش/.test(msg)) msg = "الملخصات محتاجة اتصال بالإنترنت ومش محفوظة على الجهاز. هتظهر لما ترجع أونلاين.";
     if (!msg && fc !== "all") list = list.filter(function (m) { return m.comp === fc; });
     listBox.textContent = "";
     if (msg) { listBox.appendChild(el("p", "pd-empty", msg)); return; }
