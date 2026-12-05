@@ -45,8 +45,12 @@ for aid,title,license_name,caption in SPECS:
     license_actual=clean(m["LicenseShortName"]["value"])
     assert license_actual==license_name
     license_url=clean(m["LicenseUrl"]["value"])
-    assert license_url in ("https://creativecommons.org/licenses/by/4.0/","https://creativecommons.org/licenses/by-sa/4.0/","http://creativecommons.org/licenses/by/4.0/","http://creativecommons.org/licenses/by-sa/4.0/")
-    license_url=license_url.replace("http:","https:")
+    parsed=urllib.parse.urlsplit(license_url if not license_url.startswith("//") else "https:"+license_url)
+    expected="/licenses/by-sa/4.0" if license_name=="CC BY-SA 4.0" else "/licenses/by/4.0"
+    path=re.sub(r"/deed(?:\.[a-zA-Z-]+)?/?$","",parsed.path).rstrip("/")
+    print("LICENSE_METADATA",aid,parsed.hostname,path)
+    assert parsed.scheme in ("http","https") and parsed.hostname=="creativecommons.org" and not parsed.username and not parsed.password and not parsed.query and path==expected
+    license_url="https://creativecommons.org"+expected+"/"
     artist=clean(m["Artist"]["value"]);assert 1<=len(artist)<=75
     raw=fetch(info.get("thumburl") or info["url"],{"upload.wikimedia.org"},8_000_000)
     with Image.open(io.BytesIO(raw)) as src:
