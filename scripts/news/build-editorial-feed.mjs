@@ -2,6 +2,8 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 const schema="korastine.news.v1",now=Date.now();
 const seed=JSON.parse(await fs.readFile("scripts/news/editorial-seed.json","utf8"));
+let approvedImages={};try{approvedImages=JSON.parse(await fs.readFile("news/images/approved.json","utf8"))}catch(e){if(e.code!=="ENOENT")throw e}
+async function approvedImage(id){const a=approvedImages[id];if(!a)return null;const i=a.image;assert.ok(a.author&&a.license_url&&a.original_file&&i.credit&&i.caption);for(const [k,limit] of [["thumb",60000],["hero",160000]]){assert.match(i[k],/^news\/images\/[A-Za-z0-9_-]+\.webp$/);const b=await fs.readFile(i[k]);assert.ok(b.length<=limit&&b.toString("ascii",0,4)==="RIFF"&&b.toString("ascii",8,12)==="WEBP")}return i}
 function publication(html){
  const dates=[];
  for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
@@ -35,7 +37,7 @@ for(const row of seed){
   if(row.evidenceTerms)assert.ok(row.evidenceTerms.every(term=>html.includes(term)),"Missing expected article evidence");
   const {body,evidenceTerms,...item}=row;assert.ok(body.length>=2&&body.length<=5&&body.every(b=>b.type==="paragraph"&&validText(b.text,4000)));
   if(item.kind==="transfer")assert.equal(item.transfer.status,"rumour");
-  Object.assign(item,{published_at,is_breaking:false,image:null});ids.add(row.id);items.push(item);
+  Object.assign(item,{published_at,is_breaking:false,image:await approvedImage(item.id)});ids.add(row.id);items.push(item);
   articles[item.id]={schema,...item,body};console.log("NEWS_VERIFIED",item.id,published_at);
  }catch(e){console.log("NEWS_SKIP",row.id,e.message);if(/refused access/.test(e.message))break}
  await new Promise(r=>setTimeout(r,1500));
