@@ -14,7 +14,9 @@ ticketNo.textContent="KS-"+dd+mm+"-"+yyyy;
 const button=(text,fn,cls="linky")=>{const b=h("button",text,{type:"button"});if(cls)b.className=cls;b.addEventListener("click",fn);return b};
 function field(label,type,autocomplete,min,id){const wrap=h("label",null,{class:"field"});wrap.append(h("span",label,{class:"lb"}));const i=h("input",null,{type,autocomplete,required:"",...(min?{minlength:String(min)}:{})});if(id)i.id=id;wrap.append(i);return [wrap,i]}
 async function perform(b,fn){b.disabled=true;msg("");try{await fn()}catch{msg("تعذر إكمال العملية. تحقق من البيانات والاتصال أو حاول مرة أخرى.",true)}finally{b.disabled=false}}
-function googleLink(){const g=button("المتابعة باستخدام Google",()=>perform(g,()=>A.startGoogle()),"linky plain");return g}
+const G_PATH=[["#EA4335","M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"],["#4285F4","M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"],["#FBBC05","M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"],["#34A853","M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"]];
+function googleMark(){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("width","18");svg.setAttribute("height","18");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");for(const [fill,d] of G_PATH){const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("fill",fill);path.setAttribute("d",d);svg.append(path)}return svg}
+function googleButton(){const g=h("button",null,{type:"button",class:"cta google"});g.append(googleMark(),h("span","المتابعة باستخدام Google"));g.addEventListener("click",()=>perform(g,()=>A.startGoogle()));return g}
 
 function step1(){
   const isRecover=mode==="recover";
@@ -36,9 +38,8 @@ function step1(){
   if(isRecover)row.append(button("رجوع لتسجيل الدخول",()=>{mode="login";step=1;msg("");render()}));
   else if(mode==="signup")row.append(button("عندك حساب؟ سجّل دخولك",()=>{mode="login";step=1;msg("");render()}));
   else{row.append(button("مش عندك حساب؟ اعمل واحد",()=>{mode="signup";step=1;draft={email:draft.email};msg("");render()}));row.append(button("نسيت كلمة المرور؟",()=>{mode="recover";step=1;msg("");render()},"linky plain"))}
-  const alt=h("div",null,{class:"links alt"});
-  if(!isRecover)alt.append(googleLink());
-  content.replaceChildren(f,row,alt);
+  if(isRecover)content.replaceChildren(f,row);
+  else content.replaceChildren(f,googleButton(),row);
 }
 
 function step2(){
