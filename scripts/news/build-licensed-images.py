@@ -8,7 +8,9 @@ SPECS=[
  ("upamecano-transfer-reports-20261204","File:Dayot Upamecano France v Sweden 6.30.26-119.jpg","CC BY-SA 4.0","دايو أوباميكانو مع منتخب فرنسا — صورة أرشيفية"),
 ]
 def fetch(url,hosts,limit):
-    assert urllib.parse.urlsplit(url).scheme=="https" and urllib.parse.urlsplit(url).hostname in hosts
+    parsed=urllib.parse.urlsplit("https:"+url if url.startswith("//") else url)
+    assert parsed.scheme in ("http","https") and parsed.hostname in hosts and not parsed.username and not parsed.password and parsed.port in (None,443)
+    url=urllib.parse.urlunsplit(parsed._replace(scheme="https"))
     req=urllib.request.Request(url,headers={"User-Agent":UA})
     with urllib.request.urlopen(req,timeout=25) as r:
         assert urllib.parse.urlsplit(r.geturl()).hostname in hosts
