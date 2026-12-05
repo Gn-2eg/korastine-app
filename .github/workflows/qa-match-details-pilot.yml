@@ -1,0 +1,27 @@
+name: Match details pilot QA
+on:
+  push:
+    branches: ['qa/winwin-coverage-2026-12-05']
+    paths:
+      - 'scripts/build-winwin-match-pilot.mjs'
+      - 'scripts/winwin-public-details.mjs'
+      - '.github/workflows/qa-match-details-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check scripts/build-winwin-match-pilot.mjs && node scripts/build-winwin-match-pilot.mjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: verified-match-details-pilot
+          path: provider-data/match-details/401900863.json
