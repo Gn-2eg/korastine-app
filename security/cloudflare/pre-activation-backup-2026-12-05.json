@@ -1,0 +1,33 @@
+{
+  "record": {
+    "name": "korastine.de5.net",
+    "type": "CNAME",
+    "content": "gn-2eg.github.io",
+    "proxied": false,
+    "ttl": 600
+  },
+  "ssl": "strict",
+  "always_use_https": "off",
+  "automatic_https_rewrites": "on",
+  "cache_ruleset": null,
+  "headers_ruleset_version": "1",
+  "headers": [
+    {
+      "description": "KORASTINE baseline security headers",
+      "expression": "http.host eq \"korastine.de5.net\"",
+      "headers": {
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      }
+    },
+    {
+      "description": "KORASTINE private route referrer protection",
+      "expression": "http.host eq \"korastine.de5.net\" and (http.request.uri.path eq \"/login\" or starts_with(http.request.uri.path, \"/login/\") or http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\"))",
+      "headers": {
+        "referrer-policy": "no-referrer"
+      }
+    }
+  ]
+}
