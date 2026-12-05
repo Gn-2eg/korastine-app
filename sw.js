@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "perf-v139-tabdefer-fonts-offline";
+const CACHE = PREFIX + "perf-v141-tabdefer-fonts-offline-cards";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -9,14 +9,14 @@ const SHELL = [
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
   "./tab-loader.js?v=1",
-  "./app.css?v=191",
+  "./app.css?v=192",
   "./fonts.css?v=1",
   "./ks-extra.css?v=1",
   "./ks-offline.js?v=1",
   "./ks-prefs.js?v=1",
   "./offline.html",
   "./live.js?v=193",
-  "./predict.js?v=135",
+  "./predict.js?v=137",
   "./highlights.js?v=126",
   "./lockers.js?v=99",
   "./app.js?v=241",
