@@ -54,7 +54,9 @@ for aid,title,license_name,caption in SPECS:
     assert parsed.scheme in ("http","https") and parsed.hostname=="creativecommons.org" and not parsed.username and not parsed.password and not parsed.query and path==expected
     license_url="https://creativecommons.org"+expected+"/"
     artist=clean(m["Artist"]["value"]);assert 1<=len(artist)<=75
-    raw=fetch(info.get("thumburl") or info["url"],{"upload.wikimedia.org"},8_000_000)
+    # Use the canonical public file route rather than trusting an unexpected thumbnail host.
+    public_file="https://commons.wikimedia.org/wiki/Special:FilePath/"+urllib.parse.quote(title.removeprefix("File:").replace(" ","_"),safe="")+"?width=1200"
+    raw=fetch(public_file,{"commons.wikimedia.org","upload.wikimedia.org"},8_000_000)
     with Image.open(io.BytesIO(raw)) as src:
         assert src.width>=200 and src.height>=200 and src.width*src.height<=30_000_000
         im=ImageOps.exif_transpose(src).convert("RGB")
