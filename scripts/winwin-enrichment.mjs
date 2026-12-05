@@ -50,7 +50,7 @@ export function winwinPublicLinks(html){
 }
 
 export function applyWinwinChannel(e,ref){
- if(!ref||!valid(ref.channel)||ref.source!=="winwin"||String(e.id)!==ref.id||e.date!==ref.date||e.status?.type?.state!=="post"||e.status?.type?.completed!==true)return e;
+ if(!ref||!valid(ref.channel)||ref.source!=="winwin"||String(e.id)!==ref.id||e.date!==ref.date||!verifiedFinal(e))return e;
  const cs=e.competitions?.[0]?.competitors??[],h=cs.find(x=>x.homeAway==="home"),a=cs.find(x=>x.homeAway==="away");
  if(String(h?.team?.id)!==ref.homeId||String(a?.team?.id)!==ref.awayId||String(h?.score)!==String(ref.hs)||String(a?.score)!==String(ref.as))return e;
  if(e.ksComplement?.channel&&e.ksComplement.channel!==ref.channel)return e;
