@@ -1,0 +1,31 @@
+/* offline banner, update toast, notification settings. Uses the existing dark/gold tokens. */
+.ks-offline{position:fixed;z-index:55;inset-inline:10px;bottom:calc(76px + env(safe-area-inset-bottom));margin:0 auto;max-width:520px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background-color:var(--surface2);background-image:linear-gradient(rgba(243,196,85,.1),rgba(243,196,85,.1));border:1px solid rgba(243,196,85,.55);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5);color:var(--text);font-size:13px;line-height:1.6}
+.ks-offline[hidden]{display:none}
+.ks-offline-t{display:flex;flex-direction:column;min-width:0}
+.ks-offline-t b{color:var(--gold);font-size:14px}
+.ks-offline-t span{color:var(--muted);font-size:12px}
+.ks-offline-btn,.ks-update-btn,.ksn-btn{flex:none;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:inherit;font-weight:700;cursor:pointer}
+.ks-offline-btn:disabled,.ks-update-btn:disabled{opacity:.6;cursor:default}
+.ks-offline-btn:focus-visible,.ks-update-btn:focus-visible,.ksn-btn:focus-visible,.ksn-switch:focus-visible,.ks-update-x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ks-update{position:fixed;z-index:60;inset-inline:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:480px;margin-inline:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--surface2);border:1px solid var(--gold);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);color:var(--text);font-size:14px}
+.ks-update span{flex:1 1 140px}
+.ks-update-x{min-height:40px;padding:0 10px;border:0;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+#ksNotifySettings{margin:8px 0 16px}
+.ksn-title{margin:14px 0 8px;font-size:15px;font-weight:800;color:var(--gold)}
+.ksn-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.ksn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ksn-row:last-child{border-bottom:0}
+.ksn-txt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.ksn-label{font-size:14px;font-weight:700;overflow-wrap:anywhere;cursor:pointer}
+.ksn-hint{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+.ksn-hint.warn{color:var(--gold)}
+.ksn-perm{padding:10px 0 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ksn-switch{flex:none;position:relative;width:48px;height:28px;padding:0;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.1);cursor:pointer}
+.ksn-switch i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:inset-inline-start .15s,background .15s}
+.ksn-switch.on{background:rgba(243,196,85,.25);border-color:var(--gold)}
+.ksn-switch.on i{inset-inline-start:23px;background:var(--gold)}
+.ksn-switch:disabled{opacity:.45;cursor:default}
+html[data-theme="light"] .ks-offline-t b,html[data-theme="light"] .ksn-title,html[data-theme="light"] .ksn-hint.warn{color:#805b18}
+html[data-theme="light"] .ks-offline-btn,html[data-theme="light"] .ks-update-btn,html[data-theme="light"] .ksn-btn{color:#805b18;border-color:#805b18}
+@media (prefers-reduced-motion:reduce){.ksn-switch i{transition:none}}
+@media (min-width:900px){.ks-offline{inset-inline:auto 24px;bottom:24px;margin:0}.ks-update{inset-inline:auto 24px;bottom:24px;margin:0}}

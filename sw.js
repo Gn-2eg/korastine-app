@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "perf-v138-tabdefer-fonts";
+const CACHE = PREFIX + "perf-v139-tabdefer-fonts-offline";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -11,11 +11,15 @@ const SHELL = [
   "./tab-loader.js?v=1",
   "./app.css?v=191",
   "./fonts.css?v=1",
+  "./ks-extra.css?v=1",
+  "./ks-offline.js?v=1",
+  "./ks-prefs.js?v=1",
+  "./offline.html",
   "./live.js?v=193",
   "./predict.js?v=135",
   "./highlights.js?v=126",
   "./lockers.js?v=99",
-  "./app.js?v=240",
+  "./app.js?v=241",
   "./mc.css?v=10",
   "./mc.js?v=18",
   "./manifest.webmanifest",
@@ -39,7 +43,25 @@ self.addEventListener("install", event => {
   // addAll is atomic: a failed required download rejects installation.
   event.waitUntil(caches.open(CACHE)
     .then(cache => cache.addAll(SHELL.map(path => new Request(new URL(path, ROOT), { cache: "reload" }))))
-    .then(() => self.skipWaiting()));
+    .then(() => maybeSkipWaiting()));
+});
+
+// A new worker waits so the page can offer "update now". Pages from before this prompt existed
+// cannot answer the ping, so for them the worker still activates at once (the old behaviour).
+async function maybeSkipWaiting() {
+  const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  if (!list.length) return self.skipWaiting();
+  const ready = await Promise.all(list.map(client => new Promise(resolve => {
+    const ch = new MessageChannel();
+    const timer = setTimeout(() => resolve(false), 800);
+    ch.port1.onmessage = e => { clearTimeout(timer); resolve(!!(e.data && e.data.type === "KS_PROMPT_READY")); };
+    try { client.postMessage({ type: "KS_PING" }, [ch.port2]); } catch (_) { clearTimeout(timer); resolve(false); }
+  })));
+  if (ready.some(ok => !ok)) return self.skipWaiting();
+}
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "KS_SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
@@ -89,7 +111,7 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(CACHE);
     // Serve the installed HTML and its exact asset versions together.
     if (request.mode === "navigate" && (url.pathname === ROOT.pathname || url.pathname === ROOT.pathname + "index.html")) {
-      return (await cache.match(new URL("./index.html", ROOT).href)) || Response.error();
+      return (await cache.match(new URL("./index.html", ROOT).href)) || (await cache.match(new URL("./offline.html", ROOT).href)) || Response.error();
     }
     if (SHELL_URLS.has(url.href)) {
       return (await cache.match(request)) || fromNetwork(request, cache, true);
