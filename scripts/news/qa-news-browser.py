@@ -34,6 +34,10 @@ with sync_playwright() as p:
                         page.wait_for_function("document.querySelector('.nw-a-img')?.naturalWidth > 0",timeout=12000)
                         assert actual.get_attribute("src")==it["image"]["hero"]
                         assert "graphic" not in actual.get_attribute("src")
+                        credit=page.locator(".nw-photo-credit")
+                        assert credit.count()==1 and it["image"]["credit"].split(" · ")[0] in credit.inner_text()
+                        assert credit.locator("a").count()==2
+                        assert float(credit.evaluate("e=>parseFloat(getComputedStyle(e).fontSize)"))<=11
                         photos+=1
                     else:assert actual.count()==0
                     assert page.locator(".nw-a").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
