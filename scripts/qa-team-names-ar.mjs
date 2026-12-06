@@ -32,3 +32,19 @@ if (added.length) {
   process.exit(1);
 }
 if (gone.length) console.log('now translated or gone (remove from pending): ' + gone.join(' | '));
+
+// The app draws team names from the same map, inlined into app.js so it applies before
+// the first paint. This keeps the two copies from drifting apart.
+const inline = /var KS_AR_NAMES=(\{[\s\S]*?\});/.exec(fs.readFileSync("app.js", "utf8"));
+if (!inline) {
+  console.log("app.js carries no KS_AR_NAMES block");
+  process.exit(1);
+}
+const appMap = JSON.parse(inline[1]);
+const fileMap = JSON.parse(fs.readFileSync("scripts/national-names-ar.json", "utf8"));
+const drift = Object.keys({ ...appMap, ...fileMap }).filter((k) => appMap[k] !== fileMap[k]);
+if (drift.length) {
+  console.log("app.js name map differs from scripts/national-names-ar.json: " + drift.slice(0, 8).join(" | ") + (drift.length > 8 ? " (+" + (drift.length - 8) + ")" : ""));
+  process.exit(1);
+}
+console.log("app name map in sync: " + Object.keys(appMap).length + " entries");
