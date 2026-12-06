@@ -153,7 +153,16 @@
       },
       "published_at": "2026-12-05T16:37:12.000Z",
       "is_breaking": false,
-      "image": null,
+      "image": {
+        "thumb": "news/images/chelsea-liverpool-postmatch-20261205-photo-480.webp",
+        "hero": "news/images/chelsea-liverpool-postmatch-20261205-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "مواجهة تشيلسي وليفربول في كأس الاتحاد الإنجليزي عام 2020 — صورة أرشيفية",
+        "credit": "Brian Minkoff London-Pixels · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Cfc_v_liv5wik.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
       "category": "الدوري الإنجليزي",
       "subject": "تشيلسي وليفربول",
       "sources": [
