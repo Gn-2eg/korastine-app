@@ -1,0 +1,48 @@
+name: Expressive caption acceptance
+on:
+  push:
+    branches: ['qa/news-expressive-caption-2026-12-06']
+    paths: ['.github/workflows/qa-expressive-caption.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0 playwright==1.56.0
+      - name: Verify caption and provenance contracts
+        run: |
+          node scripts/news/editorial-quality.mjs --check
+          python scripts/news/qa-archive-only.py
+          python scripts/news/qa-instinct-queue.py
+          python scripts/news/qa-ai-illustrations.py
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("news")
+          first=json.loads((root/"feed/page-1.json").read_text())
+          count=0
+          for n in range(1,first["total_pages"]+1):
+              for i in json.loads((root/f"feed/page-{n}.json").read_text())["items"]:
+                  im=i.get("image") or {}
+                  if im.get("type")=="ai_illustration":
+                      assert im["caption"]=="صورة تعبيرية"
+                      assert im["credit"]=="KORASTINE AI"
+                      count+=1
+          assert count>=2
+          print("EXACT_EXPRESSIVE_CAPTION_PASS",count)
+          PY
+      - run: python -m playwright install chromium
+      - name: Verify browser display
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/news-http.log 2>&1 &
+          python scripts/news/qa-news-browser.py
