@@ -1,7 +1,7 @@
 """No credentials/no free-tier approval: no network calls or generated files."""
 import base64,hashlib,io,json,os,pathlib,re,urllib.request
 from PIL import Image,ImageOps
-LABEL="صورة توضيحية مولدة بالذكاء الاصطناعي"
+LABEL="صورة تعبيرية"
 MODEL="@cf/black-forest-labs/flux-1-schnell"
 WRITER="gemini-3.5-flash-lite"
 def read(p):return json.loads(p.read_text(encoding="utf-8"))

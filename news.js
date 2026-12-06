@@ -64,7 +64,7 @@
   // note. Anything else (CC BY, agency, unknown text, missing credit) does
   // not render. Fewer images beats a licensed photo labelled as archive.
   // Photos only. The attribution is carried from the verified photo manifest.
-  function validAiImage(im) { return !!(im && im.type === 'ai_illustration' && /^news\/images\/[A-Za-z0-9_-]+-ai-480\.webp$/.test(im.thumb) && /^news\/images\/[A-Za-z0-9_-]+-ai-960\.webp$/.test(im.hero) && im.caption === 'صورة توضيحية مولدة بالذكاء الاصطناعي' && im.credit === 'KORASTINE AI' && !im.original && !im.license); }
+  function validAiImage(im) { return !!(im && im.type === 'ai_illustration' && /^news\/images\/[A-Za-z0-9_-]+-ai-480\.webp$/.test(im.thumb) && /^news\/images\/[A-Za-z0-9_-]+-ai-960\.webp$/.test(im.hero) && im.caption === 'صورة تعبيرية' && im.credit === 'KORASTINE AI' && !im.original && !im.license); }
   function attributionFree(im) {
     if (validAiImage(im)) return true;
     return !!(im && /^news\/images\/[A-Za-z0-9_-]+-photo-480\.webp$/.test(im.thumb) &&
@@ -385,7 +385,7 @@
         box.appendChild(svgIcon("i-ball", "nw-noimg-i"));
       });
       box.appendChild(img);
-      if (validAiImage(it.image)) box.appendChild(el("span", "nw-arch", "صورة توضيحية AI"));
+      if (validAiImage(it.image)) box.appendChild(el("span", "nw-arch", "صورة تعبيرية"));
       else if (isArchivePhoto(it)) box.appendChild(el("span", "nw-arch", "صورة أرشيفية"));
     } else {
       box.classList.add("nw-noimg");
@@ -821,7 +821,7 @@
       img.decoding = "async";
       fig.appendChild(img);
       var cap = el("figcaption", "nw-photo-credit");
-      if (validAiImage(it.image)) { cap.textContent = "صورة توضيحية مولدة بالذكاء الاصطناعي · KORASTINE AI"; } else {
+      if (validAiImage(it.image)) { cap.textContent = "صورة تعبيرية"; } else {
       if (isArchivePhoto(it)) cap.appendChild(document.createTextNode("صورة أرشيفية · "));
       var author = (it.image.credit || "").split(" · ")[0];
       cap.appendChild(document.createTextNode("تصوير: " + author + " · "));

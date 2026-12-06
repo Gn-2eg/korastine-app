@@ -41,7 +41,7 @@ with sync_playwright() as p:
                         credit=page.locator(".nw-photo-credit")
                         assert credit.count()==1
                         if it["image"].get("type")=="ai_illustration":
-                            assert "مولدة بالذكاء الاصطناعي" in credit.inner_text()
+                            assert credit.inner_text().strip() == "صورة تعبيرية"
                             assert not credit.locator("a").count()
                         else:
                             assert it["image"]["credit"].split(" · ")[0] in credit.inner_text()
