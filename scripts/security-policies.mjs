@@ -12,14 +12,13 @@
 // Run `node scripts/qa-security-headers.mjs` after editing any value here: it
 // re-reads every page and fails when a page and this file disagree.
 
-import {createHash} from "node:crypto";
 
 // Runs before first paint on the static SEO pages, so a visitor who chose the
 // light theme in the app never sees a dark flash on /scores/ or a match page.
 // Same rule the app shell runs in bootstrap.js; the policy below allows exactly
 // this one inline script by its hash and nothing else.
 export const THEME_BOOT = 'try{if(localStorage.getItem("ks_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}';
-export const THEME_BOOT_HASH = "'sha256-" + createHash("sha256").update(THEME_BOOT, "utf8").digest("base64") + "'";
+export const THEME_BOOT_SRC = "/theme-boot.js";
 
 export const REFERRER_POLICY = "strict-origin-when-cross-origin";
 
@@ -78,7 +77,7 @@ const APP = {
 // above, pinned by hash. No other script may run on them.
 const GENERATED = {
   "default-src": ["'none'"],
-  "script-src": [THEME_BOOT_HASH],
+  "script-src": ["'self'"],
   "style-src": ["'unsafe-inline'"],
   // The archive and match pages carry their styling inline but load the site's
   // self-hosted Cairo/Changa files, so fonts must come from our own origin only.

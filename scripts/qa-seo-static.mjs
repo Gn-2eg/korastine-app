@@ -1,11 +1,14 @@
 /* Static guards for the SEO stage: generator emits truthful structured data, og meta, lastmod; generated pages carry no executable scripts except the hash-pinned theme boot; preview output validates. */
 import fs from "node:fs";
 import { execSync } from "node:child_process";
-import {THEME_BOOT, THEME_BOOT_HASH} from "./security-policies.mjs";
-const bootTag = "<script>" + THEME_BOOT + "</script>";
+import {THEME_BOOT, THEME_BOOT_SRC} from "./security-policies.mjs";
+const bootTag = '<script src="' + THEME_BOOT_SRC + '"></script>';
+
 const gen = fs.readFileSync("scripts/build-seo-preview.mjs", "utf8");
 let fail = 0;
+
 const t = (n, ok) => { if (!ok) fail++; console.log((ok ? "ok   " : "FAIL ") + n); };
+t("theme-boot.js matches THEME_BOOT source", fs.readFileSync("theme-boot.js","utf8").trim() === THEME_BOOT);
 
 // Source-level guards.
 t("generator emits SportsEvent JSON-LD", /"@type":"SportsEvent"/.test(gen));
@@ -37,7 +40,7 @@ for (const p of walk("seo-preview")) {
   if (/<script\b/i.test(stripped)) bad.push(p + " executable script");
   if (s.includes(bootTag)) {
     if (s.split(bootTag).length !== 2) bad.push(p + " theme boot repeated");
-    if (!s.includes(THEME_BOOT_HASH)) bad.push(p + " theme boot not allowed by its CSP");
+    if (!/script-src 'self'/.test(s)) bad.push(p + " theme boot not allowed by its CSP");
   }
   for (const mm of s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
     try { JSON.parse(mm[1]); } catch { bad.push(p + " invalid JSON-LD"); }
