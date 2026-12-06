@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +31,12 @@ jobs:
           node scripts/news/editorial-quality.mjs
           node scripts/news/editorial-quality.mjs --check
           python scripts/news/qa-archive-only.py
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install chromium
+      - name: Render every news article on six viewport/theme combinations
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/news-http.log 2>&1 &
+          python scripts/news/qa-news-browser.py
       - name: Prepare scoped patch
         run: |
           git add news/feed news/articles news/images
