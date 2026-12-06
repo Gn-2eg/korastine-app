@@ -3,7 +3,7 @@ import base64,hashlib,io,json,os,pathlib,re,urllib.request
 from PIL import Image,ImageOps
 LABEL="صورة توضيحية مولدة بالذكاء الاصطناعي"
 MODEL="@cf/black-forest-labs/flux-1-schnell"
-WRITER="gemini-2.5-flash-lite"
+WRITER="gemini-3.5-flash-lite"
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def write(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 def fingerprint(a):return hashlib.sha256((a["headline"]+"\n"+a["summary"]).encode()).hexdigest()

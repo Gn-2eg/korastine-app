@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import {articleQuality} from "./editorial-quality.mjs";
 import {pathToFileURL} from "node:url";
 const digest=s=>crypto.createHash("sha256").update(s).digest("hex");
-const model="gemini-2.5-flash-lite";
+const model="gemini-3.5-flash-lite";
 const normalize=s=>String(s??"").normalize("NFKC").replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c))).replace(/[۰-۹]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
 const nums=s=>normalize(s).match(/\d+(?:[.,]\d+)?/g)||[];
 const words=s=>normalize(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().split(/\s+/);

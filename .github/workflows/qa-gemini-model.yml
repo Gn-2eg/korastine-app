@@ -1,0 +1,26 @@
+name: Gemini model compatibility QA
+on:
+  push:
+    branches: ['qa/gemini-model-2026-12-06']
+    paths: ['.github/workflows/qa-gemini-model.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: node scripts/news/qa-auto-writer.mjs
+      - run: python scripts/news/qa-ai-illustrations.py
+      - run: node scripts/news/editorial-quality.mjs --check
+      - run: python scripts/news/qa-archive-only.py
