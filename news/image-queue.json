@@ -1,0 +1,96 @@
+{
+  "schema": "korastine.image-queue.v1",
+  "requests": [
+    {
+      "id": "fg-543371",
+      "fingerprint": "90ba8ae0d7e90d0a74bb8fe0307f9c0e84d5f5915336595b661d981143e4373b",
+      "created_at": 1796537523,
+      "fallback_after": 1796544723,
+      "status": "pending",
+      "headline": "الزمالك يتصدر مجموعته في دوري أبطال أفريقيا بعد الجولة الثانية",
+      "summary": "رفع الزمالك رصيده إلى ست نقاط عقب الفوز على مولودية الجزائر، في حين تعادل الإفريقي والمولودية في رصيد النقاط.",
+      "published_at": "2026-12-05T19:27:00Z",
+      "category": "دوري أبطال أفريقيا",
+      "teams": [
+        {
+          "id": "zamalek",
+          "name": "الزمالك",
+          "name_en": "Zamalek"
+        }
+      ],
+      "source": {
+        "name": "FilGoal",
+        "url": "https://www.filgoal.com/articles/543371"
+      },
+      "article_path": "news/articles/fg-543371.json"
+    },
+    {
+      "id": "yk-576567",
+      "fingerprint": "b3d6bdd440062e0e31ca3df39452be2d4f73c0fef376bd7a3f3f5f402878716e",
+      "created_at": 1796537523,
+      "fallback_after": 1796544723,
+      "status": "pending",
+      "headline": "راحة للاعبي الزمالك عقب العودة من الجزائر",
+      "summary": "قرر معتمد جمال منح الفريق يوم راحة الأحد بعد رحلة الجزائر والفوز على مولودية الجزائر.",
+      "published_at": "2026-12-05T18:31:00Z",
+      "category": "الدوري المصري",
+      "teams": [
+        {
+          "id": "zamalek",
+          "name": "الزمالك",
+          "name_en": "Zamalek"
+        }
+      ],
+      "source": {
+        "name": "Yallakora",
+        "url": "https://www.yallakora.com/news/576567/"
+      },
+      "article_path": "news/articles/yk-576567.json"
+    },
+    {
+      "id": "zamalek-mca-coach-20261205",
+      "fingerprint": "9eca8d56268d7fbb417d87c2454353db7241e9f3ee37ee6c985663a54b429ab7",
+      "created_at": 1796537523,
+      "fallback_after": 1796544723,
+      "status": "pending",
+      "headline": "معتمد جمال يشيد بلاعبي الزمالك بعد الانتصار على المولودية",
+      "summary": "أشاد مدرب الزمالك بتعامل لاعبيه مع الإصابات والإجهاد خلال الفوز خارج الأرض في دوري أبطال أفريقيا.",
+      "published_at": "2026-12-04T22:20:43.000Z",
+      "category": "دوري أبطال أفريقيا",
+      "teams": [
+        {
+          "id": "zamalek",
+          "name": "الزمالك",
+          "name_en": "Zamalek"
+        },
+        {
+          "id": "mc-alger",
+          "name": "مولودية الجزائر",
+          "name_en": "MC Alger"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/رسالة-خاصة-من-معتمد-جمال-بعد-انتصار-الزمالك-في-الجزائر"
+      },
+      "article_path": "news/articles/zamalek-mca-coach-20261205.json"
+    },
+    {
+      "id": "ww-c3af84f67bd567945112116f",
+      "fingerprint": "71173a8c7805945f00f874eaeda2ad8c055c35e353e14ef322ed0b2a1fbaf03e",
+      "created_at": 1796537523,
+      "fallback_after": 1796544723,
+      "status": "pending",
+      "headline": "متابعة مستقبل أمين شياخة في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل أمين شياخة. لا يوجد تأكيد لإتمام انتقال.",
+      "published_at": "2026-12-04T22:15:10.000Z",
+      "category": "الانتقالات",
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/شياخة-ومرموش-شراكة-جزائرية-مصرية-محتملة-في-البريميرليغ"
+      },
+      "article_path": "news/articles/ww-c3af84f67bd567945112116f.json"
+    }
+  ]
+}
