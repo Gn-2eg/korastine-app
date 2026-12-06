@@ -376,79 +376,15 @@ const pageHead=(eyebrow,h1,sub)=>'<nav><a href="/scores/">جدول المبار�
   +'<section class="t-hero"><div class="t-idtext"><p class="t-eyebrow">'+esc(eyebrow)+'</p><h1 class="t-name">'+h1+'</h1>'
   +'<p class="t-comp">'+sub+'</p></div></section>';
 const pageExtra=(route,title,desc)=>og(route,title,desc)+'<meta name="robots" content="noindex,follow">'+'<style>'+teamStyleV2+'</style>';
-const teamIndexBody='<nav><a href="/scores/">جدول المباريات حسب التاريخ</a><a href="/">التطبيق</a></nav>'
-  +'<section class="t-hero"><div class="t-idtext"><p class="t-eyebrow">كل الفرق</p><h1 class="t-name">صفحات الفرق</h1>'
-  +'<p class="t-comp">'+teamList.length+' فريق في '+teamByComp.size+' بطولة مسجلة، من '+L.COMPS.length+' بطولة في التطبيق</p>'
-  +'<p class="t-caption">صفحة واحدة لكل فريق، مبنية من المباريات المسجلة في بيانات كورهسطين. اختر بطولة ثم فريقًا.</p></div></section>'
-  /* Every competition the app covers is listed, so the structure is complete even where
-   * no team has a page yet. A competition with no pages gets no link and says so. */
-  +[...new Set(L.COMPS.map(c=>c.id))].sort((a,b)=>compName(a).localeCompare(compName(b),"ar")).map(compId=>{
-    const teams=[...(teamByComp.get(compId)||[])].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
-    const head=teams.length
-      ?'<h2 class="t-h"><a href="/team/league/'+esc(compId)+'/">'+esc(compName(compId))+'</a><span class="t-count">'+teams.length+'</span></h2>'
-      :'<h2 class="t-h">'+esc(compName(compId))+'<span class="t-count">0</span></h2>';
-    const grid=teams.length
-      ?'<ul class="t-grid">'+teams.map(teamCard).join("")+'</ul>'
-      :'<p class="t-caption">مفيش فرق مسجلة في البيانات المتاحة لهذه البطولة لحد الآن.</p>';
-    return head+grid}).join("")
-  +'<small class="t-caption">الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
-/* One index per competition, a national-team index and the match calendar. They hang off
- * /team/ and /matches/calendar/, stay out of the sitemap, and every link points at a page
- * that was actually generated. */
-for(const [compId,teams] of teamByComp){
-  const sorted=[...teams].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
-  const route="/team/league/"+compId+"/";
-  const name=compName(compId);
-  const title="فرق "+name;
-  const desc="كل فرق "+name+" في كورهسطين، صفحة لكل فريق من المباريات المسجلة.";
-  const body=pageHead("كل فرق البطولة",'فرق '+esc(name),sorted.length+' فريق في '+esc(name)+'، كل فريق بصفحته')
-    +'<ul class="t-grid">'+sorted.map(t=>teamCard(t,false)).join("")+'</ul>'
-    +'<small class="t-caption">الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
-  render(route,title,desc,body,pageExtra(route,title,desc),false,teamPages,{omitH1:true});
-}
-const nationalTeams=teamList.filter(t=>NATIONAL_COMPS.has(t.comp));
-if(nationalTeams.length){
-  const byComp=new Map();
-  for(const t of nationalTeams){if(!byComp.has(t.comp))byComp.set(t.comp,[]);byComp.get(t.comp).push(t);}
-  const route="/team/national/";
-  const title="صفحات المنتخبات";
-  const desc="صفحة لكل منتخب في كورهسطين، من المباريات المسجلة في البطولات الوطنية.";
-  const body=pageHead("المنتخبات",'صفحات المنتخبات',nationalTeams.length+' منتخب في '+byComp.size+' بطولة')
-    +[...byComp.entries()].sort((a,b)=>compName(a[0]).localeCompare(compName(b[0]),"ar")).map(([compId,teams])=>
-      '<h2 class="t-h">'+esc(compName(compId))+'<span class="t-count">'+teams.length+'</span></h2><ul class="t-grid">'
-      +[...teams].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar")).map(t=>teamCard(t,false)).join("")+'</ul>').join("")
-    +'<small class="t-caption">الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
-  render(route,title,desc,body,pageExtra(route,title,desc),false,teamPages,{omitH1:true});
-}
-/* Month grid over the days we actually hold, linking each covered day to its page. */
-if(days.length){
-  const withData=new Map(days.map(d=>[d.key,d]));
-  const today=new Date();today.setHours(12,0,0,0);
-  const year=today.getFullYear(),month=today.getMonth();
-  const firstDow=new Date(year,month,1).getDay(),lastDay=new Date(year,month+1,0).getDate();
-  const monthLabel=new Intl.DateTimeFormat("ar-EG",{month:"long",year:"numeric",timeZone:"Africa/Cairo"}).format(today);
-  const cells=[];
-  const dow=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  for(const n of dow) cells.push('<li class="t-dow">'+n+'</li>');
-  for(let i=0;i<firstDow;i++) cells.push('<li class="t-day t-day--pad"></li>');
-  for(let d=1;d<=lastDay;d++){
-    const key=dateKey(new Date(year,month,d));
-    const hit=withData.get(key);
-    cells.push(hit
-      ?'<li class="t-day"><a href="'+esc(hit.route)+'"><b>'+d+'</b><small>'+hit.count+' مباراة</small></a></li>'
-      :'<li class="t-day t-day--off"><b>'+d+'</b><small>بدون بيانات</small></li>');
-  }
-  const route="/matches/calendar/";
-  const title="جدول المباريات";
-  const desc="تقويم الشهر: الأيام المسجلة عندنا في كورهسطين، ولكل يوم صفحة بمبارياته.";
-  const body=pageHead("تقويم المباريات",'جدول المباريات',esc(monthLabel)+' · '+days.length+' يوم مسجل')
-    +'<ul class="t-cal">'+cells.join("")+'</ul>'
-    +'<p class="t-caption">الأيام اللي عندنا بيانات لها بس بتفتح. الأيام التانية مالهاش صفحة، ومش بنعرض فيها صفر مباريات كأنه نتيجة.</p>';
-  render(route,title,desc,body,pageExtra(route,title,desc),false,teamPages,{omitH1:true});
-}
-render("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.",teamIndexBody,og("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.")+'<meta name="robots" content="noindex,follow">'+'<style>'+teamStyleV2+'</style>',false,teamPages,{omitH1:true});
 /* Manifest of the same keys, so the app only ever links to pages that exist. */
-const teamManifest={v:1,at:dateKey(new Date()),keys:[...byTeam.values()].map(t=>t.comp+"-"+t.id)};
+/* The app's only entry point to a team page: the key, the Arabic name and the local
+ * crest, grouped by competition, so a competition view can list its own teams and a
+ * link can never point at a page that was not generated. */
+const teamManifest={v:2,at:dateKey(new Date()),
+  keys:[...byTeam.values()].map(t=>t.comp+"-"+t.id),
+  teams:Object.fromEntries([...teamByComp.entries()].map(([c,ts])=>[c,
+    [...ts].sort((a,b)=>String(arName(a.name)).localeCompare(String(arName(b.name)),"ar"))
+      .map(t=>[String(t.id),arName(t.name),localLogo(t.logo)||null])]))};
 await fs.mkdir(root,{recursive:true});
 await fs.writeFile(path.join(root,"team-index.json"),JSON.stringify(teamManifest));
 

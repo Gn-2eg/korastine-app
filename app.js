@@ -184,9 +184,17 @@ function KSCompExtra(host,data,tab){
  if(data.season)host.appendChild(O("p","dash-season",data.season));
  if(tab==="scorers"||tab==="assists"){var rows=tab==="scorers"?data.goals:data.assists;if(tab==="assists"&&!rows.length&&data.goals.some(function(p){return p.assists!=null&&p.assists!==""&&Number.isFinite(Number(p.assists))})){rows=data.goals.filter(function(p){return p.assists!=null&&p.assists!==""&&Number.isFinite(Number(p.assists))}).map(function(p){return Object.assign({},p,{value:p.assists})}).sort(function(a,b){return b.value-a.value});host.appendChild(O("p","dash-note","التمريرات الحاسمة للاعبين الموجودين في قائمة الهدافين فقط، وليست ترتيبًا كاملًا للبطولة."))}if(rows.length)host.appendChild(ue(rows,false,tab==="assists"?"تمريرات حاسمة":"أهداف"));else host.appendChild(pe("المصدر لا يوفر بيانات مؤكدة لهذا القسم."));return}
  var groups=data.groups||[],rows=[],seen=new Set();groups.forEach(function(g){g.rows.forEach(function(r){if(r.name&&!seen.has(r.name)){seen.add(r.name);rows.push(r)}})});
+ if(tab==="teams"){
+  var pl=KSTeamList(S);
+  if(pl===null)KSTeamLoad().then(function(){he()});
+  else if(pl.length){
+   host.appendChild(O("p","dash-note","اضغط على أي فريق لتفتح صفحته: مبارياته ونتائجه المسجلة."));
+   pl.forEach(function(t){var a=document.createElement("a");a.className="fx-row";a.href="/team/"+encodeURIComponent(S+"-"+t[0])+"/";var ic=O("span","fx-ic");if(t[2]){var im=A(t[2],"logo");if(im)ic.appendChild(im)}a.appendChild(ic);a.appendChild(O("span","fx-nm",t[1]));host.appendChild(a)});
+  }
+  if(rows.length){host.appendChild(O("p","dash-note","الفرق الموجودة في جداول المرحلة المتاحة من المصدر، وليست بالضرورة كل المشاركين في البطولة."));rows.forEach(function(r){var b=O("div","fx-row"),ic=O("span","fx-ic"),im=A(r.logo,"logo");if(im)ic.appendChild(im);b.appendChild(ic);b.appendChild(O("span","fx-nm",r.name));host.appendChild(b)})}
+  return}
  if(data.sstart>Date.now()||!rows.length){host.appendChild(pe("لا تتوفر بيانات ترتيب مؤكدة لاستخراج هذا القسم."));return}
  var current=C&&C.matches?C.matches.filter(function(m){return m.comp===S}):[],names=new Set(current.flatMap(function(m){return [m.home,m.away]}));if(names.size>=2&&!rows.some(function(r){return names.has(r.name)})){host.appendChild(pe("بيانات الموسم المتاحة لا تطابق الفرق الحالية."));return}
- if(tab==="teams"){host.appendChild(O("p","dash-note","الفرق الموجودة في جداول المرحلة المتاحة من المصدر، وليست بالضرورة كل المشاركين في البطولة."));rows.forEach(function(r){var b=O("div","fx-row"),ic=O("span","fx-ic"),im=A(r.logo,"logo");if(im)ic.appendChild(im);b.appendChild(ic);b.appendChild(O("span","fx-nm",r.name));host.appendChild(b)});return}
  if(tab==="stats"){host.appendChild(O("p","dash-note","إحصائيات مشتقة فقط من جداول المرحلة المتاحة؛ لا تمثل بالضرورة الموسم بالكامل."));var all=groups.flatMap(function(g){return g.rows});if(all.length!==rows.length){host.appendChild(pe("توجد مراحل متداخلة؛ لا يمكن جمع الإحصائيات دون تكرار."));return}function sum(field){return rows.every(function(r){return r[field]!=null&&r[field]!==""&&Number.isInteger(Number(r[field]))&&Number(r[field])>=0})?rows.reduce(function(s,r){return s+Number(r[field])},0):null}var played=sum("played"),gf=sum("gf"),ga=sum("ga");W(host,"الفرق في الجدول",rows.length);if(played!==null&&played%2===0){W(host,"المباريات المحتسبة في الجدول",String(played/2));}if(gf!==null&&ga!==null&&gf===ga)W(host,"الأهداف المحتسبة في الجدول",String(gf));if(played!==null&&played>0&&played%2===0&&gf!==null&&gf===ga)W(host,"متوسط الأهداف للمباراة",(gf/(played/2)).toFixed(2));}
 }
 
@@ -627,6 +635,7 @@ function he(){var e=le(),t=te(S),a=n.compLogo&&n.compLogo(S)||n.UNKNOWN_LOGO;e.i
 
 /* Team pages: the app links only to pages present in the published team index. */
 function KSTeamState(){return window.KSTeamPageState||(window.KSTeamPageState={keys:null,p:null})}
-function KSTeamLoad(){var s=KSTeamState();if(s.p)return s.p;s.p=fetch("team-index.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){s.keys=new Set(j&&Array.isArray(j.keys)?j.keys:[]);return s.keys}).catch(function(){s.keys=new Set();return s.keys});return s.p}
+function KSTeamLoad(){var s=KSTeamState();if(s.p)return s.p;s.p=fetch("team-index.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){s.keys=new Set(j&&Array.isArray(j.keys)?j.keys:[]);s.teams=j&&j.teams&&typeof j.teams==="object"?j.teams:{};return s.keys}).catch(function(){s.keys=new Set();return s.keys});return s.p}
 function KSTeamHref(comp,id){if(!comp||id==null||String(id)==="")return null;var s=KSTeamState();if(!s.keys){KSTeamLoad();return null}var k=comp+"-"+String(id);return s.keys.has(k)?"/team/"+encodeURIComponent(k)+"/":null}
+function KSTeamList(comp){var s=KSTeamState();if(!s.keys||!s.teams)return null;var a=s.teams[comp];return Array.isArray(a)?a:[]}
 try{KSTeamLoad()}catch(_tp){}

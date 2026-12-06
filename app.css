@@ -645,6 +645,7 @@ body.fx-open{overflow:hidden}
 .fx-x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#0e1822;color:var(--text);font-size:14px;cursor:pointer}
 .fx-list{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 10px calc(14px + var(--safe-b,0px))}
 .fx-sec{margin:12px 6px 6px;font-size:12px;font-weight:800;color:var(--muted)}
+a.fx-row{text-decoration:none;color:inherit}
 .fx-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0 0 6px;padding:6px 12px;background:#0e1822;color:var(--text);border:1px solid transparent;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fx-row .fx-nm{flex:1 1 auto;text-align:start;min-width:0}
 .fx-row.on{border-color:var(--green);background:#0f2a22}
