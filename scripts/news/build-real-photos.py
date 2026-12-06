@@ -16,14 +16,11 @@ def commons_original(title):
     h=hashlib.md5(title.encode("utf-8")).hexdigest()
     return "https://upload.wikimedia.org/wikipedia/commons/"+h[0]+"/"+h[:2]+"/"+urllib.parse.quote(title,safe="(),._-")
 EXTRA=[
-("chelsea-liverpool-postmatch-20261205","Cfc_v_liv5wik.jpg","Brian Minkoff London-Pixels","by-sa/4.0","مواجهة تشيلسي وليفربول في كأس الاتحاد الإنجليزي عام 2020 — صورة أرشيفية","5329911e479132d039976fcf3a4fc2ffb4cb30e3"),
 ("ww-1ea4f624d5a3555fd979a1c4","Hossam_Hassan.png","Al AHLY TV","by/3.0","حسام حسن عام 2018 — صورة أرشيفية",None),
 ("upamecano-transfer-reports-20261204","Dayot_Upamecano_France_v_Sweden_6.30.26-119.jpg","Bryan Berlin","by-sa/4.0","دايو أوباميكانو مع فرنسا في 30 يونيو 2026 — صورة أرشيفية",None),
-("europe-saturday-fixtures-20261205","Chelsea_1_Liverpool_0_(41947684632).jpg","@cfcunofficial (Chelsea Debs) London","by-sa/2.0","مواجهة تشيلسي وليفربول في 6 مايو 2018 — صورة أرشيفية","fb71594bf88aead9ee0da5024ef4b8418bf9dceb"),
 
 ]
 EXTRA.extend([
-("ww-52ee88c3dcae441e135404c5","Diaz_Milan_2022.jpg","Saggittarius A","by-sa/4.0","إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",None),
 ("ww-f23968a1ae144031dfa19aa1","Essam_El-Hadary_in_World_Cup_2018.jpg","Анна Нэсси","by-sa/3.0","عصام الحضري في كأس العالم 2018 — صورة أرشيفية",None),
 ("ww-35b47ba55dd07e7f2a41ddbe","Ittihad_stadium,_Saudi_Arabia,_Jeddah.jpg","Alen Marošević","by-sa/4.0","صورة أرشيفية من ملعب الاتحاد في جدة، فبراير 2018",None)
 ])
@@ -47,7 +44,6 @@ SPECS.extend((aid,title,commons_original(title),author,license,caption,sha) for 
 SUBJECTS={
  "بشير بلومي":"ww-2b01d82ea08af36a6175cc8a",
  "محمد بلومي":"ww-2b01d82ea08af36a6175cc8a",
- "إبراهيم دياز":"ww-52ee88c3dcae441e135404c5",
  "عصام الحضري":"ww-f23968a1ae144031dfa19aa1",
  "حسام حسن":"ww-1ea4f624d5a3555fd979a1c4",
  "دايو أوباميكانو":"upamecano-transfer-reports-20261204",
@@ -86,6 +82,7 @@ spec_by_id={spec[0]:spec for spec in SPECS}
 known_ids=set(spec_by_id)
 for _,_,item in [(p,d,i) for p,d in pages for i in d["items"]]:
     if item["id"] in known_ids or "-photo-" in (item.get("image") or {}).get("thumb",""):continue
+    if any(x in (item.get("image") or {}).get("original","") for x in ["Diaz_Milan_2022.jpg","Cfc_v_liv5wik.jpg","Chelsea_1_Liverpool_0_(41947684632).jpg"]):continue
     # The sole unambiguous named subject must be present in the headline, or in a transfer's exact player field.
     name=(item.get("transfer") or {}).get("player",{}).get("name") if item.get("kind")=="transfer" else None
     import re
