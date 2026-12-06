@@ -1,0 +1,93 @@
+name: KORASTINE Auto Writer acceptance
+on:
+  push:
+    branches: ['qa/auto-writer-2026-12-06']
+    paths: ['.github/workflows/qa-auto-writer.yml','scripts/news/**','news.js','news.css']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0 playwright==1.56.0
+      - name: Provider contracts and fallback rules (no live API credentials)
+        run: |
+          node --check news.js
+          node --check scripts/news/discover-editorial.mjs
+          node scripts/news/qa-auto-writer.mjs
+          python scripts/news/qa-ai-illustrations.py
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const s=fs.readFileSync('news.js','utf8');
+          const f=new Function(s.slice(s.indexOf('function validAiImage'),s.indexOf('function rawName'))+';return {validAiImage,attributionFree,isArchivePhoto};')();
+          const im={type:'ai_illustration',thumb:'news/images/test-ai-480.webp',hero:'news/images/test-ai-960.webp',caption:'صورة توضيحية مولدة بالذكاء الاصطناعي',credit:'KORASTINE AI'};
+          assert.ok(f.attributionFree(im));assert.equal(f.isArchivePhoto({image:im}),false);assert.equal(f.attributionFree({...im,caption:'صورة حقيقية'}),false);
+          assert.ok(s.includes('صورة توضيحية AI'));
+          console.log('AI_DISCLOSURE_CONTRACT_PASS');
+          JS
+      - name: Build real-source snapshot and validate production pipeline without credentials
+        run: |
+          node scripts/news/discover-editorial.mjs
+          node scripts/news/editorial-quality.mjs
+          node scripts/news/auto-writer.mjs
+          python scripts/news/build-real-photos.py
+          python scripts/news/archive-only.py
+          node scripts/news/editorial-quality.mjs
+          python scripts/news/ai-illustrations.py
+          node scripts/news/editorial-quality.mjs --check
+          python scripts/news/qa-archive-only.py
+      - run: python -m playwright install chromium
+      - name: Browser checks on current actual news and images
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/news-http.log 2>&1 &
+          python scripts/news/qa-news-browser.py
+      - name: Prepare bounded QA-only data patch
+        run: |
+          git add -- news/feed news/articles news/images
+          git diff --cached --binary -- news/ > /tmp/news.patch
+          git rev-parse HEAD > /tmp/news-base
+          test "$(wc -c </tmp/news.patch)" -le 5000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auto-writer-qa-snapshot
+          path: |
+            /tmp/news.patch
+            /tmp/news-base
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/qa/auto-writer-2026-12-06'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: auto-writer-qa-snapshot
+          path: /tmp/qa
+      - name: Publish actual verified news data only to QA
+        run: |
+          set -eu
+          test "$(cat /tmp/qa/news-base)" = "$(git rev-parse HEAD)"
+          test -s /tmp/qa/news.patch || exit 0
+          git apply --check /tmp/qa/news.patch
+          git apply --index /tmp/qa/news.patch
+          python - <<'PY'
+          import subprocess,re
+          files=subprocess.check_output(['git','diff','--cached','--name-only']).decode().splitlines()
+          assert files and all(re.fullmatch(r'news/(?:feed/page-[1-5]\.json|articles/[A-Za-z0-9_-]+\.json|images/(?:[A-Za-z0-9_-]+-photo-(?:480|960)\.webp|photo-credits\.json))',p) for p in files)
+          PY
+          git config user.name korastine-bot
+          git config user.email actions@users.noreply.github.com
+          git commit -m "news: validated real news snapshot (AI providers disabled)"
+          git push origin HEAD:qa/auto-writer-2026-12-06
