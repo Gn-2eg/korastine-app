@@ -144,12 +144,13 @@
   }
 
   /* ---------- validation: أي خبر مش مكتمل بيتشال، مش بيتخمّن ---------- */
+  var emptyEditorial = /هذا العنوان منشور|لم نضف نص|التغطية الأصلية من رابط|متابعة لأحدث مستجدات كرة القدم|عنوان من المصدر|التفاصيل الكاملة متاحة عبر رابط/;
   function cleanItem(raw) {
     if (!raw || typeof raw !== "object") return null;
     var id = txt(raw.id, 64);
     if (!/^[A-Za-z0-9_-]{4,64}$/.test(id)) return null;
     var headline = txt(raw.headline, 200);
-    if (headline.length < 8) return null;
+    if (headline.length < 8 || emptyEditorial.test(headline + " " + (raw.summary || ""))) return null;
     var pub = isoTs(raw.published_at);
     if (!pub) return null;
     if (pub > Date.now() + 3600000) return null;
@@ -201,6 +202,8 @@
       teams: teams,
       image: imageObj(raw.image),
       source: source,
+      category: txt(raw.category, 120),
+      sources: (Array.isArray(raw.sources) ? raw.sources : []).slice(0, 4).map(function(s) { return { name: txt(s.name, 80), url: safeUrl(s.url) }; }).filter(function(s) { return s.name && s.url.indexOf("https://") === 0; }),
       transfer: transfer
     };
   }
@@ -811,7 +814,7 @@
       var fig = el("figure", "nw-a-fig");
       var img = el("img", "nw-a-img");
       img.src = it.image.hero;
-      img.alt = "";
+      img.alt = it.image.caption || "";
       img.decoding = "async";
       fig.appendChild(img);
       if (isArchivePhoto(it)) {
@@ -830,7 +833,7 @@
     }
     var h1 = el("h1", "nw-a-hl", it.headline);
     wrap.appendChild(h1);
-    if (it.subhead) wrap.appendChild(el("p", "nw-a-sub", it.subhead));
+    if (it.summary || it.subhead) wrap.appendChild(el("p", "nw-a-sub", it.summary || it.subhead));
     wrap.appendChild(badgesFor(it));
 
     var meta = el("div", "nw-a-meta");
@@ -838,7 +841,7 @@
     try { time.dateTime = new Date(it.pub).toISOString(); } catch (e) {}
     meta.appendChild(time);
     if (it.upd) meta.appendChild(el("span", null, "آخر تحديث " + fmtFull(it.upd)));
-    if (it.comp) meta.appendChild(el("span", null, it.comp.name));
+    if (it.comp || it.category) meta.appendChild(el("span", null, it.comp ? it.comp.name : it.category));
     wrap.appendChild(meta);
 
     if (it.teams && it.teams.length) {
@@ -863,6 +866,18 @@
       wrap.appendChild(el("p", "nw-a-p nw-a-warn", "نص الخبر الكامل مش متاح دلوقتي."));
     }
 
+    if (state === "ok") {
+      var refs = [it.source].concat(it.sources || []).filter(function(x) { return x && x.name && /^https:\/\//.test(x.url); });
+      if (refs.length) {
+        var note = el("div", "nw-a-meta", "المراجع: ");
+        var seenRefs = {};
+        refs.forEach(function(x) {
+          if (seenRefs[x.url]) return; seenRefs[x.url] = true;
+          var link = el("a", null, x.name); link.href = x.url; link.target = "_blank"; link.rel = "noopener noreferrer"; note.appendChild(link);
+        });
+        wrap.appendChild(note);
+      }
+    }
     R.art.appendChild(wrap);
   }
 
@@ -878,6 +893,7 @@
       if (gen !== S.gen) return;
       var j = res[0], cv = res[1];
       var raw = Object.assign({}, j || {});
+      if (raw.id !== id || !Array.isArray(raw.body) || raw.body.filter(function(b) { return b && b.type === "paragraph" && typeof b.text === "string"; }).length < 2 || emptyEditorial.test(raw.body.map(function(b) { return b && b.text || ""; }).join(" "))) throw new Error("editorial quality");
       raw.id = id;
       if (!raw.published_at && fallback) raw.published_at = new Date(fallback.pub).toISOString();
       if (!raw.headline && fallback) raw.headline = fallback.headline;
@@ -886,7 +902,7 @@
         raw.teams = fallback.teams.map(function (t) { return { id: t.id, name: t.name, name_en: t.en }; });
       }
       if (!raw.competition && fallback && fallback.comp) raw.competition = { id: fallback.comp.id, name: fallback.comp.name };
-      if (!raw.image && fallback && fallback.image) raw.image = Object.assign({}, fallback.image);
+      // Never restore a deliberately removed photograph from an older feed response.
       if (!raw.source && fallback && fallback.source) raw.source = { name: fallback.source.name, url: fallback.source.url };
       if (!raw.transfer && fallback && fallback.transfer) {
         raw.transfer = {
