@@ -184,5 +184,23 @@
     "article_sha256": "e3cc191f52c8fa419043c1c604c5c44a53cbdba2007f6a9f7a2b9c5e882cb254",
     "thumb_sha256": "c0b65302efb7baad5534747082ff0a983610be62e0259341c50b9973a114c170",
     "hero_sha256": "4223e34e1603e1d818fb504dcf9981c7a8ff83cb0b9a4d357b61425b75194c0c"
+  },
+  "fg-543371": {
+    "type": "ai_illustration",
+    "author": "KORASTINE AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "review": "visual-model-pass",
+    "article_sha256": "148ebfc19e563c50ce166796f75004eff185df8daeee9d3028d2adcba12ffb6b",
+    "thumb_sha256": "a4d86603c20b429cac886365109c738eedc2b809f8fbaf07aeb3c4dc0ffb6c3c",
+    "hero_sha256": "6d591d48b3f44da7051a87a12cf8db158496272424a9dee168dee7116d4c7157"
+  },
+  "yk-576567": {
+    "type": "ai_illustration",
+    "author": "KORASTINE AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "review": "visual-model-pass",
+    "article_sha256": "6524539100e9c4059d24823a054389f437708c136152fdbb3b2a31ad2957e307",
+    "thumb_sha256": "4452c546ca4b8eb7814e4638ed6fb78fb9e9308dac13f15d23425909d623939a",
+    "hero_sha256": "fc25598223615a6faca545da1e3af47c82fc515e86e5b6159f85da777a387d61"
   }
 }

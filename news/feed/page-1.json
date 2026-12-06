@@ -148,7 +148,13 @@
       },
       "published_at": "2026-12-05T19:27:00Z",
       "is_breaking": false,
-      "image": null,
+      "image": {
+        "type": "ai_illustration",
+        "thumb": "news/images/fg-543371-ai-480.webp",
+        "hero": "news/images/fg-543371-ai-960.webp",
+        "caption": "صورة تعبيرية",
+        "credit": "KORASTINE AI"
+      },
       "sources": [
         {
           "name": "FilGoal",
@@ -178,7 +184,13 @@
       },
       "published_at": "2026-12-05T18:31:00Z",
       "is_breaking": false,
-      "image": null
+      "image": {
+        "type": "ai_illustration",
+        "thumb": "news/images/yk-576567-ai-480.webp",
+        "hero": "news/images/yk-576567-ai-960.webp",
+        "caption": "صورة تعبيرية",
+        "credit": "KORASTINE AI"
+      }
     },
     {
       "schema": "korastine.news.v1",
