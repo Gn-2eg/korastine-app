@@ -1,10 +1,43 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-06T00:42:51.687Z",
+  "generated_at": "2026-12-06T00:46:24.987Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "ww-52ee88c3dcae441e135404c5",
+      "kind": "news",
+      "headline": "إبراهيم دياز يترقب فرصة جديدة مع ريال مدريد أمام أتلتيك بيلباو",
+      "summary": "تشير تقارير إلى احتمال حصول الدولي المغربي على دقائق إضافية مع استعداد ريال مدريد لمواجهة أرسنال أوروبيًا.",
+      "competition": null,
+      "teams": [
+        {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/هدية-أرسنال-تعيد-إبراهيم-دياز-إلى-حسابات-مدرب-ريال-مدريد"
+      },
+      "published_at": "2026-12-05T21:46:27.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/ww-52ee88c3dcae441e135404c5-photo-480.webp",
+        "hero": "news/images/ww-52ee88c3dcae441e135404c5-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",
+        "credit": "Saggittarius A · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Diaz_Milan_2022.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "category": "الدوري الإسباني",
+      "subject": "إبراهيم دياز"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "fg-543371",
@@ -84,7 +117,13 @@
         "license": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       "category": "الدوري الإنجليزي",
-      "subject": "محمد بلومي"
+      "subject": "محمد بلومي",
+      "sources": [
+        {
+          "name": "FilGoal",
+          "url": "https://www.filgoal.com/articles/543357"
+        }
+      ]
     },
     {
       "schema": "korastine.news.v1",
