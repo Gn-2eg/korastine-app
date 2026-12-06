@@ -64,14 +64,16 @@
   // note. Anything else (CC BY, agency, unknown text, missing credit) does
   // not render. Fewer images beats a licensed photo labelled as archive.
   // Photos only. The attribution is carried from the verified photo manifest.
+  function validAiImage(im) { return !!(im && im.type === 'ai_illustration' && /^news\/images\/[A-Za-z0-9_-]+-ai-480\.webp$/.test(im.thumb) && /^news\/images\/[A-Za-z0-9_-]+-ai-960\.webp$/.test(im.hero) && im.caption === 'صورة توضيحية مولدة بالذكاء الاصطناعي' && im.credit === 'KORASTINE AI' && !im.original && !im.license); }
   function attributionFree(im) {
+    if (validAiImage(im)) return true;
     return !!(im && /^news\/images\/[A-Za-z0-9_-]+-photo-480\.webp$/.test(im.thumb) &&
       /^news\/images\/[A-Za-z0-9_-]+-photo-960\.webp$/.test(im.hero) &&
       /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(im.original || "") &&
       /^https:\/\/creativecommons\.org\/(?:licenses\/(?:by|by-sa)\/[0-9.]+\/|publicdomain\/zero\/1\.0\/)$/.test(im.license || "") &&
       im.credit && /أرشيفية/.test(im.caption || ""));
   }
-  function isArchivePhoto(it) { return attributionFree(it.image); }
+  function isArchivePhoto(it) { return !validAiImage(it.image) && attributionFree(it.image); }
   // Ignore obsolete editorial-cover overlays. One canonical photo contract.
   function covers() { return Promise.resolve({}); }
   function applyCover(cv, item) { if (!attributionFree(item.image)) item.image = null; }
@@ -140,7 +142,7 @@
     if (!v || typeof v !== "object") return null;
     var thumb = imgPath(v.thumb), hero = imgPath(v.hero);
     if (!thumb && !hero) return null;
-    return { thumb: thumb || hero, hero: hero || thumb, caption: txt(v.caption, 200), credit: txt(v.credit, 120), original: safeUrl(v.original), license: safeUrl(v.license) };
+    return { thumb: thumb || hero, hero: hero || thumb, type: txt(v.type, 32), caption: txt(v.caption, 200), credit: txt(v.credit, 120), original: safeUrl(v.original), license: safeUrl(v.license) };
   }
 
   /* ---------- validation: أي خبر مش مكتمل بيتشال، مش بيتخمّن ---------- */
@@ -383,7 +385,8 @@
         box.appendChild(svgIcon("i-ball", "nw-noimg-i"));
       });
       box.appendChild(img);
-      if (isArchivePhoto(it)) box.appendChild(el("span", "nw-arch", "صورة أرشيفية"));
+      if (validAiImage(it.image)) box.appendChild(el("span", "nw-arch", "صورة توضيحية AI"));
+      else if (isArchivePhoto(it)) box.appendChild(el("span", "nw-arch", "صورة أرشيفية"));
     } else {
       box.classList.add("nw-noimg");
       box.appendChild(svgIcon("i-ball", "nw-noimg-i"));
@@ -817,18 +820,20 @@
       img.alt = it.image.caption || "";
       img.decoding = "async";
       fig.appendChild(img);
-      if (isArchivePhoto(it)) {
-        var cap = el("figcaption", "nw-arch", it.image.caption);
-        fig.appendChild(cap);
-        var credit = el("p", "nw-a-meta", it.image.credit + " · ");
-        var original = el("a", null, "الصورة الأصلية");
-        original.href = it.image.original; original.target = "_blank"; original.rel = "noopener noreferrer";
-        credit.appendChild(original);
-        var license = el("a", null, " · الترخيص");
-        license.href = it.image.license; license.target = "_blank"; license.rel = "noopener noreferrer";
-        credit.appendChild(license);
-        fig.appendChild(credit);
+      var cap = el("figcaption", "nw-photo-credit");
+      if (validAiImage(it.image)) { cap.textContent = "صورة توضيحية مولدة بالذكاء الاصطناعي · KORASTINE AI"; } else {
+      if (isArchivePhoto(it)) cap.appendChild(document.createTextNode("صورة أرشيفية · "));
+      var author = (it.image.credit || "").split(" · ")[0];
+      cap.appendChild(document.createTextNode("تصوير: " + author + " · "));
+      var original = el("a", null, "الأصل");
+      original.href = it.image.original; original.target = "_blank"; original.rel = "noopener noreferrer";
+      cap.appendChild(original);
+      var license = el("a", null, " · " + (it.image.credit.split(" · ")[1] || "الترخيص"));
+      license.href = it.image.license; license.target = "_blank"; license.rel = "noopener noreferrer";
+      cap.appendChild(license);
+      cap.appendChild(document.createTextNode(" · تعديل المقاس"));
       }
+      fig.appendChild(cap);
       wrap.appendChild(fig);
     }
     var h1 = el("h1", "nw-a-hl", it.headline);

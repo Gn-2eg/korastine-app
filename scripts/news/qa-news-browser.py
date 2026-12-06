@@ -1,5 +1,6 @@
 import json,pathlib,os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
+import time
 root=pathlib.Path("news")
 first=json.loads((root/"feed/page-1.json").read_text())
 items=[]
@@ -21,7 +22,7 @@ with sync_playwright() as p:
                 aid=it["id"]
                 try:
                     page.goto(base+"/#/news/"+aid,wait_until="domcontentloaded",timeout=15000)
-                    page.wait_for_function("(headline)=>document.querySelector('.nw-a-hl')?.textContent===headline",arg=it["headline"],timeout=12000)
+                    expect(page.locator(".nw-a-hl")).to_have_text(it["headline"],timeout=12000)
                     page.locator(".nw-a").wait_for(state="visible")
                     body=page.locator(".nw-a .nw-a-p")
                     assert body.count()>=2
@@ -31,9 +32,21 @@ with sync_playwright() as p:
                     actual=page.locator(".nw-a-img")
                     if it.get("image"):
                         assert actual.count()==1
-                        page.wait_for_function("document.querySelector('.nw-a-img')?.naturalWidth > 0",timeout=12000)
+                        for attempt in range(30):
+                            if actual.evaluate("e=>e.complete && e.naturalWidth>0"):break
+                            time.sleep(.2)
+                        else:raise AssertionError("Photo not decoded")
                         assert actual.get_attribute("src")==it["image"]["hero"]
                         assert "graphic" not in actual.get_attribute("src")
+                        credit=page.locator(".nw-photo-credit")
+                        assert credit.count()==1
+                        if it["image"].get("type")=="ai_illustration":
+                            assert "مولدة بالذكاء الاصطناعي" in credit.inner_text()
+                            assert not credit.locator("a").count()
+                        else:
+                            assert it["image"]["credit"].split(" · ")[0] in credit.inner_text()
+                            assert credit.locator("a").count()==2
+                        assert float(credit.evaluate("e=>parseFloat(getComputedStyle(e).fontSize)"))<=11
                         photos+=1
                     else:assert actual.count()==0
                     assert page.locator(".nw-a").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
