@@ -210,6 +210,10 @@ const formClass={ف:"w",ت:"d",خ:"l"};
  * value taken from a recorded match, and a section with nothing in it is not rendered. */
 /* Competitions whose teams are national teams, by the app's own competition id. */
 const NATIONAL_COMPS=new Set(["uefa.nations","fifa.friendly"]);
+/* Arabic names for national teams, keyed by the provider's English name. The app's own
+ * name map has no national-team entries, and these pages are the only place they show. */
+const NATIONAL_AR=(await fs.readFile("scripts/national-names-ar.json","utf8").then(JSON.parse).catch(()=>({})))||{};
+const arName=(name,national)=>national&&NATIONAL_AR[name]?NATIONAL_AR[name]:name;
 const TEAM_PAGE_V2=new Set(["eng.1-368"]);
 /* George approved the club-page layout on 2026-12-06; every team page renders it now.
  * The set stays as the per-page override used while the design was on trial, and
@@ -282,8 +286,9 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
   const comp=compName(t.comp);
   const first=new Date(Math.min(...rows.map(r=>r.date))),last=new Date(Math.max(...rows.map(r=>r.date)));
   const windowNote="البيانات المتاحة تغطي من "+dayLabel(first)+" إلى "+dayLabel(last)+".";
-  const title=t.name+" – "+comp;
-  const desc=t.name+" في "+comp+"، نتائج ومواعيد المباريات المسجلة في كورهسطين.";
+  const displayName=arName(t.name,NATIONAL_COMPS.has(t.comp));
+  const title=displayName+" – "+comp;
+  const desc=displayName+" في "+comp+"، نتائج ومواعيد المباريات المسجلة في كورهسطين.";
   const ld={"@context":"https://schema.org","@type":"SportsTeam","name":t.name,"sport":"Soccer","url":origin+route,...(t.logo?{"logo":origin+"/"+t.logo.replace(/^\/+/,"")}:{}),"memberOf":{"@type":"SportsOrganization","name":comp}};
   if(useTeamV2(t)){
     const sideScore=(m,side)=>side==="home"?[m.hs,m.as]:[m.as,m.hs];
@@ -295,7 +300,7 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
     const who=(m,side,sub)=>{
       const other=side==="home"?m.away:m.home;
       const mid=resolveId(slug(m),aliases.aliases);
-      const inner='<bdi>'+esc("ضد "+other)+'</bdi>';
+      const inner='<bdi>'+esc("ضد "+arName(other,NATIONAL_COMPS.has(t.comp)))+'</bdi>';
       const name=mid&&pages.has("/matches/"+mid+"/")?'<a href="/matches/'+mid+'/">'+inner+'</a>':inner;
       const logo=localLogo(side==="home"?m.awayLogo:m.homeLogo);
       return '<span class="t-who">'+(logo?'<img class="t-mini" src="'+esc(logo)+'" alt="" width="22" height="22" loading="lazy">':'')
@@ -322,7 +327,7 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
     const body='<nav><a href="/scores/">جدول المباريات حسب التاريخ</a><a href="/">التطبيق</a></nav>'
       +'<section class="t-hero"><div class="t-idrow">'
       +(crestPath?'<span class="t-crest"><img src="'+esc(crestPath)+'" alt="" width="60" height="60"></span>':'')
-      +'<div class="t-idtext"><p class="t-eyebrow">'+(NATIONAL_COMPS.has(t.comp)?'صفحة منتخب':'صفحة فريق')+'</p><h1 class="t-name"><bdi>'+esc(t.name)+'</bdi></h1><p class="t-comp">'+esc(comp)+'</p></div>'
+      +'<div class="t-idtext"><p class="t-eyebrow">'+(NATIONAL_COMPS.has(t.comp)?'صفحة منتخب':'صفحة فريق')+'</p><h1 class="t-name"><bdi>'+esc(displayName)+'</bdi></h1><p class="t-comp">'+esc(comp)+'</p></div>'
       +'</div>'
       +(rows.length?stats+formHtml+'<p class="t-caption">'+(form.length?'الأرقام من المباريات المسجلة عندنا فقط، وآخر '+form.length+' نتائج بالترتيب من الأحدث، مش سجل الموسم الكامل.':'الأرقام من المباريات المسجلة عندنا فقط، ولسه مفيش نتائج منتهية لهذا الفريق، فمفيش سجل موسم نحسبه.')+'</p>'
         :'<p class="t-caption">مفيش مباريات مسجلة لهذا الفريق في البيانات المتاحة.</p>')
@@ -363,9 +368,10 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
 const teamList=[...byTeam.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
 const teamByComp=new Map();
 for(const t of teamList){if(!teamByComp.has(t.comp))teamByComp.set(t.comp,[]);teamByComp.get(t.comp).push(t);}
-const teamCard=t=>{const lp=localLogo(t.logo);return '<li class="t-card"><a href="'+teamRoute(t)+'">'
+const teamCard=(t,withComp=true)=>{const lp=localLogo(t.logo);const nm=arName(t.name,NATIONAL_COMPS.has(t.comp));
+  return '<li class="t-card"><a href="'+teamRoute(t)+'">'
   +(lp?'<span class="t-crest"><img src="'+esc(lp)+'" alt="" width="28" height="28" loading="lazy"></span>':'')
-  +'<span class="t-nm"><bdi>'+esc(t.name)+'</bdi><small>'+esc(compName(t.comp))+'</small></span></a></li>'};
+  +'<span class="t-nm"><bdi>'+esc(nm)+'</bdi>'+(withComp?'<small>'+esc(compName(t.comp))+'</small>':'')+'</span></a></li>'};
 const pageHead=(eyebrow,h1,sub)=>'<nav><a href="/scores/">جدول المباريات حسب التاريخ</a><a href="/">التطبيق</a></nav>'
   +'<section class="t-hero"><div class="t-idtext"><p class="t-eyebrow">'+esc(eyebrow)+'</p><h1 class="t-name">'+h1+'</h1>'
   +'<p class="t-comp">'+sub+'</p></div></section>';
@@ -396,7 +402,7 @@ for(const [compId,teams] of teamByComp){
   const title="فرق "+name;
   const desc="كل فرق "+name+" في كورهسطين، صفحة لكل فريق من المباريات المسجلة.";
   const body=pageHead("كل فرق البطولة",'فرق '+esc(name),sorted.length+' فريق في '+esc(name)+'، كل فريق بصفحته')
-    +'<ul class="t-grid">'+sorted.map(teamCard).join("")+'</ul>'
+    +'<ul class="t-grid">'+sorted.map(t=>teamCard(t,false)).join("")+'</ul>'
     +'<small class="t-caption">الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
   render(route,title,desc,body,pageExtra(route,title,desc),false,teamPages,{omitH1:true});
 }
