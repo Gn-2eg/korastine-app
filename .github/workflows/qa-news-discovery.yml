@@ -2,7 +2,7 @@ name: News source and photo acceptance
 on:
   push:
     branches: ['qa/news-discovery-2026-12-06']
-    paths: ['.github/workflows/qa-news-discovery.yml','scripts/news/discover-editorial.mjs']
+    paths: ['.github/workflows/qa-news-discovery.yml','scripts/news/discover-editorial.mjs','scripts/news/qa-news-browser.py']
 permissions:
   contents: read
 jobs:
