@@ -1,0 +1,397 @@
+{
+  "source": "crest audit workbook 2026-12-06, Defect list; remaining after PR64",
+  "rows": [
+    {
+      "comp": "caf.champions",
+      "id": "19217",
+      "name": "ASEC Mimosas",
+      "country": "Ivory Coast",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "132919",
+      "name": "African Stars",
+      "country": "Namibia",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "132931",
+      "name": "Aiglons FC",
+      "country": "Guinea",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "18831",
+      "name": "Al-Merrikh",
+      "country": "Sudan",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "133222",
+      "name": "Asswehly SC",
+      "country": "Libya",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "132933",
+      "name": "Canchungo",
+      "country": "Guinea-Bissau",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "132917",
+      "name": "Gaborone United",
+      "country": "Botswana",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "8004",
+      "name": "Gor Mahia",
+      "country": "Kenya",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "19417",
+      "name": "JS Saoura",
+      "country": "Algeria",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "133223",
+      "name": "KVZ",
+      "country": "Tanzania",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "133217",
+      "name": "Lijabatho",
+      "country": "Lesotho",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "133216",
+      "name": "Medina United",
+      "country": "Gambia",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "133214",
+      "name": "Mighty Wanderers",
+      "country": "Malawi",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "8054",
+      "name": "Power Dynamos",
+      "country": "Zambia",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "132913",
+      "name": "Rahimo FC",
+      "country": "Burkina Faso",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "17795",
+      "name": "Rivers United FC",
+      "country": "Nigeria",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "22563",
+      "name": "Scottland Mabvuku",
+      "country": "Zimbabwe",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "133224",
+      "name": "Sidama Coffee",
+      "country": "Ethiopia",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "22077",
+      "name": "Stade Malien",
+      "country": "Mali",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "10674",
+      "name": "TP Mazembe",
+      "country": "DR Congo",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "20854",
+      "name": "Teungueth",
+      "country": "Senegal",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "19222",
+      "name": "UD Songo",
+      "country": "Mozambique",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.champions",
+      "id": "18628",
+      "name": "Vipers SC",
+      "country": "Uganda",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.confed",
+      "id": "133123",
+      "name": "Al Hilal Port Sudan",
+      "country": "Sudan",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.confed",
+      "id": "133118",
+      "name": "Entente Boulet Rouge",
+      "country": "Mauritius",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "caf.confed",
+      "id": "133111",
+      "name": "UD Internacional",
+      "country": "Equatorial Guinea",
+      "countryReview": "needs independent confirmation"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "131463",
+      "name": "Alcalá",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "131419",
+      "name": "Atlético Melilla",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133832",
+      "name": "Atlético Pinatarense",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "131465",
+      "name": "Atlético Tordesillas",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133833",
+      "name": "Atlético Unión Güímar",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "22372",
+      "name": "CD Baztán",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "22432",
+      "name": "CD Cuarte",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133836",
+      "name": "CD San José",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133838",
+      "name": "CD Tedeón",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "12585",
+      "name": "CD Tudelano",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133839",
+      "name": "CF Calamocha",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133840",
+      "name": "CF San Rafael",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133841",
+      "name": "CP Talayuela",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133851",
+      "name": "Ceuta 6 de Junio",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133834",
+      "name": "Ciudad De Lucena",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "9141",
+      "name": "Don Benito",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "6825",
+      "name": "Gimnastica Segoviana",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "20824",
+      "name": "Llanera",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "21713",
+      "name": "Manacor",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "21722",
+      "name": "Manresa",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "131412",
+      "name": "Maracena",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "3748",
+      "name": "Pontevedra",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "2571",
+      "name": "Recreativo Huelva",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133850",
+      "name": "SD Noja",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133843",
+      "name": "Sporting de Alcázar",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "esp.copa_del_rey",
+      "id": "133845",
+      "name": "UD Castellonense",
+      "country": "Spain",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "ita.coppa_italia",
+      "id": "4002",
+      "name": "Potenza",
+      "country": "Italy",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "ita.coppa_italia",
+      "id": "4347",
+      "name": "Ravenna",
+      "country": "Italy",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "ita.coppa_italia",
+      "id": "131836",
+      "name": "Union Brescia",
+      "country": "Italy",
+      "countryReview": "competition country"
+    },
+    {
+      "comp": "ksa.kings.cup",
+      "id": "22279",
+      "name": "Al Bukayriyah",
+      "country": "Saudi Arabia",
+      "countryReview": "competition country"
+    }
+  ]
+}
