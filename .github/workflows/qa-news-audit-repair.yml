@@ -1,0 +1,94 @@
+name: News audit repair acceptance
+on:
+  push:
+    branches: ['qa/news-factual-image-review-2026-12-06']
+    paths: ['.github/workflows/qa-news-audit-repair.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0 playwright==1.56.0
+      - name: Apply audited corrections offline and verify queue
+        run: |
+          node scripts/news/editorial-quality.mjs
+          python scripts/news/archive-only.py
+          python scripts/news/instinct-queue.py
+          node scripts/news/editorial-quality.mjs --check
+          python scripts/news/qa-archive-only.py
+          python scripts/news/qa-instinct-queue.py
+          python scripts/news/qa-ai-illustrations.py
+          python - <<'PY'
+          import json,subprocess,pathlib
+          root=pathlib.Path("news")
+          read=lambda p:json.loads(p.read_text())
+          q=read(root/"image-queue.json")
+          old=json.loads(subprocess.check_output(["git","show","HEAD:news/image-queue.json"]))
+          a=read(root/"feed/page-1.json")
+          before=json.loads(subprocess.check_output(["git","show","HEAD:news/feed/page-1.json"]))
+          items={i["id"]:i for i in a["items"]}
+          prev={i["id"]:i for i in before["items"]}
+          bad={"ww-52ee88c3dcae441e135404c5","chelsea-liverpool-postmatch-20261205","europe-saturday-fixtures-20261205"}
+          assert set(items)==set(prev)
+          for aid in bad:
+              assert not items[aid]["image"]
+              assert not read(root/"articles"/(aid+".json"))["image"]
+          assert all(items[aid].get("image")==prev[aid].get("image") for aid in items.keys()-bad)
+          assert bad <= {x["id"] for x in q["requests"]}
+          assert all(x in q["requests"] or any(y["id"]==x["id"] and y["created_at"]==x["created_at"] for y in q["requests"]) for x in old["requests"])
+          assert "بيلباو" in items["ww-52ee88c3dcae441e135404c5"]["summary"]
+          print("AUDIT_REPAIR_PASS",len(items),len(q["requests"]))
+          PY
+      - run: python -m playwright install chromium
+      - name: Verify actual news browser views
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/news-http.log 2>&1 &
+          python scripts/news/qa-news-browser.py
+      - name: Prepare approved data changes
+        run: |
+          git add -- news/feed news/articles news/image-queue.json
+          git diff --cached --binary -- news/ > /tmp/review.patch
+          git rev-parse HEAD > /tmp/review-base
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-repair
+          path: |
+            /tmp/review.patch
+            /tmp/review-base
+  seed-qa:
+    needs: verify
+    if: github.ref == 'refs/heads/qa/news-factual-image-review-2026-12-06'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: audit-repair
+          path: /tmp/review
+      - run: |
+          set -eu
+          test "$(cat /tmp/review/review-base)" = "$(git rev-parse HEAD)"
+          git apply --check /tmp/review/review.patch
+          git apply --index /tmp/review/review.patch
+          python - <<'PY'
+          import re,subprocess
+          files=subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines()
+          assert files and all(re.fullmatch(r'news/(?:image-queue\.json|feed/page-[1-5]\.json|articles/[A-Za-z0-9_-]+\.json)',p) for p in files)
+          PY
+          git config user.name korastine-bot
+          git config user.email actions@users.noreply.github.com
+          git commit -m "news: apply verified audit repairs and queue replacements"
+          git push origin HEAD:qa/news-factual-image-review-2026-12-06
