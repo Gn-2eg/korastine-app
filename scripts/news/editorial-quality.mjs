@@ -58,8 +58,11 @@ async function main(){
   if(!check)await write("news/articles/"+a.id+".json",a);
  }
  if(!check)for(const d of drafts.values()){
-  if(!d.source||Date.parse(d.published_at)<now-7*86400000||Date.parse(d.published_at)>now)continue;
-  const a={schema,id:d.id,kind:"news",headline:d.headline,summary:d.summary,category:d.category,subject:d.subject,body:d.body.map(text=>({type:"paragraph",text})),competition:null,teams:d.teams||[],source:d.source,published_at:d.published_at,is_breaking:false,image:null,...(d.sources?{sources:d.sources}:{})};
+  const prior=await read("news/articles/"+d.id+".json").catch(()=>null);
+  const pub=d.published_at||prior?.published_at,source=d.source||prior?.source;
+  if(!source||!Number.isFinite(Date.parse(pub))||Date.parse(pub)<now-7*86400000||Date.parse(pub)>now)continue;
+  const a={...(prior||{}),schema,id:d.id,kind:prior?.kind||"news",headline:d.headline,summary:d.summary,category:d.category,subject:d.subject,body:d.body.map(text=>({type:"paragraph",text})),competition:prior?.competition||null,teams:d.teams||prior?.teams||[],source,published_at:pub,is_breaking:false,image:prior?.image||null,...(d.sources?{sources:d.sources}:{})};
+  if(a.image&&!photoQuality(a,credits))a.image=null;
   if(!articleQuality(a)||keys.has(normalize(a.headline))||urls.has(a.source.url.replace(/\/$/,"")))continue;
   const {body,...item}=a;out.push(item);await write("news/articles/"+a.id+".json",a);fixed.push(a.id);
  }
