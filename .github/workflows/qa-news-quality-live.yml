@@ -1,0 +1,56 @@
+name: Live news quality verification
+on:
+  push:
+    branches: ['qa/news-quality-live-2026-12-06']
+    paths: ['.github/workflows/qa-news-quality-live.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify official site version, article bodies and photo paths
+        run: |
+          python - <<'PY'
+          import urllib.request, json, hashlib, pathlib,time
+          base='https://korastine.de5.net/'
+          def get(p):
+              req=urllib.request.Request(base+p,headers={'Cache-Control':'no-cache','User-Agent':'KORASTINE read-only QA'})
+              with urllib.request.urlopen(req,timeout=12) as r:
+                  assert r.status==200
+                  return r.read()
+          for attempt in range(5):
+              try:
+                  assert b'news.js?v=10' in get('')
+                  assert b'news-editorial-v10' in get('sw.js')
+                  assert hashlib.sha256(get('news.js?v=10')).digest()==hashlib.sha256(pathlib.Path('news.js').read_bytes()).digest()
+                  break
+              except Exception as e:
+                  print('LIVE_RELEASE_NOT_YET_MATCHED',attempt,str(e))
+                  if attempt==4:raise
+                  time.sleep(8)
+          expected=json.loads(pathlib.Path('news/feed/page-1.json').read_text())
+          actual=json.loads(get('news/feed/page-1.json'))
+          assert expected['items']==actual['items'],'production feed differs from validated snapshot'
+          items=actual['items']
+          for i in items:
+              a=json.loads(get('news/articles/'+i['id']+'.json'))
+              assert a['headline']==i['headline'] and a['summary']==i['summary'] and a.get('image')==i.get('image')
+              assert len(a['body'])>=2
+              if i.get('image'):
+                  b=get(i['image']['hero'])
+                  assert b[:4]==b'RIFF' and b[8:12]==b'WEBP'
+          print('LIVE_NEWS_DATA_PASS',json.dumps({'items':len(items),'photos':sum(bool(i.get('image')) for i in items),'version':10}))
+          PY
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install chromium
+      - run: python scripts/news/qa-news-browser.py
+        env:
+          NEWS_QA_BASE: https://korastine.de5.net
