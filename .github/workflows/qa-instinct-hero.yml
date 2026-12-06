@@ -1,0 +1,61 @@
+name: Instinct hero v2.1 acceptance
+on:
+  push:
+    branches: ['qa/instinct-hero-v2-2026-12-06']
+    paths: ['.github/workflows/qa-instinct-hero.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install Pillow==11.3.0
+      - name: Verify unchanged editorial and image contracts
+        run: |
+          python scripts/news/qa-instinct-queue.py
+          python scripts/news/qa-ai-illustrations.py
+          node scripts/news/qa-auto-writer.mjs
+          node scripts/news/editorial-quality.mjs --check
+          python scripts/news/qa-archive-only.py
+      - name: Verify hero prompt and mocked reviewer decision contract
+        run: |
+          python - <<'PY'
+          import runpy,io,json
+          from PIL import Image
+          m=runpy.run_path("scripts/news/ai-illustrations.py")
+          a={"id":"test","headline":"خبر اختبار مدرب","summary":"ست نقاط في المجموعة","body":[{"text":"verified context"}],"teams":[]}
+          prompt=m["scene"](a)
+          assert "Premium sports editorial hero image" in prompt
+          assert "verified context" in prompt
+          assert "recognizably" in prompt
+          assert m["LABEL"]=="صورة تعبيرية"
+          b=io.BytesIO();Image.new("RGB",(960,540)).save(b,"PNG");raw=b.getvalue()
+          review=m["visual_review"]
+          def stub(approved,reason):
+              def call(url,headers,payload):
+                  p=payload["contents"][0]["parts"][0]["text"]
+                  assert "Permit recognizable faces" in p and "genuine relevant club crests" in p
+                  assert "invented scores" in p and "clutter" in p
+                  return {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":json.dumps({"approved":approved,"reason":reason})}]}}]}
+              return call
+          review.__globals__["api_json"]=stub(True,"relevant")
+          assert review(a,raw,"mock")
+          for reason in ("clutter","wrong_branding","inaccurate_text","wrong_subject"):
+              review.__globals__["api_json"]=stub(False,reason)
+              assert not review(a,raw,"mock")
+          doc=open("docs/instinct-image-queue.md").read()
+          assert m["HERO_PROMPT"] in doc
+          assert "instinct/photo-audits/ARTICLE_ID.json" in doc
+          assert "news/image-replacement-orders.json" in doc
+          print("HERO_REVIEW_CONTRACT_PASS")
+          PY
