@@ -108,7 +108,7 @@ const pages=new Map();
 const jsonld=o=>'<script type="application/ld+json">'+JSON.stringify(o).replace(/</g,"\\u003c")+'</script>';
 const og=(route,title,desc)=>'<meta property="og:type" content="website"><meta property="og:site_name" content="KORASTINE SPORTS | كورهسطين"><meta property="og:locale" content="ar_EG"><meta property="og:url" content="'+origin+route+'"><meta property="og:title" content="'+esc(title)+' | كورهسطين"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:image" content="'+origin+'/app-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="شعار كورهسطين"><meta name="twitter:card" content="summary">';
 const evStatus=m=>m.status==="ft"||m.status==="awarded"?"https://schema.org/EventCompleted":m.status==="cancelled"||m.status==="abandoned"?"https://schema.org/EventCancelled":m.status==="pp"||m.status==="suspended"?"https://schema.org/EventPostponed":"https://schema.org/EventScheduled";
-function render(route,title,desc,body,extraHead,adSlot){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<script src="'+THEME_BOOT_SRC+'"></script><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'">'+(extraHead||"")+'<style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header><h1><bdi>'+esc(title)+'</bdi></h1>'+body+(adSlot?'<div class="ks-ad-slot" data-ks-ad-slot="match" hidden></div>':'')+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main>'+(adSlot?'<script src="/ads-config.js?v=1" defer></'+'script><script src="/ks-ads.js?v=1" defer></'+'script>':'')+'</body></html>');}
+function render(route,title,desc,body,extraHead,adSlot,target=pages){assert.ok(!target.has(route),"duplicate URL "+route);target.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<script src="'+THEME_BOOT_SRC+'"></script><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'">'+(extraHead||"")+'<style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header><h1><bdi>'+esc(title)+'</bdi></h1>'+body+(adSlot?'<div class="ks-ad-slot" data-ks-ad-slot="match" hidden></div>':'')+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main>'+(adSlot?'<script src="/ads-config.js?v=1" defer></'+'script><script src="/ks-ads.js?v=1" defer></'+'script>':'')+'</body></html>');}
 const today=new Date();today.setHours(12,0,0,0);
 const days=[];
 let count=0,partial=0,skipped=0,duplicates=0;
@@ -153,11 +153,121 @@ for(const [key,{d,data}] of byDay){
 }
 assert.ok(count>0&&days.length>0,"No matches: refusing to produce empty sitemap");
 render("/scores/","جدول نتائج ومواعيد مباريات كرة القدم","تصفح نتائج ومواعيد كرة القدم حسب التاريخ بتوقيت القاهرة.",days.map(d=>'<p><a href="'+d.route+'">'+esc(d.label)+'</a> ('+d.count+' مباراة)</p>').join(""));
+
+/* Team pages: one per competition + ESPN team id.
+ * The competition is part of the key on purpose: the same club name shows up in
+ * more than one league, and the crest work already keys on comp:espnId.
+ * Held out of the sitemap while the shape is unreviewed, and marked
+ * noindex,follow, so they are linked from the app but not offered for crawling.
+ * Every number on the page comes from a scoreboard match; nothing is derived
+ * from form or expected results. */
+const teamPages=new Map();
+const byTeam=new Map();
+const seenMatch=new Set();
+/* Seed from the current window first: it also carries the fixtures and Egyptian
+ * feeds that do not live in scoreboards/, so a club that only appears there
+ * still gets a page. */
+for(const m of canonical.values()){
+  if(!Number.isFinite(m.date)||!m.comp||!known.has(m.status))continue;
+  const id=resolveId(slug(m),aliases.aliases);if(!id||seenMatch.has(id))continue;seenMatch.add(id);
+  for(const side of ["home","away"]){
+    const tid=m[side+"Id"];if(!tid)continue;
+    const k=m.comp+"-"+String(tid);
+    let t=byTeam.get(k);
+    if(!t){t={comp:m.comp,id:String(tid),name:m[side],logo:m[side+"Logo"]||"",rows:new Map()};byTeam.set(k,t);}
+    t.rows.set(id,{m,side,date:m.date});
+  }
+}
+const scoreboardDays=(await fs.readdir("scoreboards")).map(f=>/^(\d{4})(\d{2})(\d{2})\.json$/.exec(f)).filter(Boolean).map(m=>m[1]+"-"+m[2]+"-"+m[3]).sort();
+for(const key of scoreboardDays){
+  const data=await L.loadDay(new Date(key+"T12:00:00Z"),false);
+  for(const m of data.matches||[]){
+    if(!Number.isFinite(m.date)||!m.comp||!known.has(m.status))continue;
+    const id=resolveId(slug(m),aliases.aliases);if(!id)continue;
+    if(seenMatch.has(id))continue;seenMatch.add(id);
+    for(const side of ["home","away"]){
+      const tid=m[side+"Id"];if(!tid)continue;
+      const k=m.comp+"-"+String(tid);
+      let t=byTeam.get(k);
+      if(!t){t={comp:m.comp,id:String(tid),name:m[side],logo:m[side+"Logo"]||"",rows:new Map()};byTeam.set(k,t);}
+      t.rows.set(id,{m,side,date:m.date});
+    }
+  }
+}
+const teamForm=t=>{
+  const done=[...t.rows.values()].filter(({m})=>m.status==="ft"&&Number.isInteger(m.hs)&&Number.isInteger(m.as)).sort((a,b)=>b.date-a.date).slice(0,5);
+  return done.map(({m,side})=>{
+    const gf=side==="home"?m.hs:m.as,ga=side==="home"?m.as:m.hs;
+    return gf>ga?"ف":gf===ga?"ت":"خ";
+  });
+};
+const teamRoute=(t)=>"/team/"+t.comp+"-"+t.id+"/";
+const formWord={ف:"فوز",ت:"تعادل",خ:"خسارة"};
+for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
+  const route=teamRoute(t);
+  const rows=[...t.rows.values()].sort((a,b)=>b.date-a.date);
+  const done=rows.filter(({m})=>m.status==="ft"&&Number.isInteger(m.hs)&&Number.isInteger(m.as));
+  const upcoming=rows.filter(({m})=>["upcoming","timeTbd","conditional"].includes(m.status)).sort((a,b)=>a.date-b.date).slice(0,5);
+  const form=teamForm(t);
+  const comp=compName(t.comp);
+  const first=new Date(Math.min(...rows.map(r=>r.date))),last=new Date(Math.max(...rows.map(r=>r.date)));
+  const windowNote="البيانات المتاحة تغطي من "+dayLabel(first)+" إلى "+dayLabel(last)+".";
+  const crest=t.logo?'<img src="/'+esc(t.logo.replace(/^\/+/,""))+'" alt="" width="72" height="72" style="width:72px;height:72px;object-fit:contain;display:block;margin:0 0 12px">':'';
+  const rowHtml=({m,side})=>{
+    const mid=resolveId(slug(m),aliases.aliases);
+    const other=side==="home"?m.away:m.home;
+    const played=["ft","live","awarded"].includes(m.status);
+    const gf=side==="home"?m.hs:m.as,ga=side==="home"?m.as:m.hs;
+    /* A score is only shown when the match actually has one: upcoming fixtures
+     * carry 0-0 placeholders from the source and must never be printed as a result. */
+    const score=played&&Number.isInteger(gf)&&Number.isInteger(ga)&&gf>=0&&ga>=0?gf+" – "+ga:"";
+    const label=(side==="home"?"ضد ":"خارج الأرض ضد ")+other;
+    const inner='<bdi>'+esc(label)+'</bdi>';
+    const link=mid&&pages.has("/matches/"+mid+"/")?'<a href="/matches/'+mid+'/">'+inner+'</a>':inner;
+    return '<article><p>'+link+'</p><p>'+esc(compName(m.comp))+' · '+esc(dayLabel(new Date(m.date)))+'</p>'+(score?'<p><bdi>'+esc(score)+'</bdi> · '+esc(state(m))+'</p>':'<p>'+esc(state(m))+'</p>')+'</article>';
+  };
+  const body='<nav><a href="/scores/">جدول المباريات حسب التاريخ</a><a href="/">التطبيق</a></nav>'
+    +'<article>'+crest+'<p><bdi>'+esc(t.name)+'</bdi></p><p>'+esc(comp)+'</p>'
+    +'<p>مباريات مسجلة: '+rows.length+' · نتائج منتهية: '+done.length+'</p>'
+    +(form.length?'<p>آخر '+form.length+': '+form.map(f=>esc(formWord[f])).join(" · ")+'</p>':'')
+    +'</article>'
+    +(upcoming.length?'<h2>المواعيد القادمة</h2>'+upcoming.map(rowHtml).join(""):'<h2>المواعيد القادمة</h2><p>لا توجد مواعيد قادمة لهذا الفريق في البيانات المتاحة.</p>')
+    +(done.length?'<h2>آخر النتائج</h2>'+done.slice(0,10).map(rowHtml).join(""):'<h2>آخر النتائج</h2><p>لا توجد نتائج مسجلة لهذا الفريق في البيانات المتاحة.</p>')
+    +'<small>'+esc(windowNote)+' الصفحة تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
+  const title=t.name+" – "+comp;
+  const desc=t.name+" في "+comp+"، نتائج ومواعيد المباريات المسجلة في كورهسطين.";
+  const ld={"@context":"https://schema.org","@type":"SportsTeam","name":t.name,"sport":"Soccer","url":origin+route,...(t.logo?{"logo":origin+"/"+t.logo.replace(/^\/+/,"")}:{}),"memberOf":{"@type":"SportsOrganization","name":comp}};
+  render(route,title,desc,body,jsonld(ld)+og(route,title,desc)+'<meta name="robots" content="noindex,follow">',false,teamPages);
+}
+/* One index over the team pages we actually built. It is the app's entry point and
+ * the only place a team link can come from, so a link can never point at a page
+ * that was not generated. Also held out of the index while the shape is unreviewed. */
+const teamList=[...byTeam.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
+const teamByComp=new Map();
+for(const t of teamList){if(!teamByComp.has(t.comp))teamByComp.set(t.comp,[]);teamByComp.get(t.comp).push(t);}
+const teamIndexBody='<nav><a href="/scores/">جدول المباريات حسب التاريخ</a><a href="/">التطبيق</a></nav>'
+  +'<p>صفحة واحدة لكل فريق، مبنية من المباريات المسجلة في بيانات كورهسطين. اختر بطولة ثم فريقًا.</p>'
+  +[...teamByComp.entries()].sort((a,b)=>compName(a[0]).localeCompare(compName(b[0]),"ar")).map(([compId,teams])=>'<h2>'+esc(compName(compId))+'</h2><p>'+teams.map(t=>'<a href="'+teamRoute(t)+'">'+(t.logo?'<img src="/'+esc(t.logo.replace(/^\/+/,""))+'" alt="" width="20" height="20" style="width:20px;height:20px;object-fit:contain;vertical-align:-4px">':'')+esc(t.name)+'</a>').join(" · ")+'</p>').join("")
+  +'<small>الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
+render("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.",teamIndexBody,og("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.")+'<meta name="robots" content="noindex,follow">',false,teamPages);
+/* Manifest of the same keys, so the app only ever links to pages that exist. */
+const teamManifest={v:1,at:dateKey(new Date()),keys:[...byTeam.values()].map(t=>t.comp+"-"+t.id)};
+await fs.mkdir(root,{recursive:true});
+await fs.writeFile(path.join(root,"team-index.json"),JSON.stringify(teamManifest));
+
 for(const [route,html] of pages){
  for(const m of html.matchAll(/href="(\/[^"]*)"/g)) assert.ok(m[1]==="/"||pages.has(m[1]),"broken internal link "+m[1]);
  assert.ok(html.includes('<link rel="canonical" href="'+origin+route+'">'));
  const scriptFree=html.replace(/<script type="application\/ld\+json">.*?<\/script>/gs,"").replace(/<script src="\/(ads-config|ks-ads)\.js\?v=1" defer><\/script>/g,"").replace('<script src="'+THEME_BOOT_SRC+'"></script>',"");
  assert.ok(!/<script\b/i.test(scriptFree),"unexpected script");
+ const dest=path.join(root,route.slice(1),"index.html");
+ await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
+}
+for(const [route,html] of teamPages){
+ for(const m of html.matchAll(/href="(\/[^"]*)"/g)) assert.ok(m[1]==="/"||pages.has(m[1])||teamPages.has(m[1]),"broken internal link "+m[1]);
+ assert.ok(html.includes('<link rel="canonical" href="'+origin+route+'">'));
+ assert.ok(html.includes('<meta name="robots" content="noindex,follow">'),"team page must stay out of the index for now");
+ assert.ok(!pages.has(route),"team page must not be a sitemap entry");
  const dest=path.join(root,route.slice(1),"index.html");
  await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
 }
@@ -196,15 +306,16 @@ if(publish){
  // Stage everything and refuse partial snapshots before touching published paths.
  assert.equal(partial,0,"Incomplete days: preserving previous published pages");
  assert.equal(skipped,0,"Missing stable fixture identities: refusing publication");
- for(const [route] of [...pages,...legacyPages]){
+ for(const [route] of [...pages,...legacyPages,...teamPages]){
    const relative=path.join(route.slice(1),"index.html");
    const target=path.resolve(relative);
-   assert.ok(target.startsWith(path.resolve("scores")+path.sep)||target.startsWith(path.resolve("matches")+path.sep));
+   assert.ok(target.startsWith(path.resolve("scores")+path.sep)||target.startsWith(path.resolve("matches")+path.sep)||target.startsWith(path.resolve("team")+path.sep),"unexpected publish path");
    await fs.mkdir(path.dirname(target),{recursive:true});
    await fs.copyFile(path.join(root,relative),target);
  }
  // Previously published pages are retained so old links do not become 404s.
  // The sitemap lists the current verified window only.
  await fs.copyFile(path.join(root,"sitemap.xml"),"sitemap.xml");
+ await fs.copyFile(path.join(root,"team-index.json"),"team-index.json");
 }
-console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+2,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,legacyAliases:legacyPages.size,publish,output:root}));
+console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+2,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,legacyAliases:legacyPages.size,teams:teamPages.size,publish,output:root}));

@@ -1,6 +1,6 @@
 /* KORASTINE: versioned, atomic app shell. Live data stays network-only. */
 const PREFIX = "korastine-app-";
-const CACHE = PREFIX + "live-v3-client-2026-12-05-pwa-offline-v1-news-editorial-v10";
+const CACHE = PREFIX + "live-v3-client-2026-12-05-pwa-offline-v1-news-editorial-v10-team-v1";
 const LOGO_CACHE = "korastine-immutable-logos-v1";
 const LOGO_LIMIT=256;
 const SHELL = [
@@ -9,7 +9,7 @@ const SHELL = [
   "./bootstrap.js?v=2",
   "./ui-init.js?v=1",
   "./tab-loader.js?v=1",
-  "./app.css?v=195",
+  "./app.css?v=196",
   "./fonts.css?v=1",
   "./ks-extra.css?v=2",
   "./ks-offline.js?v=2",
@@ -21,7 +21,7 @@ const SHELL = [
   "./highlights.js?v=128",
   "./lockers.js?v=99",
   "./news.js?v=10",
-  "./app.js?v=246",
+  "./app.js?v=247",
   "./mc.css?v=10",
   "./mc.js?v=18",
   "./manifest.webmanifest",
@@ -103,7 +103,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== ROOT.origin || !url.pathname.startsWith(ROOT.pathname)) return;
-  if (/^(?:login(?:\/|$)|admin(?:\/|$)|privacy(?:\/|$)|terms(?:\/|$)|scores\/|matches\/|sitemap\.xml$)/.test(url.pathname.slice(ROOT.pathname.length))) {
+  if (/^(?:login(?:\/|$)|admin(?:\/|$)|privacy(?:\/|$)|terms(?:\/|$)|scores\/|matches\/|team\/|sitemap\.xml$)/.test(url.pathname.slice(ROOT.pathname.length))) {
     /* الصفحات دي دايمًا من الشبكة ومش بتتخزن؛ لو مفيش اتصال بس بنعرض صفحة "غير متصل" بدل خطأ المتصفح */
     if (request.mode === "navigate") {
       event.respondWith(fetch(request).catch(async () => (await (await caches.open(CACHE)).match(new URL("./offline.html", ROOT).href)) || Response.error()));
@@ -123,7 +123,7 @@ self.addEventListener("fetch", event => {
       return response;
     })());return;
   }
-  if (/\/(?:fixtures|egypt-fixtures|tv|tables)\.json$/.test(url.pathname) || /\/scoreboards(?:-slim)?\/\d{8}\.json$/.test(url.pathname) || /\/logos\/mirror-index\.json$/.test(url.pathname) || /\/provider-data\/[a-z0-9.-]+\.json$/.test(url.pathname)) return;
+  if (/\/(?:fixtures|egypt-fixtures|tv|tables|team-index)\.json$/.test(url.pathname) || /\/scoreboards(?:-slim)?\/\d{8}\.json$/.test(url.pathname) || /\/logos\/mirror-index\.json$/.test(url.pathname) || /\/provider-data\/[a-z0-9.-]+\.json$/.test(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Serve the installed HTML and its exact asset versions together.
