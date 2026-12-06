@@ -166,5 +166,23 @@
     "original": "https://commons.wikimedia.org/wiki/File:NY_NJ_Stadium_Brazil_V_Morocco_13_June_2026-59.jpg",
     "modification": "Resized, letterboxed and converted to WebP",
     "sha1": "e3854f6ec3a0fc39beb3ade4dcb17d702e01eb59"
+  },
+  "match-news-f93f8be44f2f2d1e0665": {
+    "type": "ai_illustration",
+    "author": "KORASTINE AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "review": "visual-model-pass",
+    "article_sha256": "ced229d8fba5b09f86f2448df62e6186e0ff966a79c25a2208ddf17c96d09a87",
+    "thumb_sha256": "84f362b0aed4c1175cec801fcbac10b50b01f8f766ab4bb9c44ab126f651d8da",
+    "hero_sha256": "6dfffd0eba8c8401c4b850c219795abad0806af36919d21651e06d10a591b811"
+  },
+  "match-news-e02990de961e79c4b32e": {
+    "type": "ai_illustration",
+    "author": "KORASTINE AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "review": "visual-model-pass",
+    "article_sha256": "e3cc191f52c8fa419043c1c604c5c44a53cbdba2007f6a9f7a2b9c5e882cb254",
+    "thumb_sha256": "c0b65302efb7baad5534747082ff0a983610be62e0259341c50b9973a114c170",
+    "hero_sha256": "4223e34e1603e1d818fb504dcf9981c7a8ff83cb0b9a4d357b61425b75194c0c"
   }
 }
