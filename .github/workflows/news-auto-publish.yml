@@ -29,9 +29,9 @@ jobs:
       - run: node scripts/news/qa-transfer-classification.mjs
       - run: node scripts/news/publish-source-headlines.mjs
       - run: python scripts/news/build-real-photos.py
-      - run: python scripts/news/build-editorial-graphics.py
+      - run: python scripts/news/archive-only.py
       - name: Verify local photo contract and coverage
-        run: python scripts/news/qa-photo-coverage.py
+        run: python scripts/news/qa-archive-only.py
       - name: Prepare bounded news data patch
         run: |
           git add -- news/feed news/articles news/images

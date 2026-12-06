@@ -12,14 +12,7 @@
   },
   "published_at": "2026-12-04T22:15:10.000Z",
   "is_breaking": false,
-  "image": {
-    "thumb": "news/images/ww-c3af84f67bd567945112116f-graphic-480.webp",
-    "hero": "news/images/ww-c3af84f67bd567945112116f-graphic-960.webp",
-    "width": 480,
-    "height": 270,
-    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-  },
+  "image": null,
   "transfer": {
     "status": "rumour",
     "player": {

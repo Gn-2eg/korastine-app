@@ -13,12 +13,14 @@
   "published_at": "2026-12-02T18:14:20.000Z",
   "is_breaking": false,
   "image": {
-    "thumb": "news/images/ww-04a3fb70612a3dcdb6f18569-graphic-480.webp",
-    "hero": "news/images/ww-04a3fb70612a3dcdb6f18569-graphic-960.webp",
+    "thumb": "news/images/ww-04a3fb70612a3dcdb6f18569-photo-480.webp",
+    "hero": "news/images/ww-04a3fb70612a3dcdb6f18569-photo-960.webp",
     "width": 480,
     "height": 270,
-    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+    "caption": "منتخب مصر الأول أمام الأرجنتين في يوليو 2026 — صورة أرشيفية وليست للمباراة المذكورة",
+    "credit": "Nanx12 · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+    "original": "https://commons.wikimedia.org/wiki/File:Egypt_Starting_XI_Argentina_v_Egypt_7_July_2026.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "body": [
     {

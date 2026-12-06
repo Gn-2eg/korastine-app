@@ -27,9 +27,26 @@ EXTRA.extend([
 ("ww-f23968a1ae144031dfa19aa1","Essam_El-Hadary_in_World_Cup_2018.jpg","Анна Нэсси","by-sa/3.0","عصام الحضري في كأس العالم 2018 — صورة أرشيفية",None),
 ("ww-35b47ba55dd07e7f2a41ddbe","Ittihad_stadium,_Saudi_Arabia,_Jeddah.jpg","Alen Marošević","by-sa/4.0","صورة أرشيفية من ملعب الاتحاد في جدة، فبراير 2018",None)
 ])
+EXTRA.extend([
+("ww-d5f987f000ebc3bbb3a2e689","Stade_El_Massira_1.jpg","KSKB1935","cc0","المغرب الفاسي أمام أولمبيك آسفي في يناير 2024 — صورة أرشيفية",None),
+("ww-2b01d82ea08af36a6175cc8a","Mohamed_Belloumi_2026.jpg","Timmy96","cc0","بشير بلومي في الإحماء في أكتوبر 2026 — صورة أرشيفية",None),
+("ww-34567a9564c4d6444765f444","Aerial_view_of_Aspire_Academy_and_Al_Aziziyah_Boutique_Hotel_in_Baaya.jpg","km2bp @ Mapillary.com","by-sa/4.0","أكاديمية أسباير في قطر عام 2020 — صورة أرشيفية للمشروع المرجعي","2fa19c8d69c5a962c9bea9f7689e4a97e20166fc"),
+("ww-033e2837c644263067cd87ee","Inside_the_Amman_International_Stadium.jpg","GhaziTwaissi","cc0","ملعب عمان الدولي خلال مباراة الأردن والكويت في سبتمبر 2024 — صورة أرشيفية",None),
+("ww-2e8e3e505f7a0f0330c09c31","Senegal_team_France_v_Senegal_16_June_2026-304.jpg","Bryan Berlin / WikiPortraits","by-sa/4.0","منتخب السنغال الأول في يونيو 2026 — صورة أرشيفية وليست للناشئين",None),
+("ww-b4ba8b06ab3b52d587132f23","Moroccan_national_team_vs_Paraguay.jpg","Abdelali Bentarki","by/4.0","منتخب المغرب الأول أمام باراغواي في مارس 2026 — صورة أرشيفية",None),
+("ww-cf2427f23da56ac33f41d6ce","Aerial_view_of_Aspire_Academy_and_Al_Aziziyah_Boutique_Hotel_in_Baaya.jpg","km2bp @ Mapillary.com","by-sa/4.0","أكاديمية أسباير في قطر عام 2020 — صورة أرشيفية مرتبطة بكأس العالم للناشئين","2fa19c8d69c5a962c9bea9f7689e4a97e20166fc"),
+("ww-b7400eef499242f1da6665fb","Moroccan_national_team_vs_Paraguay.jpg","Abdelali Bentarki","by/4.0","منتخب المغرب الأول في مارس 2026 — صورة أرشيفية وليست للناشئين",None),
+("ww-496a741bd83d2832cf486f6a","NY_NJ_Stadium_Brazil_V_Morocco_13_June_2026-59.jpg","Bryan Berlin / WikiPortraits","by-sa/4.0","ملعب مواجهة المغرب والبرازيل للمنتخبين الأولين في يونيو 2026 — صورة أرشيفية لا توثق مباراة الناشئين",None),
+("ww-b90f4ccd0c66917aa0b276fe","Fans_at_2026_FIFA_World_Cup_by_YantsImages_04.jpg","YantsImages","by-sa/4.0","جماهير مواجهة المغرب والبرازيل للمنتخبين الأولين في يونيو 2026 — صورة أرشيفية",None),
+("ww-6471eca7e5bef65c8e2d38cb","Aerial_view_of_Aspire_Academy_and_Al_Aziziyah_Boutique_Hotel_in_Baaya.jpg","km2bp @ Mapillary.com","by-sa/4.0","أكاديمية أسباير في قطر عام 2020 — صورة أرشيفية مرتبطة بالبطولة","2fa19c8d69c5a962c9bea9f7689e4a97e20166fc"),
+("ww-04a3fb70612a3dcdb6f18569","Egypt_Starting_XI_Argentina_v_Egypt_7_July_2026.jpg","Nanx12","by-sa/4.0","منتخب مصر الأول أمام الأرجنتين في يوليو 2026 — صورة أرشيفية وليست للمباراة المذكورة",None),
+("ww-0406e425cf68c90cae3638f8","NY_NJ_Stadium_Brazil_V_Morocco_13_June_2026-59.jpg","Bryan Berlin / WikiPortraits","by-sa/4.0","ملعب مواجهة المغرب والبرازيل في كأس العالم للكبار في يونيو 2026 — صورة أرشيفية",None)
+])
 SPECS.extend((aid,title,commons_original(title),author,license,caption,sha) for aid,title,author,license,caption,sha in EXTRA)
 # Reviewed subjects only; match explicit names, never a guessed image search.
 SUBJECTS={
+ "بشير بلومي":"ww-2b01d82ea08af36a6175cc8a",
+ "محمد بلومي":"ww-2b01d82ea08af36a6175cc8a",
  "إبراهيم دياز":"ww-52ee88c3dcae441e135404c5",
  "عصام الحضري":"ww-f23968a1ae144031dfa19aa1",
  "حسام حسن":"ww-1ea4f624d5a3555fd979a1c4",
@@ -94,7 +111,7 @@ for aid,title,url,author,license,caption,expected in SPECS:
             with Image.open(f) as im:assert im.size==sz and im.format=="WEBP" and f.stat().st_size<=limit
         credit=f"{author} · "+("CC0" if license=="cc0" else "CC "+license.upper())+f" · {license_url} · resized"
         assert len(credit)<=120
-        image={"thumb":str(thumb),"hero":str(hero),"width":480,"height":270,"caption":caption,"credit":credit}
+        image={"thumb":str(thumb),"hero":str(hero),"width":480,"height":270,"caption":caption,"credit":credit,"original":credits[aid]["original"],"license":license_url}
         article=root/"articles"/(aid+".json");a=read(article);assert a["id"]==aid
         if item.get("image")!=image or a.get("image")!=image:
             item["image"]=image;a["image"]=image;write(article,a);write(p,d)

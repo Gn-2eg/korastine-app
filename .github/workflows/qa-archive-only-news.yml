@@ -1,0 +1,65 @@
+name: Archival-only news acceptance
+on:
+  push:
+    branches: ['qa/archive-only-news-2026-12-06']
+    paths: ['.github/workflows/qa-archive-only-news.yml','scripts/news/build-real-photos.py','scripts/news/archive-only.py','scripts/news/qa-archive-only.py','news.js']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install Pillow==11.3.0
+      - run: |
+          node --check news.js
+          python scripts/news/build-real-photos.py
+          python scripts/news/archive-only.py
+          python scripts/news/qa-archive-only.py
+          git add -- news
+          git diff --cached --binary -- news/ > /tmp/archive.patch
+          git rev-parse HEAD > /tmp/archive-base
+          test "$(wc -c </tmp/archive.patch)" -le 6500000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-publication
+          path: |
+            /tmp/archive.patch
+            /tmp/archive-base
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/qa/archive-only-news-2026-12-06'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: archive-publication
+          path: /tmp/archive
+      - name: Publish only verified photo data to QA
+        run: |
+          set -eu
+          test "$(cat /tmp/archive/archive-base)" = "$(git rev-parse HEAD)"
+          test -s /tmp/archive/archive.patch || exit 0
+          git apply --check /tmp/archive/archive.patch
+          git apply --index /tmp/archive/archive.patch
+          python - <<'PY'
+          import subprocess,re
+          files=subprocess.check_output(['git','diff','--cached','--name-only']).decode().splitlines()
+          assert files and all(re.fullmatch(r'news/(?:feed/page-[1-5]\.json|articles/[a-zA-Z0-9_-]+\.json|images/(?:[a-zA-Z0-9_-]+-photo-(?:480|960)\.webp|photo-credits\.json))',p) for p in files)
+          PY
+          git config user.name korastine-bot
+          git config user.email actions@users.noreply.github.com
+          git commit -m "news: publish archival-only photo snapshot"
+          git push origin HEAD:qa/archive-only-news-2026-12-06

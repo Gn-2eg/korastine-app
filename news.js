@@ -63,43 +63,18 @@
   // marker — our own editorial graphics or an explicit public-domain / CC0
   // note. Anything else (CC BY, agency, unknown text, missing credit) does
   // not render. Fewer images beats a licensed photo labelled as archive.
-  var SAFE_CREDIT = /^KORASTINE\b|public[\s-]?domain|ملكية عامة|CC0/i;
+  // Photos only. The attribution is carried from the verified photo manifest.
   function attributionFree(im) {
-    var c = im && im.credit;
-    return !!(c && SAFE_CREDIT.test(c));
+    return !!(im && /^news\/images\/[A-Za-z0-9_-]+-photo-480\.webp$/.test(im.thumb) &&
+      /^news\/images\/[A-Za-z0-9_-]+-photo-960\.webp$/.test(im.hero) &&
+      /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(im.original || "") &&
+      /^https:\/\/creativecommons\.org\/(?:licenses\/(?:by|by-sa)\/[0-9.]+\/|publicdomain\/zero\/1\.0\/)$/.test(im.license || "") &&
+      im.credit && /أرشيفية/.test(im.caption || ""));
   }
-  // صورة أرشيفية belongs under a real archival photo only. Our own editorial
-  // graphics are artwork, not archive images, so they carry no caption.
-  function isArchivePhoto(it) {
-    if (it.ksTier === 1) return true;
-    var c = (it.image && it.image.credit) || "";
-    return /public[\s-]?domain|CC0/i.test(c);
-  }
-  // Publish-time cover resolver (scripts/build-news-covers.py) overlays one
-  // attribution-free image per story. Static manifest, fetched once.
-  var coversPromise = null;
-  function covers() {
-    if (!coversPromise) {
-      coversPromise = fetch("assets/news-covers/manifest.json").then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.json();
-      }).then(function (m) {
-        return m && m.items && typeof m.items === "object" ? m.items : {};
-      }).catch(function () { return {}; });
-    }
-    return coversPromise;
-  }
-  function applyCover(cv, item) {
-    var c = cv && cv[item.id];
-    if (!c || !c.thumb) return;
-    item.image = {
-      thumb: c.thumb,
-      hero: c.hero || c.thumb,
-      caption: "",
-      credit: c.tier === 1 ? "Public domain · Wikimedia Commons" : "KORASTINE — رسم تحريري"
-    };
-    item.ksTier = c.tier === 1 ? 1 : 2;
-  }
+  function isArchivePhoto(it) { return attributionFree(it.image); }
+  // Ignore obsolete editorial-cover overlays. One canonical photo contract.
+  function covers() { return Promise.resolve({}); }
+  function applyCover(cv, item) { if (!attributionFree(item.image)) item.image = null; }
   function rawName(v, max) {
     return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "";
   }
@@ -165,7 +140,7 @@
     if (!v || typeof v !== "object") return null;
     var thumb = imgPath(v.thumb), hero = imgPath(v.hero);
     if (!thumb && !hero) return null;
-    return { thumb: thumb || hero, hero: hero || thumb, caption: txt(v.caption, 200), credit: txt(v.credit, 120) };
+    return { thumb: thumb || hero, hero: hero || thumb, caption: txt(v.caption, 200), credit: txt(v.credit, 120), original: safeUrl(v.original), license: safeUrl(v.license) };
   }
 
   /* ---------- validation: أي خبر مش مكتمل بيتشال، مش بيتخمّن ---------- */
@@ -392,7 +367,7 @@
     if (it.image && it.image.thumb && attributionFree(it.image)) {
       var img = el("img");
       img.src = it.image.thumb;
-      img.alt = "";
+      img.alt = it.image.caption || "";
       img.loading = "lazy";
       img.decoding = "async";
       img.width = 480;
@@ -839,7 +814,18 @@
       img.alt = "";
       img.decoding = "async";
       fig.appendChild(img);
-      if (isArchivePhoto(it)) fig.appendChild(el("figcaption", "nw-arch", "صورة أرشيفية"));
+      if (isArchivePhoto(it)) {
+        var cap = el("figcaption", "nw-arch", it.image.caption);
+        fig.appendChild(cap);
+        var credit = el("p", "nw-a-meta", it.image.credit + " · ");
+        var original = el("a", null, "الصورة الأصلية");
+        original.href = it.image.original; original.target = "_blank"; original.rel = "noopener noreferrer";
+        credit.appendChild(original);
+        var license = el("a", null, " · الترخيص");
+        license.href = it.image.license; license.target = "_blank"; license.rel = "noopener noreferrer";
+        credit.appendChild(license);
+        fig.appendChild(credit);
+      }
       wrap.appendChild(fig);
     }
     var h1 = el("h1", "nw-a-hl", it.headline);
@@ -900,7 +886,7 @@
         raw.teams = fallback.teams.map(function (t) { return { id: t.id, name: t.name, name_en: t.en }; });
       }
       if (!raw.competition && fallback && fallback.comp) raw.competition = { id: fallback.comp.id, name: fallback.comp.name };
-      if (!raw.image && fallback && fallback.image) raw.image = { hero: fallback.image.hero, thumb: fallback.image.thumb, caption: fallback.image.caption };
+      if (!raw.image && fallback && fallback.image) raw.image = Object.assign({}, fallback.image);
       if (!raw.source && fallback && fallback.source) raw.source = { name: fallback.source.name, url: fallback.source.url };
       if (!raw.transfer && fallback && fallback.transfer) {
         raw.transfer = {
