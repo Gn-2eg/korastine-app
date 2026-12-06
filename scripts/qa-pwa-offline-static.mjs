@@ -27,7 +27,7 @@ t("no auto prompt on load (no prompt call at top level)", !/^\s*deferred\.prompt
 t("install section hides when installed/standalone", /appinstalled|display-mode:\s*standalone/.test(ksoff));
 
 // 3. Service worker: excluded pages network-only with offline.html fallback for navigations, never cached.
-t("excluded-paths rule present", /login\(\?:\\\/\|\$\)\|admin\(\?:\\\/\|\$\)\|privacy\(\?:\\\/\|\$\)\|terms\(\?:\\\/\|\$\)\|scores\\\/\|matches\\\/\|sitemap\\.xml\$/.test(sw));
+t("excluded-paths rule present", /login\(\?:\\\/\|\$\)\|admin\(\?:\\\/\|\$\)\|privacy\(\?:\\\/\|\$\)\|terms\(\?:\\\/\|\$\)\|scores\\\/\|matches\\\/\|team\\\/\|sitemap\\.xml\$/.test(sw));
 t("excluded navigations fall back to cached offline.html", /request\.mode === "navigate"\)\s*\{\s*event\.respondWith\(fetch\(request\)\.catch\(async \(\) => \(await \(await caches\.open\(CACHE\)\)\.match\(new URL\("\.\/offline\.html", ROOT\)\.href\)\) \|\| Response\.error\(\)\)\)/.test(sw));
 t("offline.html is in the precache shell", /\.\/offline\.html/.test(sw));
 const exclStart = sw.indexOf('sitemap\\.xml$)/.test');
