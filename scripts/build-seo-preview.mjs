@@ -213,7 +213,7 @@ const NATIONAL_COMPS=new Set(["uefa.nations","fifa.friendly"]);
 /* Arabic names for national teams, keyed by the provider's English name. The app's own
  * name map has no national-team entries, and these pages are the only place they show. */
 const NATIONAL_AR=(await fs.readFile("scripts/national-names-ar.json","utf8").then(JSON.parse).catch(()=>({})))||{};
-const arName=(name,national)=>national&&NATIONAL_AR[name]?NATIONAL_AR[name]:name;
+const arName=name=>NATIONAL_AR[name]||name;
 const TEAM_PAGE_V2=new Set(["eng.1-368"]);
 /* George approved the club-page layout on 2026-12-06; every team page renders it now.
  * The set stays as the per-page override used while the design was on trial, and
@@ -286,7 +286,7 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
   const comp=compName(t.comp);
   const first=new Date(Math.min(...rows.map(r=>r.date))),last=new Date(Math.max(...rows.map(r=>r.date)));
   const windowNote="البيانات المتاحة تغطي من "+dayLabel(first)+" إلى "+dayLabel(last)+".";
-  const displayName=arName(t.name,NATIONAL_COMPS.has(t.comp));
+  const displayName=arName(t.name);
   const title=displayName+" – "+comp;
   const desc=displayName+" في "+comp+"، نتائج ومواعيد المباريات المسجلة في كورهسطين.";
   const ld={"@context":"https://schema.org","@type":"SportsTeam","name":t.name,"sport":"Soccer","url":origin+route,...(t.logo?{"logo":origin+"/"+t.logo.replace(/^\/+/,"")}:{}),"memberOf":{"@type":"SportsOrganization","name":comp}};
@@ -300,7 +300,7 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
     const who=(m,side,sub)=>{
       const other=side==="home"?m.away:m.home;
       const mid=resolveId(slug(m),aliases.aliases);
-      const inner='<bdi>'+esc("ضد "+arName(other,NATIONAL_COMPS.has(t.comp)))+'</bdi>';
+      const inner='<bdi>'+esc("ضد "+arName(other))+'</bdi>';
       const name=mid&&pages.has("/matches/"+mid+"/")?'<a href="/matches/'+mid+'/">'+inner+'</a>':inner;
       const logo=localLogo(side==="home"?m.awayLogo:m.homeLogo);
       return '<span class="t-who">'+(logo?'<img class="t-mini" src="'+esc(logo)+'" alt="" width="22" height="22" loading="lazy">':'')
@@ -368,7 +368,7 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
 const teamList=[...byTeam.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
 const teamByComp=new Map();
 for(const t of teamList){if(!teamByComp.has(t.comp))teamByComp.set(t.comp,[]);teamByComp.get(t.comp).push(t);}
-const teamCard=(t,withComp=true)=>{const lp=localLogo(t.logo);const nm=arName(t.name,NATIONAL_COMPS.has(t.comp));
+const teamCard=(t,withComp=true)=>{const lp=localLogo(t.logo);const nm=arName(t.name);
   return '<li class="t-card"><a href="'+teamRoute(t)+'">'
   +(lp?'<span class="t-crest"><img src="'+esc(lp)+'" alt="" width="28" height="28" loading="lazy"></span>':'')
   +'<span class="t-nm"><bdi>'+esc(nm)+'</bdi>'+(withComp?'<small>'+esc(compName(t.comp))+'</small>':'')+'</span></a></li>'};
