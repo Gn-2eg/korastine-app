@@ -271,7 +271,7 @@ const teamStyleV2=':root{--w:#35e07d;--wbg:rgba(53,224,125,.14);--d:#f3c455;--db
  +'.t-card a{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none}'
  +'.t-card .t-crest{width:40px;height:40px;border-radius:12px}'
  +'.t-card .t-crest img{width:28px;height:28px}'
- +'.t-card .t-nm bdi{font-size:13.5px}'
+ +'.t-card .t-nm bdi{font-size:13.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.45}'
  +'.t-card .t-nm small{font-size:11px}'
  +'@media(max-width:520px){.t-hero{padding:14px;border-radius:14px}.t-crest{width:68px;height:68px;border-radius:16px}.t-crest img{width:48px;height:48px}.t-row{padding:9px 10px;border-radius:12px;gap:8px}.t-stats b{font-size:18px}.t-stats span{font-size:10.5px}.t-nm bdi{font-size:13.5px}.t-score{font-size:15px;padding:3px 8px}.t-when{min-width:42px;padding:4px 6px}}';
 /* A crest renders only when the data points at a file we host: these pages are img-src 'self'. */
@@ -416,7 +416,7 @@ if(nationalTeams.length){
   const body=pageHead("المنتخبات",'صفحات المنتخبات',nationalTeams.length+' منتخب في '+byComp.size+' بطولة')
     +[...byComp.entries()].sort((a,b)=>compName(a[0]).localeCompare(compName(b[0]),"ar")).map(([compId,teams])=>
       '<h2 class="t-h">'+esc(compName(compId))+'<span class="t-count">'+teams.length+'</span></h2><ul class="t-grid">'
-      +[...teams].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar")).map(teamCard).join("")+'</ul>').join("")
+      +[...teams].sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar")).map(t=>teamCard(t,false)).join("")+'</ul>').join("")
     +'<small class="t-caption">الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
   render(route,title,desc,body,pageExtra(route,title,desc),false,teamPages,{omitH1:true});
 }
