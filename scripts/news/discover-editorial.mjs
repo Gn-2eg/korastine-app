@@ -21,6 +21,16 @@ const comps={"eng.1":"الدوري الإنجليزي الممتاز","esp.1":"�
 function names(t){const matches=teamNames.filter(k=>k.slice(1).some(n=>norm(n)===norm(t.displayName)));const k=matches.length===1?matches[0]:null;return k?{id:String(t.id),name:k[0],name_en:t.displayName,aliases:[...k,t.displayName]}:null}
 function has(h,aliases){const n=" "+norm(h)+" ";return aliases.some(x=>n.includes(" "+norm(x)+" "))}
 function canonical(src,link){try{const u=new URL(link,src.url);if(u.origin!==(src.origin||new URL(src.url).origin)||u.username||u.password||!src.path.test(decodeURIComponent(u.pathname)))return null;u.search="";u.hash="";return u.href}catch{return null}}
+function sameArticle(src,declared,requested){
+ if(typeof declared!=="string")return false;
+ if(canonical(src,declared)===requested)return true;
+ // FilGoal's canonical metadata can omit the slug or use the non-www hostname.
+ if(src.name!=="FilGoal")return false;
+ try{const a=new URL(declared,requested),b=new URL(requested);
+ const id=x=>/^\/articles\/(\d+)(?:\/[^/]+)?\/?$/.exec(decodeURIComponent(x.pathname))?.[1];
+ return ["https:","http:"].includes(a.protocol)&&["filgoal.com","www.filgoal.com"].includes(a.hostname)&&!a.username&&!a.password&&!!id(a)&&id(a)===id(b);
+ }catch{return false}
+}
 const blocked=new Set();
 async function get(src,url,feed=false){if(blocked.has(src.name))throw Error("source stopped");const r=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(10000),headers:{"User-Agent":"KORASTINE public news discovery/1.0"}});if([401,403,429].includes(r.status))blocked.add(src.name);if(!r.ok||!(feed?/xml|rss|text\/plain|text\/html/i.test(r.headers.get("content-type")||""):r.headers.get("content-type")?.includes("text/html")))throw Error("HTTP "+r.status);const b=await r.text();if(Buffer.byteLength(b)>6e6)throw Error("oversized page");return b}
 function structured(html){const out=[];const walk=x=>{if(Array.isArray(x)){x.forEach(walk);return}if(!x||typeof x!=="object")return;if([x["@type"]].flat().some(t=>["NewsArticle","Article","ReportageNewsArticle"].includes(t)))out.push(x);if(x["@graph"])walk(x["@graph"])};for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi))try{walk(JSON.parse(m[1]))}catch{}return out}
@@ -56,7 +66,7 @@ for(const src of sources){const report={source:src.name,links:0,checked:0,publis
   for(const u of candidates){if(blocked.has(src.name)||added>=5)break;await new Promise(r=>setTimeout(r,1200));report.checked++;
    try{
     const html=await get(src,u);const a=structured(html).find(x=>x.headline&&x.datePublished)||metaArticle(html);if(!a){report.errors.push("missing exact publication date or title");continue;}
-    if(a.url&&canonical(src,typeof a.url==="string"?a.url:"")!==u){report.errors.push("article canonical URL differs");continue;}
+    if(a.url&&!sameArticle(src,a.url,u)){report.errors.push("article canonical URL differs");continue;}
     if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(a.datePublished))continue;
     const published=Date.parse(a.datePublished),h=clean(a.headline),evidence=clean([a.headline,a.description].join(" "));
     if(!Number.isFinite(published)||published>now||published<now-2*day||/preview|prediction|live updates|توقع|موعد|قبل المباراة|انتقال|صفقة/i.test(h))continue;
