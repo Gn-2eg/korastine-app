@@ -1,6 +1,6 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-06T02:51:04.506Z",
+  "generated_at": "2026-12-06T06:22:36.841Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
@@ -97,8 +97,8 @@
       "schema": "korastine.news.v1",
       "id": "ww-52ee88c3dcae441e135404c5",
       "kind": "news",
-      "headline": "إبراهيم دياز يترقب فرصة جديدة مع ريال مدريد أمام أتلتيك بيلباو",
-      "summary": "تشير تقارير إلى احتمال حصول الدولي المغربي على دقائق إضافية مع استعداد ريال مدريد لمواجهة أرسنال أوروبيًا.",
+      "headline": "إبراهيم دياز مرشح للمشاركة أمام أتلتيك بيلباو",
+      "summary": "تتوقع تقارير مشاركة إبراهيم دياز مع ريال مدريد في مواجهة بيلباو بالدوري، ضمن خطة إراحة بعض اللاعبين قبل لقاء أرسنال.",
       "competition": null,
       "teams": [
         {
@@ -113,16 +113,7 @@
       },
       "published_at": "2026-12-05T21:46:27.000Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-52ee88c3dcae441e135404c5-photo-480.webp",
-        "hero": "news/images/ww-52ee88c3dcae441e135404c5-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",
-        "credit": "Saggittarius A · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Diaz_Milan_2022.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      },
+      "image": null,
       "category": "الدوري الإسباني",
       "subject": "إبراهيم دياز"
     },
@@ -241,16 +232,7 @@
       },
       "published_at": "2026-12-05T16:37:12.000Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/chelsea-liverpool-postmatch-20261205-photo-480.webp",
-        "hero": "news/images/chelsea-liverpool-postmatch-20261205-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "مواجهة تشيلسي وليفربول في كأس الاتحاد الإنجليزي عام 2020 — صورة أرشيفية",
-        "credit": "Brian Minkoff London-Pixels · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Cfc_v_liv5wik.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      },
+      "image": null,
       "category": "الدوري الإنجليزي",
       "subject": "تشيلسي وليفربول",
       "sources": [
@@ -315,16 +297,7 @@
       },
       "published_at": "2026-12-05T09:04:30.000Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/europe-saturday-fixtures-20261205-photo-480.webp",
-        "hero": "news/images/europe-saturday-fixtures-20261205-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "مواجهة تشيلسي وليفربول في 6 مايو 2018 — صورة أرشيفية",
-        "credit": "@cfcunofficial (Chelsea Debs) London · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Chelsea_1_Liverpool_0_(41947684632).jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/2.0/"
-      },
+      "image": null,
       "category": "الدوري الإنجليزي الممتاز"
     },
     {

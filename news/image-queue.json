@@ -2,6 +2,29 @@
   "schema": "korastine.image-queue.v1",
   "requests": [
     {
+      "id": "ww-52ee88c3dcae441e135404c5",
+      "fingerprint": "5655852dd91172f344e153b972f81e2ac96bcde672632f4e1b5b4b9c3135c311",
+      "created_at": 1796538157,
+      "fallback_after": 1796545357,
+      "status": "pending",
+      "headline": "إبراهيم دياز مرشح للمشاركة أمام أتلتيك بيلباو",
+      "summary": "تتوقع تقارير مشاركة إبراهيم دياز مع ريال مدريد في مواجهة بيلباو بالدوري، ضمن خطة إراحة بعض اللاعبين قبل لقاء أرسنال.",
+      "published_at": "2026-12-05T21:46:27.000Z",
+      "category": "الدوري الإسباني",
+      "teams": [
+        {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/هدية-أرسنال-تعيد-إبراهيم-دياز-إلى-حسابات-مدرب-ريال-مدريد"
+      },
+      "article_path": "news/articles/ww-52ee88c3dcae441e135404c5.json"
+    },
+    {
       "id": "fg-543371",
       "fingerprint": "90ba8ae0d7e90d0a74bb8fe0307f9c0e84d5f5915336595b661d981143e4373b",
       "created_at": 1796537523,
@@ -46,6 +69,62 @@
         "url": "https://www.yallakora.com/news/576567/"
       },
       "article_path": "news/articles/yk-576567.json"
+    },
+    {
+      "id": "chelsea-liverpool-postmatch-20261205",
+      "fingerprint": "63eb363c8e6eea245d16946c5ed99cc360918a27fe56e1646eb236c139f5609a",
+      "created_at": 1796538157,
+      "fallback_after": 1796545357,
+      "status": "pending",
+      "headline": "تشيلسي يحسم مواجهة ليفربول بثلاثية في ستامفورد بريدج",
+      "summary": "سجل كايسيدو وإيميغا وإستيفاو أهداف تشيلسي في مباراة شهدت طرد برادلي باركولا من ليفربول.",
+      "published_at": "2026-12-05T16:37:12.000Z",
+      "category": "الدوري الإنجليزي",
+      "teams": [
+        {
+          "id": "363",
+          "name": "تشيلسي",
+          "name_en": "Chelsea"
+        },
+        {
+          "id": "364",
+          "name": "ليفربول",
+          "name_en": "Liverpool"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/تشابي-ألونسو-يكشف-أسرار-فوز-تشيلسي-العريض-على-ليفربول"
+      },
+      "article_path": "news/articles/chelsea-liverpool-postmatch-20261205.json"
+    },
+    {
+      "id": "europe-saturday-fixtures-20261205",
+      "fingerprint": "697356edabb3e06346ed5f8e2085c77b6bdd80845e814c7104bff4fb65242df2",
+      "created_at": 1796538157,
+      "fallback_after": 1796545357,
+      "status": "pending",
+      "headline": "تشيلسي وليفربول يتصدران برنامج السبت في الدوري الإنجليزي",
+      "summary": "جولة إنجليزية تضم مواجهات لمانشستر يونايتد ومانشستر سيتي إلى جانب لقاء تشيلسي وليفربول، مع مباريات أخرى في الدوريات الأوروبية.",
+      "published_at": "2026-12-05T09:04:30.000Z",
+      "category": "الدوري الإنجليزي الممتاز",
+      "teams": [
+        {
+          "id": "363",
+          "name": "تشيلسي",
+          "name_en": "Chelsea"
+        },
+        {
+          "id": "364",
+          "name": "ليفربول",
+          "name_en": "Liverpool"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/كرة-قدم/الأخبار/جدول-مباريات-اليوم-السبت-5-ديسمبر-2026-القنوات-الناقلة-المعلقين"
+      },
+      "article_path": "news/articles/europe-saturday-fixtures-20261205.json"
     },
     {
       "id": "zamalek-mca-coach-20261205",
