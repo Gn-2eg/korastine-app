@@ -1,0 +1,30 @@
+name: Cloudflare AI credential read-only check
+on:
+  push:
+    branches: ['qa/cloudflare-ai-key-check-2026-12-06']
+    paths: ['.github/workflows/qa-cloudflare-ai-key-check.yml']
+permissions: {}
+jobs:
+  credential-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify model catalog access without generating images
+        env:
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_AI_ACCOUNT_ID: 36e0dea7210a0b216cceb973cd88e0a6
+        run: |
+          node --input-type=module <<'JS'
+          const token=process.env.CF_AI_TOKEN;
+          if(!token){console.log('CF_AI_SECRET_MISSING');process.exit(1)}
+          try {
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+process.env.CF_AI_ACCOUNT_ID+'/ai/models/search?search=flux-1-schnell',{redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+token}});
+            if(!r.ok){console.log('CF_AI_CATALOG_HTTP',r.status);process.exit(1)}
+            const j=await r.json();
+            if(j.success!==true||!Array.isArray(j.result))throw Error('invalid catalog');
+            const found=j.result.some(m=>m.name==='@cf/black-forest-labs/flux-1-schnell');
+            console.log('CF_AI_TOKEN_CATALOG_PASS');
+            console.log('CF_AI_FLUX_MODEL_AVAILABLE',found);
+            if(!found)process.exit(1);
+          }catch{console.log('CF_AI_CATALOG_CHECK_FAILED');process.exit(1)}
+          JS
