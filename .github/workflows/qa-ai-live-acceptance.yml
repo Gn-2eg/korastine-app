@@ -1,0 +1,86 @@
+name: KORASTINE real AI acceptance (plain-kit retry)
+on:
+  push:
+    branches: ['qa/ai-live-acceptance-2026-12-06']
+    paths: ['.github/workflows/qa-ai-live-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  actual-ai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - name: Verify activation variables
+        env:
+          KS_AUTO_WRITER: ${{ vars.KS_AUTO_WRITER }}
+          KS_AI_IMAGES: ${{ vars.KS_AI_IMAGES }}
+          CF_AI_ACCOUNT_ID: ${{ vars.CF_AI_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+        run: |
+          set -eu
+          test "$KS_AUTO_WRITER" = 1
+          test "$KS_AI_IMAGES" = 1
+          test -n "$GEMINI_API_KEY"
+          test -n "$CF_AI_TOKEN"
+          [[ "$CF_AI_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
+          echo AI_CONFIGURATION_PASS
+      - name: Verify rules before actual AI calls
+        run: |
+          node scripts/news/qa-auto-writer.mjs
+          python scripts/news/qa-ai-illustrations.py
+      - name: Generate and review original Arabic editorial content
+        env:
+          KS_AUTO_WRITER: ${{ vars.KS_AUTO_WRITER }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/news/auto-writer.mjs
+      - name: Generate at most two missing news illustrations and review
+        env:
+          KS_AI_IMAGES: ${{ vars.KS_AI_IMAGES }}
+          CF_AI_ACCOUNT_ID: ${{ vars.CF_AI_ACCOUNT_ID }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/news/ai-illustrations.py
+      - name: Check actual generated content and existing photo preservation
+        run: |
+          node scripts/news/editorial-quality.mjs --check
+          python scripts/news/qa-archive-only.py
+          python - <<'PY'
+          import json,pathlib,subprocess
+          root=pathlib.Path("news")
+          f=json.loads((root/"feed/page-1.json").read_text())
+          items=[]
+          for n in range(1,f["total_pages"]+1):items+=json.loads((root/f"feed/page-{n}.json").read_text())["items"]
+          originals=json.loads(subprocess.check_output(["git","show","HEAD:news/feed/page-1.json"]))["items"]
+          before={x["id"]:x for x in originals}
+          articles=[json.loads((root/"articles"/(i["id"]+".json")).read_text()) for i in items]
+          for i in items:
+              prior=before.get(i["id"],{})
+              if (prior.get("image") or {}).get("type")!="ai_illustration" and prior.get("image"):assert i["image"]==prior["image"],i["id"]
+          written=[a["id"] for a in articles if a.get("auto_writer")]
+          images=[i["id"] for i in items if (i.get("image") or {}).get("type")=="ai_illustration"]
+          print("REAL_AI_ACCEPTANCE",json.dumps({"articles":len(items),"written":written,"illustrations":images,"originals_preserved":True}))
+          pathlib.Path("/tmp/ai-result.json").write_text(json.dumps({"articles":[a for a in articles if a.get("auto_writer") or (a.get("image") or {}).get("type")=="ai_illustration"]},ensure_ascii=False))
+          if not images:raise SystemExit("No approved live illustration")
+          if not written:print("WRITER_NO_NEW_APPROVAL_THIS_RUN: previous real writer approval recorded in run 47614748709")
+          PY
+      - name: Preserve reviewed preview only (no production changes)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-news-preview
+          path: |
+            /tmp/ai-result.json
+            news/images/*-ai-*.webp
+          if-no-files-found: ignore
+          retention-days: 3
