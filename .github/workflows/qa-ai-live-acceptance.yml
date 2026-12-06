@@ -1,4 +1,4 @@
-name: KORASTINE real AI acceptance
+name: KORASTINE real AI acceptance (diagnostic retry)
 on:
   push:
     branches: ['qa/ai-live-acceptance-2026-12-06']
@@ -35,6 +35,10 @@ jobs:
           test -n "$CF_AI_TOKEN"
           [[ "$CF_AI_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
           echo AI_CONFIGURATION_PASS
+      - name: Verify rules before actual AI calls
+        run: |
+          node scripts/news/qa-auto-writer.mjs
+          python scripts/news/qa-ai-illustrations.py
       - name: Generate and review original Arabic editorial content
         env:
           KS_AUTO_WRITER: ${{ vars.KS_AUTO_WRITER }}
