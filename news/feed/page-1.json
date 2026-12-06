@@ -1,10 +1,74 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-06T00:46:24.987Z",
+  "generated_at": "2026-12-06T01:21:33.322Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "match-news-f93f8be44f2f2d1e0665",
+      "kind": "news",
+      "headline": "المغرب الفاسي يتعادل مع الهلال السوداني في دوري أبطال أفريقيا",
+      "summary": "انتهت مواجهة المغرب الفاسي والهلال السوداني بنتيجة 2-2 في دوري أبطال أفريقيا.",
+      "category": "دوري أبطال أفريقيا",
+      "competition": {
+        "id": "caf.champions",
+        "name": "دوري أبطال أفريقيا"
+      },
+      "teams": [
+        {
+          "id": "132912",
+          "name": "المغرب الفاسي",
+          "name_en": "Maghreb As De Fès"
+        },
+        {
+          "id": "18832",
+          "name": "الهلال السوداني",
+          "name_en": "Al Hilal Omdurman"
+        }
+      ],
+      "source": {
+        "name": "FilGoal",
+        "url": "https://www.filgoal.com/articles/543390/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%A8%D9%8A%D8%B1%D8%A7%D9%85%D9%8A%D8%AF%D8%B2-%D8%A7%D9%84%D9%87%D9%84%D8%A7%D9%84-%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86%D9%8A-%D9%8A%D8%B9%D9%88%D8%AF-%D8%A8%D8%AA%D8%B9%D8%A7%D8%AF%D9%84-%D8%AB%D9%85%D9%8A%D9%86-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8-%D8%A7%D9%84%D9%81%D8%A7%D8%B3%D9%8A"
+      },
+      "published_at": "2026-12-05T22:49:00.000Z",
+      "is_breaking": false,
+      "image": null,
+      "event_key": "caf.champions:401932175"
+    },
+    {
+      "schema": "korastine.news.v1",
+      "id": "match-news-e02990de961e79c4b32e",
+      "kind": "news",
+      "headline": "برشلونة يتغلب على سيلتا فيغو في الدوري الإسباني",
+      "summary": "انتهت مواجهة برشلونة وسيلتا فيغو بنتيجة 4-1 في الدوري الإسباني.",
+      "category": "الدوري الإسباني",
+      "competition": {
+        "id": "esp.1",
+        "name": "الدوري الإسباني"
+      },
+      "teams": [
+        {
+          "id": "83",
+          "name": "برشلونة",
+          "name_en": "Barcelona"
+        },
+        {
+          "id": "85",
+          "name": "سيلتا فيغو",
+          "name_en": "Celta Vigo"
+        }
+      ],
+      "source": {
+        "name": "FilGoal",
+        "url": "https://www.filgoal.com/articles/543387/%D8%A8%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%D9%87-%D9%87%D8%AF%D9%81%D9%8A%D9%86-%D8%B1%D8%A7%D9%81%D9%8A%D9%86%D9%8A%D8%A7-%D8%A7%D9%84%D8%A8%D8%AF%D9%8A%D9%84-%D9%8A%D9%82%D9%88%D8%AF-%D8%A8%D8%B1%D8%B4%D9%84%D9%88%D9%86%D8%A9-%D9%84%D9%84%D9%81%D9%88%D8%B2-%D8%B9%D9%84%D9%89-%D8%B3%D9%8A%D9%84%D8%AA%D8%A7-%D9%81%D9%8A%D8%AC%D9%88-%D8%A8%D8%B1%D8%A8%D8%A7%D8%B9%D9%8A%D8%A9"
+      },
+      "published_at": "2026-12-05T22:14:00.000Z",
+      "is_breaking": false,
+      "image": null,
+      "event_key": "esp.1:401882783"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "ww-52ee88c3dcae441e135404c5",
@@ -153,7 +217,16 @@
       },
       "published_at": "2026-12-05T16:37:12.000Z",
       "is_breaking": false,
-      "image": null,
+      "image": {
+        "thumb": "news/images/chelsea-liverpool-postmatch-20261205-photo-480.webp",
+        "hero": "news/images/chelsea-liverpool-postmatch-20261205-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "مواجهة تشيلسي وليفربول في كأس الاتحاد الإنجليزي عام 2020 — صورة أرشيفية",
+        "credit": "Brian Minkoff London-Pixels · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Cfc_v_liv5wik.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
       "category": "الدوري الإنجليزي",
       "subject": "تشيلسي وليفربول",
       "sources": [

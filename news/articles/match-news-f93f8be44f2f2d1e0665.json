@@ -1,0 +1,42 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "match-news-f93f8be44f2f2d1e0665",
+  "kind": "news",
+  "headline": "المغرب الفاسي يتعادل مع الهلال السوداني في دوري أبطال أفريقيا",
+  "summary": "انتهت مواجهة المغرب الفاسي والهلال السوداني بنتيجة 2-2 في دوري أبطال أفريقيا.",
+  "category": "دوري أبطال أفريقيا",
+  "competition": {
+    "id": "caf.champions",
+    "name": "دوري أبطال أفريقيا"
+  },
+  "teams": [
+    {
+      "id": "132912",
+      "name": "المغرب الفاسي",
+      "name_en": "Maghreb As De Fès"
+    },
+    {
+      "id": "18832",
+      "name": "الهلال السوداني",
+      "name_en": "Al Hilal Omdurman"
+    }
+  ],
+  "source": {
+    "name": "FilGoal",
+    "url": "https://www.filgoal.com/articles/543390/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%A8%D9%8A%D8%B1%D8%A7%D9%85%D9%8A%D8%AF%D8%B2-%D8%A7%D9%84%D9%87%D9%84%D8%A7%D9%84-%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86%D9%8A-%D9%8A%D8%B9%D9%88%D8%AF-%D8%A8%D8%AA%D8%B9%D8%A7%D8%AF%D9%84-%D8%AB%D9%85%D9%8A%D9%86-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8-%D8%A7%D9%84%D9%81%D8%A7%D8%B3%D9%8A"
+  },
+  "published_at": "2026-12-05T22:49:00.000Z",
+  "is_breaking": false,
+  "image": null,
+  "event_key": "caf.champions:401932175",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "أقيمت مواجهة المغرب الفاسي والهلال السوداني يوم ٥ ديسمبر ٢٠٢٦ ضمن منافسات دوري أبطال أفريقيا، وانتهت بنتيجة 2-2 بالتعادل."
+    },
+    {
+      "type": "paragraph",
+      "text": "تقاسم الفريقان نتيجة التعادل بعدما سجل كل منهما 2 من الأهداف. ولم يتمكن أي منهما من حسم المواجهة لصالحه. وأقيم اللقاء على ملعب Stade d'honneur de Meknès."
+    }
+  ]
+}

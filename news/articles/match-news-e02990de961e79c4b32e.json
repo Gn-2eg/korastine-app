@@ -1,0 +1,42 @@
+{
+  "schema": "korastine.news.v1",
+  "id": "match-news-e02990de961e79c4b32e",
+  "kind": "news",
+  "headline": "برشلونة يتغلب على سيلتا فيغو في الدوري الإسباني",
+  "summary": "انتهت مواجهة برشلونة وسيلتا فيغو بنتيجة 4-1 في الدوري الإسباني.",
+  "category": "الدوري الإسباني",
+  "competition": {
+    "id": "esp.1",
+    "name": "الدوري الإسباني"
+  },
+  "teams": [
+    {
+      "id": "83",
+      "name": "برشلونة",
+      "name_en": "Barcelona"
+    },
+    {
+      "id": "85",
+      "name": "سيلتا فيغو",
+      "name_en": "Celta Vigo"
+    }
+  ],
+  "source": {
+    "name": "FilGoal",
+    "url": "https://www.filgoal.com/articles/543387/%D8%A8%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%D9%87-%D9%87%D8%AF%D9%81%D9%8A%D9%86-%D8%B1%D8%A7%D9%81%D9%8A%D9%86%D9%8A%D8%A7-%D8%A7%D9%84%D8%A8%D8%AF%D9%8A%D9%84-%D9%8A%D9%82%D9%88%D8%AF-%D8%A8%D8%B1%D8%B4%D9%84%D9%88%D9%86%D8%A9-%D9%84%D9%84%D9%81%D9%88%D8%B2-%D8%B9%D9%84%D9%89-%D8%B3%D9%8A%D9%84%D8%AA%D8%A7-%D9%81%D9%8A%D8%AC%D9%88-%D8%A8%D8%B1%D8%A8%D8%A7%D8%B9%D9%8A%D8%A9"
+  },
+  "published_at": "2026-12-05T22:14:00.000Z",
+  "is_breaking": false,
+  "image": null,
+  "event_key": "esp.1:401882783",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "أقيمت مواجهة برشلونة وسيلتا فيغو يوم ٥ ديسمبر ٢٠٢٦ ضمن منافسات الدوري الإسباني، وانتهت بنتيجة 4-1 لصالح برشلونة."
+    },
+    {
+      "type": "paragraph",
+      "text": "حسم برشلونة اللقاء بفارق 3 من الأهداف. وسجل برشلونة 4 هدفًا مقابل 1 لفريق سيلتا فيغو. وأقيم اللقاء على ملعب Spotify Camp Nou."
+    }
+  ]
+}
