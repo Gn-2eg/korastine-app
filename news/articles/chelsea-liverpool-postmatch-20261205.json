@@ -2,8 +2,8 @@
   "schema": "korastine.news.v1",
   "id": "chelsea-liverpool-postmatch-20261205",
   "kind": "news",
-  "headline": "تشابي ألونسو يتحدث بعد فوز تشيلسي بثلاثية على ليفربول",
-  "summary": "تشيلسي حسم مواجهة الجولة الرابعة عشرة بثلاثة أهداف دون رد، وتحدث مدربه عن اللقاء بعد صافرة النهاية.",
+  "headline": "تشيلسي يحسم مواجهة ليفربول بثلاثية في ستامفورد بريدج",
+  "summary": "سجل كايسيدو وإيميغا وإستيفاو أهداف تشيلسي في مباراة شهدت طرد برادلي باركولا من ليفربول.",
   "competition": {
     "id": "eng.1",
     "name": "الدوري الإنجليزي الممتاز"
@@ -26,24 +26,23 @@
   },
   "published_at": "2026-12-05T16:37:12.000Z",
   "is_breaking": false,
-  "image": {
-    "thumb": "news/images/chelsea-liverpool-postmatch-20261205-photo-480.webp",
-    "hero": "news/images/chelsea-liverpool-postmatch-20261205-photo-960.webp",
-    "width": 480,
-    "height": 270,
-    "caption": "تشابي ألونسو في تدريبات سابقة عام 2021 — صورة أرشيفية",
-    "credit": "Giovanni Batista Rodriguez · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized",
-    "original": "https://commons.wikimedia.org/wiki/File:Xabi_Alonso_Real_Sociedad_B.jpg",
-    "license": "https://creativecommons.org/licenses/by-sa/2.0/"
-  },
+  "image": null,
   "body": [
     {
       "type": "paragraph",
-      "text": "تغلب تشيلسي على ليفربول بنتيجة 3-0 في الجولة الرابعة عشرة، ثم تحدث المدرب تشابي ألونسو إلى وسائل الإعلام عقب اللقاء."
+      "text": "افتتح مويسيس كايسيدو التسجيل في الدقيقة 17 بضربة رأس إثر ركنية بيدرو نيتو. وأكمل ليفربول اللقاء بعشرة لاعبين منذ الدقيقة 60 بعد حصول برادلي باركولا على إنذار ثانٍ."
     },
     {
       "type": "paragraph",
-      "text": "أحرز مويسيس كايسيدو هدف الشوط الأول، وأضاف إيمانويل إيميغا وإستيفاو هدفين بعد الاستراحة. وأكمل ليفربول اللقاء بعشرة لاعبين عقب طرد برادلي باركولا."
+      "text": "أضاف إيمانويل إيميغا الهدف الثاني في الدقيقة 82، ثم سجل إستيفاو الثالث في الدقيقة 87. ويستعد تشيلسي بعد الفوز لمواجهة مانشستر سيتي يوم 12 ديسمبر."
+    }
+  ],
+  "category": "الدوري الإنجليزي",
+  "subject": "تشيلسي وليفربول",
+  "sources": [
+    {
+      "name": "Chelsea FC",
+      "url": "https://www.chelseafc.com/en/news/article/match-report-chelsea-3-0-liverpool"
     }
   ]
 }
