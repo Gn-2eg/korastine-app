@@ -16,6 +16,7 @@ export function articleQuality(a){
 }
 // Exact reviewed mappings. Never accept crowd, venue or senior squad photographs as a substitute for the named person or youth squad.
 const photos={
+ "chelsea-liverpool-postmatch-20261205":["تشيلسي","Cfc_v_liv5wik.jpg"],
  "ww-52ee88c3dcae441e135404c5":["إبراهيم دياز","Diaz_Milan_2022.jpg"],
  "ww-f23968a1ae144031dfa19aa1":["عصام الحضري","Essam_El-Hadary_in_World_Cup_2018.jpg"],
  "ww-1ea4f624d5a3555fd979a1c4":["حسام حسن","Hossam_Hassan.png"],
