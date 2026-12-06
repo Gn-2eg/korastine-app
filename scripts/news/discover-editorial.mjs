@@ -4,17 +4,18 @@ import {articleQuality} from "./editorial-quality.mjs";
 const now=Date.now(),day=86400000,schema="korastine.news.v1";
 const sources=[
  {name:"FilGoal",url:"https://www.filgoal.com/articles/",path:/^\/articles\/\d+(?:\/[^/]+)?\/?$/},
- {name:"Yallakora",url:"https://www.yallakora.com/news",path:/^\/(?:[^/]+\/\d+\/)?news\/\d+\/[^/]+\/?$/},
- {name:"Chelsea FC",url:"https://www.chelseafc.com/en/news",path:/^\/en\/news\/article\/match-report-[a-z0-9-]+\/?$/},
- {name:"Sky Sports",url:"https://www.skysports.com/football/news",path:/^\/football\/news\/\d+\/\d+\/[^/]+\/?$/}
+ {name:"Yallakora",url:"https://www.yallakora.com/",path:/^\/(?:[^/]+\/\d+\/)?news\/\d+\/[^/]+\/?$/},
+ {name:"Chelsea FC",url:"https://www.chelseafc.com/en",path:/^\/en\/news\/article\/match-report-[a-z0-9-]+\/?$/},
+ {name:"FC Barcelona",url:"https://www.fcbarcelona.com/en/football/first-team/news",path:/^\/en\/(?:football\/first-team\/)?news\/\d+\/[^/]+\/?$/},
+ {name:"Sky Sports",url:"https://www.skysports.com/football",path:/^\/football\/news\/\d+\/\d+\/[^/]+\/?$/}
 ];
 const clean=x=>String(x??"").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
 const norm=x=>clean(x).normalize("NFKD").replace(/\p{M}/gu,"").replace(/[أإآ]/g,"ا").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const teams={
- "363":["تشيلسي","Chelsea"],"364":["ليفربول","Liverpool"],"359":["أرسنال","Arsenal"],"360":["مانشستر يونايتد","Manchester United"],"382":["مانشستر سيتي","Manchester City"],"367":["توتنهام","Tottenham Hotspur","Tottenham"],"370":["فولهام","Fulham"],"349":["نيوكاسل","Newcastle United","Newcastle"],"83":["برشلونة","Barcelona"],"86":["ريال مدريد","Real Madrid"],"110":["إنتر","Internazionale","Inter Milan"],"114":["يوفنتوس","Juventus"],"104":["روما","AS Roma"],"97":["فالنسيا","Valencia"],"132":["بايرن ميونخ","Bayern Munich"],"134":["شتوتغارت","VfB Stuttgart"],"176":["باريس سان جيرمان","Paris Saint-Germain"],"zamalek":["الزمالك","Zamalek"]
-};
+const teamNames=[
+ ["تشيلسي","Chelsea"],["ليفربول","Liverpool"],["أرسنال","Arsenal"],["مانشستر يونايتد","Manchester United","Man Utd"],["مانشستر سيتي","Manchester City","Man City"],["توتنهام","Tottenham Hotspur","Tottenham"],["فولهام","Fulham"],["نيوكاسل","Newcastle United","Newcastle"],["برشلونة","Barcelona","FC Barcelona","Barça"],["ريال مدريد","Real Madrid"],["إنتر","Internazionale","Inter Milan","Inter"],["يوفنتوس","Juventus"],["روما","AS Roma","Roma"],["فالنسيا","Valencia"],["بايرن ميونخ","Bayern Munich","Bayern München"],["شتوتغارت","VfB Stuttgart"],["باريس سان جيرمان","Paris Saint-Germain","PSG"],["الزمالك","Zamalek"],["مولودية الجزائر","MC Alger"],["بورنموث","AFC Bournemouth","Bournemouth"],["هال سيتي","Hull City","Hull"],["ليدز يونايتد","Leeds United","Leeds"],["إيبسويتش تاون","Ipswich Town","Ipswich"],["أستون فيلا","Aston Villa"],["كريستال بالاس","Crystal Palace","Palace"],["كوفنتري سيتي","Coventry City","Coventry"],["نوتنغهام فورست","Nottingham Forest"],["برايتون","Brighton & Hove Albion","Brighton"],["برينتفورد","Brentford"],["سيلتا فيغو","Celta Vigo","Celta de Vigo","Celta","سيلتا فيجو"],["راسينغ سانتاندير","Racing Santander"],["ديبورتيفو لاكورونيا","Deportivo","Deportivo La Coruña"],["رايو فايكانو","Rayo Vallecano"],["ليفانتي","Levante"],["فياريال","Villarreal"],["ريال سوسيداد","Real Sociedad"],["مونزا","Monza"],["كومو","Como"],["فروسينوني","Frosinone"],["نابولي","Napoli"],["ليتشي","Lecce"],["أورلاندو بايرتس","Orlando Pirates"],["نهضة بركان","RSB Berkane"],["الإفريقي","Club Africain"],["يانج أفريكانز","Young Africans"],["المغرب الفاسي","Maghreb As De Fès","MAS Fès"],["الهلال السوداني","Al Hilal Omdurman"]
+];
 const comps={"eng.1":"الدوري الإنجليزي الممتاز","esp.1":"الدوري الإسباني","ita.1":"الدوري الإيطالي","ger.1":"الدوري الألماني","fra.1":"الدوري الفرنسي","caf.champions":"دوري أبطال أفريقيا","uefa.champions":"دوري أبطال أوروبا"};
-function names(t){const k=teams[String(t.id)];return k?{id:String(t.id),name:k[0],name_en:t.displayName,aliases:[...k,t.displayName]}:null}
+function names(t){const matches=teamNames.filter(k=>k.slice(1).some(n=>norm(n)===norm(t.displayName)));const k=matches.length===1?matches[0]:null;return k?{id:String(t.id),name:k[0],name_en:t.displayName,aliases:[...k,t.displayName]}:null}
 function has(h,aliases){const n=" "+norm(h)+" ";return aliases.some(x=>n.includes(" "+norm(x)+" "))}
 function canonical(src,link){try{const u=new URL(link,src.url);if(u.origin!==new URL(src.url).origin||u.username||u.password||!src.path.test(decodeURIComponent(u.pathname)))return null;u.search="";u.hash="";return u.href}catch{return null}}
 const blocked=new Set();
@@ -33,7 +34,7 @@ for(const src of sources){const report={source:src.name,links:0,checked:0,publis
   const links=[...new Set([...html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(x=>canonical(src,x[1].replaceAll("&amp;","&"))).filter(Boolean))].filter(x=>!known.has(x.replace(/\/$/,"")));
   report.links=links.length;
   // Only visit links that name both sides and a match report/result, to avoid spending a source's budget on irrelevant pages.
-  const candidates=links.filter(u=>{const s=decodeURIComponent(u);return /match-report|فوز|يهزم|يفوز|تعادل|نتيجة|wins|beats|draw/i.test(s)&&fixtures.some(f=>!alreadyCovered(f)&&has(s,f.home.aliases)&&has(s,f.away.aliases))}).slice(0,4);
+  const candidates=links.filter(u=>{const s=decodeURIComponent(u);return /match-report|فوز|يهزم|يفوز|تعادل|نتيجة|wins|beats|draw|\d-\d/i.test(s)&&fixtures.some(f=>!alreadyCovered(f)&&has(s,f.home.aliases)&&has(s,f.away.aliases))}).slice(0,4);
   for(const u of candidates){if(blocked.has(src.name)||added>=5)break;await new Promise(r=>setTimeout(r,1200));report.checked++;
    try{
     const a=structured(await get(src,u)).find(x=>x.headline&&x.datePublished);if(!a)continue;
