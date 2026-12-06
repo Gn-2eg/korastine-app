@@ -13,12 +13,14 @@
   "published_at": "2026-12-03T13:09:51.000Z",
   "is_breaking": false,
   "image": {
-    "thumb": "news/images/ww-6471eca7e5bef65c8e2d38cb-graphic-480.webp",
-    "hero": "news/images/ww-6471eca7e5bef65c8e2d38cb-graphic-960.webp",
+    "thumb": "news/images/ww-6471eca7e5bef65c8e2d38cb-photo-480.webp",
+    "hero": "news/images/ww-6471eca7e5bef65c8e2d38cb-photo-960.webp",
     "width": 480,
     "height": 270,
-    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+    "caption": "أكاديمية أسباير في قطر عام 2020 — صورة أرشيفية مرتبطة بالبطولة",
+    "credit": "km2bp @ Mapillary.com · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+    "original": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Aspire_Academy_and_Al_Aziziyah_Boutique_Hotel_in_Baaya.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "body": [
     {

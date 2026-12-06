@@ -13,12 +13,14 @@
   "published_at": "2026-12-03T14:34:11.000Z",
   "is_breaking": false,
   "image": {
-    "thumb": "news/images/ww-b90f4ccd0c66917aa0b276fe-graphic-480.webp",
-    "hero": "news/images/ww-b90f4ccd0c66917aa0b276fe-graphic-960.webp",
+    "thumb": "news/images/ww-b90f4ccd0c66917aa0b276fe-photo-480.webp",
+    "hero": "news/images/ww-b90f4ccd0c66917aa0b276fe-photo-960.webp",
     "width": 480,
     "height": 270,
-    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+    "caption": "جماهير مواجهة المغرب والبرازيل للمنتخبين الأولين في يونيو 2026 — صورة أرشيفية",
+    "credit": "YantsImages · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+    "original": "https://commons.wikimedia.org/wiki/File:Fans_at_2026_FIFA_World_Cup_by_YantsImages_04.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "body": [
     {

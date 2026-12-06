@@ -13,12 +13,14 @@
   "published_at": "2026-12-04T19:12:32.000Z",
   "is_breaking": false,
   "image": {
-    "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-480.webp",
-    "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-960.webp",
+    "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-480.webp",
+    "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-960.webp",
     "width": 480,
     "height": 270,
-    "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-    "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+    "caption": "منتخب السنغال الأول في يونيو 2026 — صورة أرشيفية وليست للناشئين",
+    "credit": "Bryan Berlin / WikiPortraits · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+    "original": "https://commons.wikimedia.org/wiki/File:Senegal_team_France_v_Senegal_16_June_2026-304.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "body": [
     {

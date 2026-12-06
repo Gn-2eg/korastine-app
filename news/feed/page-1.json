@@ -30,7 +30,9 @@
         "width": 480,
         "height": 270,
         "caption": "إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",
-        "credit": "Saggittarius A · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+        "credit": "Saggittarius A · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Diaz_Milan_2022.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     },
     {
@@ -47,12 +49,14 @@
       "published_at": "2026-12-05T21:46:12.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-480.webp",
-        "hero": "news/images/ww-d5f987f000ebc3bbb3a2e689-graphic-960.webp",
+        "thumb": "news/images/ww-d5f987f000ebc3bbb3a2e689-photo-480.webp",
+        "hero": "news/images/ww-d5f987f000ebc3bbb3a2e689-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "المغرب الفاسي أمام أولمبيك آسفي في يناير 2024 — صورة أرشيفية",
+        "credit": "KSKB1935 · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Stade_El_Massira_1.jpg",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
@@ -74,7 +78,9 @@
         "width": 480,
         "height": 270,
         "caption": "عصام الحضري في كأس العالم 2018 — صورة أرشيفية",
-        "credit": "Анна Нэсси · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized"
+        "credit": "Анна Нэсси · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Essam_El-Hadary_in_World_Cup_2018.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/3.0/"
       }
     },
     {
@@ -96,7 +102,9 @@
         "width": 480,
         "height": 270,
         "caption": "حسام حسن عام 2018 — صورة أرشيفية",
-        "credit": "Al AHLY TV · CC BY/3.0 · https://creativecommons.org/licenses/by/3.0/ · resized"
+        "credit": "Al AHLY TV · CC BY/3.0 · https://creativecommons.org/licenses/by/3.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Hossam_Hassan.png",
+        "license": "https://creativecommons.org/licenses/by/3.0/"
       }
     },
     {
@@ -113,12 +121,14 @@
       "published_at": "2026-12-05T17:33:52.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-2b01d82ea08af36a6175cc8a-graphic-480.webp",
-        "hero": "news/images/ww-2b01d82ea08af36a6175cc8a-graphic-960.webp",
+        "thumb": "news/images/ww-2b01d82ea08af36a6175cc8a-photo-480.webp",
+        "hero": "news/images/ww-2b01d82ea08af36a6175cc8a-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "بشير بلومي في الإحماء في أكتوبر 2026 — صورة أرشيفية",
+        "credit": "Timmy96 · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Mohamed_Belloumi_2026.jpg",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
@@ -140,7 +150,9 @@
         "width": 480,
         "height": 270,
         "caption": "صورة أرشيفية من ملعب الاتحاد في جدة، فبراير 2018",
-        "credit": "Alen Marošević · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+        "credit": "Alen Marošević · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Ittihad_stadium,_Saudi_Arabia,_Jeddah.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     },
     {
@@ -157,12 +169,14 @@
       "published_at": "2026-12-05T16:51:26.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-34567a9564c4d6444765f444-graphic-480.webp",
-        "hero": "news/images/ww-34567a9564c4d6444765f444-graphic-960.webp",
+        "thumb": "news/images/ww-34567a9564c4d6444765f444-photo-480.webp",
+        "hero": "news/images/ww-34567a9564c4d6444765f444-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "أكاديمية أسباير في قطر عام 2020 — صورة أرشيفية للمشروع المرجعي",
+        "credit": "km2bp @ Mapillary.com · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Aspire_Academy_and_Al_Aziziyah_Boutique_Hotel_in_Baaya.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     },
     {
@@ -198,7 +212,9 @@
         "width": 480,
         "height": 270,
         "caption": "تشابي ألونسو في تدريبات سابقة عام 2021 — صورة أرشيفية",
-        "credit": "Giovanni Batista Rodriguez · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized"
+        "credit": "Giovanni Batista Rodriguez · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Xabi_Alonso_Real_Sociedad_B.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/2.0/"
       }
     },
     {
@@ -220,7 +236,9 @@
         "width": 480,
         "height": 270,
         "caption": "أنيس حاج موسى في مباراة سابقة عام 2024 — صورة أرشيفية",
-        "credit": "Hainotdeptrai · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized"
+        "credit": "Hainotdeptrai · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:MCI_VS_FER_2024_(Anis_Hadj_Moussa).jpg",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
@@ -237,12 +255,14 @@
       "published_at": "2026-12-05T16:30:46.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-033e2837c644263067cd87ee-graphic-480.webp",
-        "hero": "news/images/ww-033e2837c644263067cd87ee-graphic-960.webp",
+        "thumb": "news/images/ww-033e2837c644263067cd87ee-photo-480.webp",
+        "hero": "news/images/ww-033e2837c644263067cd87ee-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "ملعب عمان الدولي خلال مباراة الأردن والكويت في سبتمبر 2024 — صورة أرشيفية",
+        "credit": "GhaziTwaissi · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Inside_the_Amman_International_Stadium.jpg",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
@@ -264,7 +284,9 @@
         "width": 480,
         "height": 270,
         "caption": "عمر مرموش عام 2023 — صورة أرشيفية",
-        "credit": "Biso · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized"
+        "credit": "Biso · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Omar_Marmoush_in_2023.jpg",
+        "license": "https://creativecommons.org/licenses/by/4.0/"
       }
     },
     {
@@ -300,7 +322,9 @@
         "width": 480,
         "height": 270,
         "caption": "مواجهة تشيلسي وليفربول في 6 مايو 2018 — صورة أرشيفية",
-        "credit": "@cfcunofficial (Chelsea Debs) London · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized"
+        "credit": "@cfcunofficial (Chelsea Debs) London · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Chelsea_1_Liverpool_0_(41947684632).jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/2.0/"
       }
     },
     {
@@ -328,7 +352,9 @@
         "width": 480,
         "height": 270,
         "caption": "إندريك مع بالميراس في أبريل 2024 — صورة أرشيفية",
-        "credit": "NullReason / Sepguilherme · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+        "credit": "NullReason / Sepguilherme · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Endrick-Palmeiras-Liverpool-abr24-2.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
       "transfer": {
         "status": "rumour",
@@ -377,7 +403,9 @@
         "width": 480,
         "height": 270,
         "caption": "جماهير الزمالك أمام شباب بلوزداد في أبريل 2026 — صورة أرشيفية",
-        "credit": "Hassan Hamdy wahidy · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+        "credit": "Hassan Hamdy wahidy · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Zamalek_SC_fans_Tifo_against_CR_Belouizdad,_Cairo_Stadium,_Confederation_Cup_01.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     },
     {
@@ -393,14 +421,7 @@
       },
       "published_at": "2026-12-04T22:15:10.000Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-c3af84f67bd567945112116f-graphic-480.webp",
-        "hero": "news/images/ww-c3af84f67bd567945112116f-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      },
+      "image": null,
       "transfer": {
         "status": "rumour",
         "player": {
@@ -439,7 +460,9 @@
         "width": 480,
         "height": 270,
         "caption": "عبد الله السعيد مع منتخب مصر عام 2018 — صورة أرشيفية",
-        "credit": "Кирилл Венедиктов · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized"
+        "credit": "Кирилл Венедиктов · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Abdallah_Said.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/3.0/"
       }
     },
     {
@@ -470,7 +493,9 @@
         "width": 480,
         "height": 270,
         "caption": "بلال الخنوس مع منتخب المغرب في مارس 2026 — صورة أرشيفية",
-        "credit": "Abdelali Bentarki · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized"
+        "credit": "Abdelali Bentarki · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Bilal_El_Khannouss_against_Paraguay.jpg",
+        "license": "https://creativecommons.org/licenses/by/4.0/"
       }
     },
     {
@@ -487,12 +512,14 @@
       "published_at": "2026-12-04T19:12:32.000Z",
       "is_breaking": false,
       "image": {
-        "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-480.webp",
-        "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-graphic-960.webp",
+        "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-480.webp",
+        "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-960.webp",
         "width": 480,
         "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
+        "caption": "منتخب السنغال الأول في يونيو 2026 — صورة أرشيفية وليست للناشئين",
+        "credit": "Bryan Berlin / WikiPortraits · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Senegal_team_France_v_Senegal_16_June_2026-304.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     },
     {
@@ -508,14 +535,7 @@
       },
       "published_at": "2026-12-03T22:49:59.000Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-b4ba8b06ab3b52d587132f23-graphic-480.webp",
-        "hero": "news/images/ww-b4ba8b06ab3b52d587132f23-graphic-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تصميم توضيحي للخبر باستخدام شعارات الأندية، وليس صورة من الحدث.",
-        "credit": "KORASTINE — الشعارات ملك للأندية المعنية"
-      }
+      "image": null
     },
     {
       "id": "upamecano-transfer-reports-20261204",
@@ -572,7 +592,9 @@
         "width": 480,
         "height": 270,
         "caption": "دايو أوباميكانو مع فرنسا في 30 يونيو 2026 — صورة أرشيفية",
-        "credit": "Bryan Berlin · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized"
+        "credit": "Bryan Berlin · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Dayot_Upamecano_France_v_Sweden_6.30.26-119.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     }
   ]
