@@ -10,7 +10,7 @@ def fingerprint(a):return hashlib.sha256((a["headline"]+"\n"+a["summary"]).encod
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def image_valid(root,a,im,c):
     if not im or im.get("type")!="ai_illustration" or im.get("caption")!=LABEL or im.get("credit")!="KORASTINE AI":return False
-    if not c or c.get("type")!="ai_illustration" or c.get("model")!=MODEL or c.get("article_sha256")!=fingerprint(a) or c.get("review")!="visual-model-pass":return False
+    if not c or c.get("type")!="ai_illustration" or c.get("model") not in {MODEL,"instinct"} or c.get("article_sha256")!=fingerprint(a) or c.get("review")!="visual-model-pass":return False
     if im.get("original") or im.get("license"):return False
     for k,w,h,limit in [("thumb",480,270,60000),("hero",960,540,160000)]:
         p=root/"images"/f"{a['id']}-ai-{w}.webp"
@@ -88,6 +88,8 @@ def fill(root,generate_image,review_image,limit=2):
             ap=root/"articles"/(aid+".json");a=read(ap)
             # Real/current archive always takes precedence; keep prior valid AI image.
             if item.get("image") or a.get("image") or checked>=limit:continue
+            qp=root/"image-queue.json"
+            if qp.exists() and any(q["id"]==aid and q["status"]!="fallback" for q in read(qp)["requests"]):continue
             if a.get("headline")!=item.get("headline") or a.get("summary")!=item.get("summary") or len(a.get("body",[]))<2:continue
             checked+=1
             try:
