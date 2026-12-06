@@ -173,3 +173,5 @@ html[data-theme="light"] .nw-dot{box-shadow:0 0 0 3px rgba(208,43,43,.14)}
   .nw-thumb{width:84px}
   .nw-hl{font-size:13px}
 }
+
+.nw-photo-credit{font-size:10px;line-height:1.5;color:var(--muted);font-weight:400;margin:4px 0 0;overflow-wrap:anywhere}.nw-photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
