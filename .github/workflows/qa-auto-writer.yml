@@ -1,4 +1,4 @@
-name: KORASTINE Auto Writer acceptance
+name: KORASTINE Auto Writer acceptance (reconciled feed)
 on:
   push:
     branches: ['qa/auto-writer-2026-12-06']
