@@ -1,0 +1,21 @@
+name: Featured banner crest alignment
+on:
+  push:
+    branches: ['qa/banner-crest-alignment-2026-12-06']
+    paths: ['.github/workflows/qa-banner-crest-alignment.yml']
+permissions:
+  contents: read
+jobs:
+  browser-geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0 playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python scripts/qa-banner-crest-alignment.py
