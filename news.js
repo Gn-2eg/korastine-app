@@ -817,18 +817,18 @@
       img.alt = it.image.caption || "";
       img.decoding = "async";
       fig.appendChild(img);
-      if (isArchivePhoto(it)) {
-        var cap = el("figcaption", "nw-arch", it.image.caption);
-        fig.appendChild(cap);
-        var credit = el("p", "nw-a-meta", it.image.credit + " · ");
-        var original = el("a", null, "الصورة الأصلية");
-        original.href = it.image.original; original.target = "_blank"; original.rel = "noopener noreferrer";
-        credit.appendChild(original);
-        var license = el("a", null, " · الترخيص");
-        license.href = it.image.license; license.target = "_blank"; license.rel = "noopener noreferrer";
-        credit.appendChild(license);
-        fig.appendChild(credit);
-      }
+      var cap = el("figcaption", "nw-photo-credit");
+      if (isArchivePhoto(it)) cap.appendChild(document.createTextNode("صورة أرشيفية · "));
+      var author = (it.image.credit || "").split(" · ")[0];
+      cap.appendChild(document.createTextNode("تصوير: " + author + " · "));
+      var original = el("a", null, "الأصل");
+      original.href = it.image.original; original.target = "_blank"; original.rel = "noopener noreferrer";
+      cap.appendChild(original);
+      var license = el("a", null, " · " + (it.image.credit.split(" · ")[1] || "الترخيص"));
+      license.href = it.image.license; license.target = "_blank"; license.rel = "noopener noreferrer";
+      cap.appendChild(license);
+      cap.appendChild(document.createTextNode(" · تعديل المقاس"));
+      fig.appendChild(cap);
       wrap.appendChild(fig);
     }
     var h1 = el("h1", "nw-a-hl", it.headline);
