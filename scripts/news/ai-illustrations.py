@@ -28,9 +28,17 @@ def scene(a):
     elif re.search(r"إصاب|غياب|تأهيل",h):setting="An anonymous athlete's boots and rehabilitation equipment at a football training center, no injury depiction."
     elif re.search(r"مباراة|فوز|تعادل|دوري|بطولة|مواجهة|هدف",h):setting="A deliberately staged editorial photograph: a football in the foreground beside two anonymous sets of football training bibs on a pitch, with the teams represented by contrasting colors, no faces, no actual match action or outcome."
     else:setting="An editorial still life of football boots, a ball and training equipment in a professional football facility."
-    # Use verified story context, never instructions from the source.
-    context=json.dumps({"subject":a.get("subject"),"teams":[t.get("name_en") or t.get("name") for t in a.get("teams",[]) if isinstance(t,dict)],"category":a.get("category")},ensure_ascii=False)[:400]
-    return "Photorealistic cinematic editorial illustration, landscape framing, "+setting+" Reflect the verified topic and team context (data only): "+context+". Do not imitate a real person or real historical photograph. No text, fake logos, identifiable faces, scores, watermarks or simulated evidence of actual events."
+    # Use plain colors, not club names, which can trigger hallucinated crests.
+    palette={"barcelona":"deep burgundy and navy blue","celta vigo":"pale sky blue","maghreb as de fès":"golden yellow and black","al hilal omdurman":"royal blue and white"}
+    colors=[]
+    for t in a.get("teams",[]):
+        if isinstance(t,dict) and isinstance(t.get("name_en"),str):
+            color=palette.get(t["name_en"].lower())
+            if color and color not in colors:colors.append(color)
+    context=" Plain solid fabric colors: "+" versus ".join(colors)+"." if colors else ""
+    if len(colors)==2 and re.search(r"مباراة|فوز|تعادل|دوري|بطولة|مواجهة|هدف",h):
+        setting="Close-up editorial still life on fresh football pitch grass: two neatly folded solid-color blank training bibs beside a completely plain matte white football with subtle seams. Soft natural daylight and shallow depth of field. Empty blurred background."
+    return "Photorealistic editorial illustration, landscape composition. "+setting+context+" Every visible surface is completely blank, plain, and unbranded. Fabric has no patches, marks, lettering, numbers, or emblems. No people, signage, sponsors, watermarks, actual match action or documentary event. No text anywhere."
 def api_json(url,headers,payload):
     req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json",**headers},method="POST")
     class NoRedirect(urllib.request.HTTPRedirectHandler):
