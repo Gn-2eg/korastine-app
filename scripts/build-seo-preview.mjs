@@ -108,7 +108,7 @@ const pages=new Map();
 const jsonld=o=>'<script type="application/ld+json">'+JSON.stringify(o).replace(/</g,"\\u003c")+'</script>';
 const og=(route,title,desc)=>'<meta property="og:type" content="website"><meta property="og:site_name" content="KORASTINE SPORTS | كورهسطين"><meta property="og:locale" content="ar_EG"><meta property="og:url" content="'+origin+route+'"><meta property="og:title" content="'+esc(title)+' | كورهسطين"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:image" content="'+origin+'/app-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="شعار كورهسطين"><meta name="twitter:card" content="summary">';
 const evStatus=m=>m.status==="ft"||m.status==="awarded"?"https://schema.org/EventCompleted":m.status==="cancelled"||m.status==="abandoned"?"https://schema.org/EventCancelled":m.status==="pp"||m.status==="suspended"?"https://schema.org/EventPostponed":"https://schema.org/EventScheduled";
-function render(route,title,desc,body,extraHead,adSlot,target=pages){assert.ok(!target.has(route),"duplicate URL "+route);target.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<script src="'+THEME_BOOT_SRC+'"></script><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'">'+(extraHead||"")+'<style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header><h1><bdi>'+esc(title)+'</bdi></h1>'+body+(adSlot?'<div class="ks-ad-slot" data-ks-ad-slot="match" hidden></div>':'')+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main>'+(adSlot?'<script src="/ads-config.js?v=1" defer></'+'script><script src="/ks-ads.js?v=1" defer></'+'script>':'')+'</body></html>');}
+function render(route,title,desc,body,extraHead,adSlot,target=pages,opts){assert.ok(!target.has(route),"duplicate URL "+route);target.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<script src="'+THEME_BOOT_SRC+'"></script><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'">'+(extraHead||"")+'<style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header>'+(opts&&opts.omitH1?'':'<h1><bdi>'+esc(title)+'</bdi></h1>')+body+(adSlot?'<div class="ks-ad-slot" data-ks-ad-slot="match" hidden></div>':'')+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main>'+(adSlot?'<script src="/ads-config.js?v=1" defer></'+'script><script src="/ks-ads.js?v=1" defer></'+'script>':'')+'</body></html>');}
 const today=new Date();today.setHours(12,0,0,0);
 const days=[];
 let count=0,partial=0,skipped=0,duplicates=0;
@@ -203,6 +203,53 @@ const teamForm=t=>{
 };
 const teamRoute=(t)=>"/team/"+t.comp+"-"+t.id+"/";
 const formWord={ف:"فوز",ت:"تعادل",خ:"خسارة"};
+const formClass={ف:"w",ت:"d",خ:"l"};
+/* Design pass George asked for on 2026-12-06: the page should read like a club page in the
+ * site's own language, not a data dump. The new layout is switched on per team key so one
+ * page can be reviewed before it goes across the rest. Every number on it is a count or a
+ * value taken from a recorded match, and a section with nothing in it is not rendered. */
+const TEAM_PAGE_V2=new Set(["eng.1-368"]);
+const teamStyleV2=':root{--w:#35e07d;--wbg:rgba(53,224,125,.14);--d:#f3c455;--dbg:rgba(243,196,85,.14);--l:#ff5d5d;--lbg:rgba(255,93,93,.14)}'
+ +'html[data-theme="light"]{--w:#0e9a56;--wbg:rgba(14,154,86,.12);--d:#a9770f;--dbg:rgba(169,119,15,.12);--l:#d02b2b;--lbg:rgba(208,43,43,.12)}'
+ +'.t-hero{margin:0 0 8px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}'
+ +'.t-idrow{display:flex;align-items:center;gap:16px}'
+ +'.t-crest{flex:0 0 auto;width:84px;height:84px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:20px}'
+ +'.t-crest img{width:60px;height:60px;object-fit:contain;display:block}'
+ +'.t-idtext{min-width:0}'
+ +'.t-eyebrow{margin:0 0 2px;font-size:12px;font-weight:800;color:var(--muted)}'
+ +'.t-name{margin:0;font-family:var(--display);font-size:clamp(24px,5.4vw,34px);line-height:1.25;font-weight:800}'
+ +'.t-comp{margin:2px 0 0;font-size:14px;font-weight:800;color:var(--green)}'
+ +'.t-stats{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;margin:16px 0 0;padding:0}'
+ +'.t-stats li{padding:9px 4px;text-align:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px}'
+ +'.t-stats b{display:block;font-family:var(--display);font-size:21px;line-height:1.2;font-weight:800}'
+ +'.t-stats span{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}'
+ +'.t-formline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font-size:12.5px;font-weight:800;color:var(--muted)}'
+ +'.t-pill{padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:900}'
+ +'.t-pill--w{color:var(--w);background:var(--wbg)}.t-pill--d{color:var(--d);background:var(--dbg)}.t-pill--l{color:var(--l);background:var(--lbg)}'
+ +'.t-caption{margin:12px 0 0;font-size:12px;line-height:1.75;color:var(--muted);font-weight:700}'
+ +'.t-h{display:flex;align-items:center;gap:8px;margin:26px 0 10px;font-family:var(--display);font-size:19px;font-weight:800}'
+ +'.t-count{font-family:var(--font);font-size:11.5px;font-weight:900;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:1px 9px}'
+ +'.t-hint{margin:-4px 0 10px;font-size:11.5px;font-weight:700;color:var(--muted)}'
+ +'.t-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}'
+ +'.t-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px}'
+ +'.t-row--res{grid-template-columns:auto minmax(0,1fr) auto auto}'
+ +'.t-when{display:grid;place-items:center;min-width:46px;padding:5px 8px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}'
+ +'.t-when b{font-family:var(--display);font-size:16px;line-height:1.1;font-weight:800}'
+ +'.t-when i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}'
+ +'.t-who{display:flex;align-items:center;gap:8px;min-width:0}'
+ +'.t-mini{flex:0 0 auto;width:22px;height:22px;object-fit:contain;display:block}'
+ +'.t-nm{min-width:0;display:block}'
+ +'.t-nm a{color:inherit;text-decoration:none}'
+ +'.t-nm bdi{display:block;font-size:14.5px;font-weight:800;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ +'.t-nm small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ +'.t-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap}'
+ +'.t-res{font-size:11px;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap}'
+ +'.t-res--w{color:var(--w);background:var(--wbg)}.t-res--d{color:var(--d);background:var(--dbg)}.t-res--l{color:var(--l);background:var(--lbg)}'
+ +'.t-score{font-family:var(--display);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px 10px;white-space:nowrap}'
+ +'@media(max-width:520px){.t-hero{padding:14px;border-radius:14px}.t-crest{width:68px;height:68px;border-radius:16px}.t-crest img{width:48px;height:48px}.t-row{padding:9px 10px;border-radius:12px;gap:8px}.t-stats b{font-size:18px}.t-stats span{font-size:10.5px}.t-nm bdi{font-size:13.5px}.t-score{font-size:15px;padding:3px 8px}.t-when{min-width:42px;padding:4px 6px}}';
+/* A crest renders only when the data points at a file we host: these pages are img-src 'self'. */
+const localLogo=l=>{const s=String(l||"");if(!s||/^https?:/i.test(s))return null;return "/"+s.replace(/^\/+/,"")};
+const dayParts=ts=>{const d=new Date(ts);return{d:new Intl.DateTimeFormat("ar-EG",{day:"numeric",timeZone:"Africa/Cairo"}).format(d),m:new Intl.DateTimeFormat("ar-EG",{month:"long",timeZone:"Africa/Cairo"}).format(d)}};
 for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
   const route=teamRoute(t);
   const rows=[...t.rows.values()].sort((a,b)=>b.date-a.date);
@@ -212,6 +259,57 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
   const comp=compName(t.comp);
   const first=new Date(Math.min(...rows.map(r=>r.date))),last=new Date(Math.max(...rows.map(r=>r.date)));
   const windowNote="البيانات المتاحة تغطي من "+dayLabel(first)+" إلى "+dayLabel(last)+".";
+  const title=t.name+" – "+comp;
+  const desc=t.name+" في "+comp+"، نتائج ومواعيد المباريات المسجلة في كورهسطين.";
+  const ld={"@context":"https://schema.org","@type":"SportsTeam","name":t.name,"sport":"Soccer","url":origin+route,...(t.logo?{"logo":origin+"/"+t.logo.replace(/^\/+/,"")}:{}),"memberOf":{"@type":"SportsOrganization","name":comp}};
+  if(TEAM_PAGE_V2.has(t.comp+"-"+t.id)){
+    const sideScore=(m,side)=>side==="home"?[m.hs,m.as]:[m.as,m.hs];
+    const wins=done.filter(({m,side})=>{const[gf,ga]=sideScore(m,side);return gf>ga}).length;
+    const draws=done.filter(({m,side})=>{const[gf,ga]=sideScore(m,side);return gf===ga}).length;
+    const losses=done.length-wins-draws;
+    const crestPath=localLogo(t.logo);
+    const when=m=>{const p=dayParts(m.date);return '<span class="t-when"><b>'+esc(p.d)+'</b><i>'+esc(p.m)+'</i></span>'};
+    const who=(m,side,sub)=>{
+      const other=side==="home"?m.away:m.home;
+      const mid=resolveId(slug(m),aliases.aliases);
+      const inner='<bdi>'+esc("ضد "+other)+'</bdi>';
+      const name=mid&&pages.has("/matches/"+mid+"/")?'<a href="/matches/'+mid+'/">'+inner+'</a>':inner;
+      const logo=localLogo(side==="home"?m.awayLogo:m.homeLogo);
+      return '<span class="t-who">'+(logo?'<img class="t-mini" src="'+esc(logo)+'" alt="" width="22" height="22" loading="lazy">':'')
+        +'<span class="t-nm">'+name+'<small>'+sub+'</small></span></span>';
+    };
+    const sameComp=m=>compName(m.comp)===comp;
+    const fixRow=({m,side})=>{
+      const kick=m.status==="timeTbd"||m.status==="conditional"?"الموعد غير مؤكد":timeLabel(new Date(m.date));
+      return '<li class="t-row">'+when(m)+who(m,side,esc(kick)+(sameComp(m)?'':' · '+esc(compName(m.comp))))
+        +'<span class="t-tag">'+esc(state(m))+'</span></li>';
+    };
+    const resRow=({m,side})=>{
+      const[gf,ga]=sideScore(m,side);
+      const has=Number.isInteger(gf)&&Number.isInteger(ga)&&gf>=0&&ga>=0;
+      const key=has?(gf>ga?"ف":gf===ga?"ت":"خ"):"";
+      return '<li class="t-row t-row--res">'+when(m)+who(m,side,esc(side==="home"?"على أرضه":"خارج الأرض")+(sameComp(m)?'':' · '+esc(compName(m.comp))))
+        +(has?'<span class="t-res t-res--'+formClass[key]+'">'+esc(formWord[key])+'</span>':'')
+        +'<span class="t-score">'+(has?'<bdi dir="ltr">'+esc(gf+" – "+ga)+'</bdi>':esc(state(m)))+'</span></li>';
+    };
+    const stats='<ul class="t-stats"><li><b>'+rows.length+'</b><span>مسجلة</span></li><li><b>'+done.length+'</b><span>منتهية</span></li>'
+      +(done.length?'<li><b>'+wins+'</b><span>فوز</span></li><li><b>'+draws+'</b><span>تعادل</span></li><li><b>'+losses+'</b><span>خسارة</span></li>':'')
+      +'</ul>';
+    const formHtml=form.length?'<p class="t-formline">آخر '+form.length+': '+form.map(f=>'<span class="t-pill t-pill--'+formClass[f]+'">'+esc(formWord[f])+'</span>').join("")+'</p>':'';
+    const body='<nav><a href="/scores/">جدول المباريات حسب التاريخ</a><a href="/">التطبيق</a></nav>'
+      +'<section class="t-hero"><div class="t-idrow">'
+      +(crestPath?'<span class="t-crest"><img src="'+esc(crestPath)+'" alt="" width="60" height="60"></span>':'')
+      +'<div class="t-idtext"><p class="t-eyebrow">صفحة فريق</p><h1 class="t-name"><bdi>'+esc(t.name)+'</bdi></h1><p class="t-comp">'+esc(comp)+'</p></div>'
+      +'</div>'
+      +(rows.length?stats+formHtml+'<p class="t-caption">الأرقام من المباريات المسجلة عندنا فقط، وآخر 5 نتائج بالترتيب من الأحدث، مش سجل الموسم الكامل.</p>'
+        :'<p class="t-caption">مفيش مباريات مسجلة لهذا الفريق في البيانات المتاحة.</p>')
+      +'</section>'
+      +(upcoming.length?'<h2 class="t-h">المواعيد القادمة<span class="t-count">'+upcoming.length+'</span></h2><ol class="t-list">'+upcoming.map(fixRow).join("")+'</ol>':'')
+      +(done.length?'<h2 class="t-h">آخر النتائج<span class="t-count">'+Math.min(done.length,10)+'</span></h2><small class="t-hint">النتيجة بنتيجة الفريق أولًا.</small><ol class="t-list">'+done.slice(0,10).map(resRow).join("")+'</ol>':'')
+      +'<small>'+esc(windowNote)+' الصفحة تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
+    render(route,title,desc,body,jsonld(ld)+og(route,title,desc)+'<meta name="robots" content="noindex,follow"><style>'+teamStyleV2+'</style>',false,teamPages,{omitH1:true});
+    continue;
+  }
   const crest=t.logo?'<img src="/'+esc(t.logo.replace(/^\/+/,""))+'" alt="" width="72" height="72" style="width:72px;height:72px;object-fit:contain;display:block;margin:0 0 12px">':'';
   const rowHtml=({m,side})=>{
     const mid=resolveId(slug(m),aliases.aliases);
@@ -234,9 +332,6 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
     +(upcoming.length?'<h2>المواعيد القادمة</h2>'+upcoming.map(rowHtml).join(""):'<h2>المواعيد القادمة</h2><p>لا توجد مواعيد قادمة لهذا الفريق في البيانات المتاحة.</p>')
     +(done.length?'<h2>آخر النتائج</h2>'+done.slice(0,10).map(rowHtml).join(""):'<h2>آخر النتائج</h2><p>لا توجد نتائج مسجلة لهذا الفريق في البيانات المتاحة.</p>')
     +'<small>'+esc(windowNote)+' الصفحة تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
-  const title=t.name+" – "+comp;
-  const desc=t.name+" في "+comp+"، نتائج ومواعيد المباريات المسجلة في كورهسطين.";
-  const ld={"@context":"https://schema.org","@type":"SportsTeam","name":t.name,"sport":"Soccer","url":origin+route,...(t.logo?{"logo":origin+"/"+t.logo.replace(/^\/+/,"")}:{}),"memberOf":{"@type":"SportsOrganization","name":comp}};
   render(route,title,desc,body,jsonld(ld)+og(route,title,desc)+'<meta name="robots" content="noindex,follow">',false,teamPages);
 }
 /* One index over the team pages we actually built. It is the app's entry point and
