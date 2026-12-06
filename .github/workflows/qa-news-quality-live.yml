@@ -2,7 +2,7 @@ name: Live news quality verification
 on:
   push:
     branches: ['qa/news-quality-live-2026-12-06']
-    paths: ['.github/workflows/qa-news-quality-live.yml']
+    paths: ['.github/workflows/qa-news-quality-live.yml','scripts/news/qa-news-browser.py']
 permissions:
   contents: read
 jobs:
