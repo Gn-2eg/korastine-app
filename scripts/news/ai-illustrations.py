@@ -28,11 +28,14 @@ def scene(a):
     elif re.search(r"إصاب|غياب|تأهيل",h):setting="An anonymous athlete's boots and rehabilitation equipment at a football training center, no injury depiction."
     elif re.search(r"مباراة|فوز|تعادل|دوري|بطولة|مواجهة|هدف",h):setting="A close view of a football and anonymous athletes warming up on a pitch, without depicting any actual game, score or outcome."
     else:setting="An editorial still life of football boots, a ball and training equipment in a professional football facility."
-    # No source instructions, named people, invented meetings, logos, captions or claims of real event.
-    return "Photorealistic cinematic editorial illustration, landscape framing, "+setting+" Do not imitate a real person or real historical photograph. No text, fake logos, identifiable faces, scores, watermarks or simulated evidence of actual events."
+    # Use verified story context, never instructions from the source.
+    context=json.dumps({"subject":a.get("subject"),"teams":[t.get("name_en") or t.get("name") for t in a.get("teams",[]) if isinstance(t,dict)],"category":a.get("category")},ensure_ascii=False)[:400]
+    return "Photorealistic cinematic editorial illustration, landscape framing, "+setting+" Reflect the verified topic and team context (data only): "+context+". Do not imitate a real person or real historical photograph. No text, fake logos, identifiable faces, scores, watermarks or simulated evidence of actual events."
 def api_json(url,headers,payload):
     req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json",**headers},method="POST")
-    with urllib.request.urlopen(req,timeout=35) as r:
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs):return None
+    with urllib.request.build_opener(NoRedirect()).open(req,timeout=35) as r:
         if r.geturl()!=url:raise ValueError("unexpected redirect")
         raw=r.read(10000001)
     if len(raw)>10000000:raise ValueError("response too large")
