@@ -209,6 +209,11 @@ const formClass={ف:"w",ت:"d",خ:"l"};
  * page can be reviewed before it goes across the rest. Every number on it is a count or a
  * value taken from a recorded match, and a section with nothing in it is not rendered. */
 const TEAM_PAGE_V2=new Set(["eng.1-368"]);
+/* George approved the club-page layout on 2026-12-06; every team page renders it now.
+ * The set stays as the per-page override used while the design was on trial, and
+ * TEAM_V2_ALL=false puts the whole site back on the previous layout. */
+const TEAM_V2_ALL=true;
+const useTeamV2=t=>TEAM_V2_ALL||TEAM_PAGE_V2.has(t.comp+"-"+t.id);
 const teamStyleV2=':root{--w:#35e07d;--wbg:rgba(53,224,125,.14);--d:#f3c455;--dbg:rgba(243,196,85,.14);--l:#ff5d5d;--lbg:rgba(255,93,93,.14)}'
  +'html[data-theme="light"]{--w:#0e9a56;--wbg:rgba(14,154,86,.12);--d:#a9770f;--dbg:rgba(169,119,15,.12);--l:#d02b2b;--lbg:rgba(208,43,43,.12)}'
  +'.t-hero{margin:0 0 8px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}'
@@ -246,6 +251,13 @@ const teamStyleV2=':root{--w:#35e07d;--wbg:rgba(53,224,125,.14);--d:#f3c455;--db
  +'.t-res{font-size:11px;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap}'
  +'.t-res--w{color:var(--w);background:var(--wbg)}.t-res--d{color:var(--d);background:var(--dbg)}.t-res--l{color:var(--l);background:var(--lbg)}'
  +'.t-score{font-family:var(--display);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px 10px;white-space:nowrap}'
+ +'.t-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;margin:0;padding:0}'
+ +'.t-card{min-width:0}'
+ +'.t-card a{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none}'
+ +'.t-card .t-crest{width:40px;height:40px;border-radius:12px}'
+ +'.t-card .t-crest img{width:28px;height:28px}'
+ +'.t-card .t-nm bdi{font-size:13.5px}'
+ +'.t-card .t-nm small{font-size:11px}'
  +'@media(max-width:520px){.t-hero{padding:14px;border-radius:14px}.t-crest{width:68px;height:68px;border-radius:16px}.t-crest img{width:48px;height:48px}.t-row{padding:9px 10px;border-radius:12px;gap:8px}.t-stats b{font-size:18px}.t-stats span{font-size:10.5px}.t-nm bdi{font-size:13.5px}.t-score{font-size:15px;padding:3px 8px}.t-when{min-width:42px;padding:4px 6px}}';
 /* A crest renders only when the data points at a file we host: these pages are img-src 'self'. */
 const localLogo=l=>{const s=String(l||"");if(!s||/^https?:/i.test(s))return null;return "/"+s.replace(/^\/+/,"")};
@@ -262,7 +274,7 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
   const title=t.name+" – "+comp;
   const desc=t.name+" في "+comp+"، نتائج ومواعيد المباريات المسجلة في كورهسطين.";
   const ld={"@context":"https://schema.org","@type":"SportsTeam","name":t.name,"sport":"Soccer","url":origin+route,...(t.logo?{"logo":origin+"/"+t.logo.replace(/^\/+/,"")}:{}),"memberOf":{"@type":"SportsOrganization","name":comp}};
-  if(TEAM_PAGE_V2.has(t.comp+"-"+t.id)){
+  if(useTeamV2(t)){
     const sideScore=(m,side)=>side==="home"?[m.hs,m.as]:[m.as,m.hs];
     const wins=done.filter(({m,side})=>{const[gf,ga]=sideScore(m,side);return gf>ga}).length;
     const draws=done.filter(({m,side})=>{const[gf,ga]=sideScore(m,side);return gf===ga}).length;
@@ -301,7 +313,7 @@ for(const t of [...byTeam.values()].sort((a,b)=>b.rows.size-a.rows.size)){
       +(crestPath?'<span class="t-crest"><img src="'+esc(crestPath)+'" alt="" width="60" height="60"></span>':'')
       +'<div class="t-idtext"><p class="t-eyebrow">صفحة فريق</p><h1 class="t-name"><bdi>'+esc(t.name)+'</bdi></h1><p class="t-comp">'+esc(comp)+'</p></div>'
       +'</div>'
-      +(rows.length?stats+formHtml+'<p class="t-caption">الأرقام من المباريات المسجلة عندنا فقط، وآخر 5 نتائج بالترتيب من الأحدث، مش سجل الموسم الكامل.</p>'
+      +(rows.length?stats+formHtml+'<p class="t-caption">'+(form.length?'الأرقام من المباريات المسجلة عندنا فقط، وآخر '+form.length+' نتائج بالترتيب من الأحدث، مش سجل الموسم الكامل.':'الأرقام من المباريات المسجلة عندنا فقط، ولسه مفيش نتائج منتهية لهذا الفريق، فمفيش سجل موسم نحسبه.')+'</p>'
         :'<p class="t-caption">مفيش مباريات مسجلة لهذا الفريق في البيانات المتاحة.</p>')
       +'</section>'
       +(upcoming.length?'<h2 class="t-h">المواعيد القادمة<span class="t-count">'+upcoming.length+'</span></h2><ol class="t-list">'+upcoming.map(fixRow).join("")+'</ol>':'')
@@ -341,10 +353,16 @@ const teamList=[...byTeam.values()].sort((a,b)=>String(a.name).localeCompare(Str
 const teamByComp=new Map();
 for(const t of teamList){if(!teamByComp.has(t.comp))teamByComp.set(t.comp,[]);teamByComp.get(t.comp).push(t);}
 const teamIndexBody='<nav><a href="/scores/">جدول المباريات حسب التاريخ</a><a href="/">التطبيق</a></nav>'
-  +'<p>صفحة واحدة لكل فريق، مبنية من المباريات المسجلة في بيانات كورهسطين. اختر بطولة ثم فريقًا.</p>'
-  +[...teamByComp.entries()].sort((a,b)=>compName(a[0]).localeCompare(compName(b[0]),"ar")).map(([compId,teams])=>'<h2>'+esc(compName(compId))+'</h2><p>'+teams.map(t=>'<a href="'+teamRoute(t)+'">'+(t.logo?'<img src="/'+esc(t.logo.replace(/^\/+/,""))+'" alt="" width="20" height="20" style="width:20px;height:20px;object-fit:contain;vertical-align:-4px">':'')+esc(t.name)+'</a>').join(" · ")+'</p>').join("")
-  +'<small>الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
-render("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.",teamIndexBody,og("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.")+'<meta name="robots" content="noindex,follow">',false,teamPages);
+  +'<section class="t-hero"><div class="t-idtext"><p class="t-eyebrow">كل الفرق</p><h1 class="t-name">صفحات الفرق</h1>'
+  +'<p class="t-comp">'+teamList.length+' فريق في '+teamByComp.size+' بطولة</p>'
+  +'<p class="t-caption">صفحة واحدة لكل فريق، مبنية من المباريات المسجلة في بيانات كورهسطين. اختر بطولة ثم فريقًا.</p></div></section>'
+  +[...teamByComp.entries()].sort((a,b)=>compName(a[0]).localeCompare(compName(b[0]),"ar")).map(([compId,teams])=>'<h2 class="t-h">'+esc(compName(compId))+'<span class="t-count">'+teams.length+'</span></h2><ul class="t-grid">'
+    +teams.map(t=>{const lp=localLogo(t.logo);return '<li class="t-card"><a href="'+teamRoute(t)+'">'
+      +(lp?'<span class="t-crest"><img src="'+esc(lp)+'" alt="" width="28" height="28" loading="lazy"></span>':'')
+      +'<span class="t-nm"><bdi>'+esc(t.name)+'</bdi><small>'+esc(compName(t.comp))+'</small></span></a></li>'}).join("")
+    +'</ul>').join("")
+  +'<small class="t-caption">الصفحات تعرض فقط مباريات مسجلة في بيانات كورهسطين، ولا تُحسب نتائج متوقعة.</small>';
+render("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.",teamIndexBody,og("/team/","صفحات الفرق","صفحة لكل فريق في كورهسطين، بكل المباريات المسجلة له في البطولات المتاحة.")+'<meta name="robots" content="noindex,follow">'+'<style>'+teamStyleV2+'</style>',false,teamPages,{omitH1:true});
 /* Manifest of the same keys, so the app only ever links to pages that exist. */
 const teamManifest={v:1,at:dateKey(new Date()),keys:[...byTeam.values()].map(t=>t.comp+"-"+t.id)};
 await fs.mkdir(root,{recursive:true});
