@@ -84,7 +84,7 @@
 <link rel="preconnect" href="https://a.espncdn.com" crossorigin>
 <link rel="stylesheet" href="fonts.css?v=1">
 
-<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=197" id="ks-app-style"><link rel="stylesheet" href="ks-extra.css?v=2"><link rel="stylesheet" href="news.css?v=5"><noscript><style>#featured{visibility:visible!important}#view-more[hidden]{display:block!important}</style></noscript>
+<style>html:not(.cssready) #featured{visibility:hidden}</style><link rel="stylesheet" href="app.css?v=198" id="ks-app-style"><link rel="stylesheet" href="ks-extra.css?v=2"><link rel="stylesheet" href="news.css?v=5"><noscript><style>#featured{visibility:visible!important}#view-more[hidden]{display:block!important}</style></noscript>
 <style>
 .page-foot.ks-credit{--ks-credit-gold:#d4b36b;align-items:center;text-align:center;gap:5px}
 html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
@@ -142,8 +142,10 @@ html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border
       <a href="#/predict" data-nav="predict" title="التوقعات"><svg class="ico"><use href="#i-dice"/></svg><span class="nav-label">التوقعات</span></a>
       <a href="#/more" data-nav="more" title="المزيد"><svg class="ico"><use href="#i-menu"/></svg><span class="nav-label">المزيد</span></a>
     </nav>
-    <div class="rail-title">الدوريات</div>
-    <ul class="league-rail" id="leagueRail"></ul>
+    <div class="rail-group">
+      <button class="rail-title" type="button" aria-expanded="false" aria-controls="leagueRail"><span>الدوريات</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul class="league-rail" id="leagueRail"></ul>
+    </div>
   </aside>
 
   <main class="main" id="main">
@@ -225,7 +227,7 @@ html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border
 <script src="live.js?v=196"></script>
 <script src="news.js?v=11"></script>
 <script src="ks-prefs.js?v=2"></script>
-<script src="app.js?v=248"></script>
+<script src="app.js?v=249"></script>
 <script type="module" src="login/favorites.js"></script>
 <script src="ui-init.js?v=1"></script>
 <script src="tab-loader.js?v=1"></script>

@@ -639,3 +639,15 @@ function KSTeamLoad(){var s=KSTeamState();if(s.p)return s.p;s.p=fetch("team-inde
 function KSTeamHref(comp,id){if(!comp||id==null||String(id)==="")return null;var s=KSTeamState();if(!s.keys){KSTeamLoad();return null}var k=comp+"-"+String(id);return s.keys.has(k)?"/team/"+encodeURIComponent(k)+"/":null}
 function KSTeamList(comp){var s=KSTeamState();if(!s.keys||!s.teams)return null;var a=s.teams[comp];return Array.isArray(a)?a:[]}
 try{KSTeamLoad()}catch(_tp){}
+
+/* Sidebar leagues section: collapsed until hovered or focused, pinned by a click.
+ * The CSS does the opening; this only keeps aria-expanded honest. */
+(function(){
+  var g=document.querySelector(".rail-group"),b=g&&g.querySelector(".rail-title");
+  if(!b)return;
+  function sync(){var open=g.classList.contains("open")||g.matches(":hover")||g.contains(document.activeElement);b.setAttribute("aria-expanded",open?"true":"false")}
+  ["mouseenter","mouseleave","focusin","focusout"].forEach(function(ev){g.addEventListener(ev,function(){setTimeout(sync,0)})});
+  b.addEventListener("click",function(){g.classList.toggle("open");sync()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&g.classList.contains("open")){g.classList.remove("open");b.focus();sync()}});
+  sync();
+})();

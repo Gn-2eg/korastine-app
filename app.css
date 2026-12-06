@@ -1105,8 +1105,19 @@ html[data-theme="light"] .fav-star{color:#0e7d47}
   .side-nav a .ico{flex:0 0 auto;width:23px;height:23px;stroke-width:1.8}
   .side-nav a .nav-label{display:inline;opacity:1;overflow:hidden;text-overflow:ellipsis}
   .side-nav a[aria-current="page"]{box-shadow:inset -3px 0 0 var(--green)}
-  .rail-title{display:block;white-space:nowrap;visibility:visible;opacity:1}
-  .league-rail{display:flex;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;visibility:visible;opacity:1;scrollbar-width:thin;overscroll-behavior:contain}
+  /* v196: the leagues section starts collapsed on desktop. Hovering the title or the
+     opened list keeps it open; it closes with a short delay once the pointer leaves
+     both, so moving from the title into the list never flickers it shut. Keyboard
+     focus opens it the same way, and a click pins it open for touch and trackpads. */
+  .rail-group{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+  .rail-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;white-space:nowrap;visibility:visible;opacity:1;background:none;border:0;padding:6px 10px;margin:0;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--muted);border-radius:10px;text-align:start}
+  .rail-title:hover{color:var(--text);background:var(--surface)}
+  .rail-title:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+  .rail-title .chev{flex:0 0 auto;transition:transform .2s ease}
+  .rail-group.open .rail-title .chev,.rail-group:hover .rail-title .chev,.rail-group:focus-within .rail-title .chev{transform:rotate(180deg)}
+  .league-rail{display:flex;flex:0 1 auto;min-height:0;max-height:0;overflow-y:hidden;overflow-x:hidden;visibility:hidden;opacity:0;scrollbar-width:thin;overscroll-behavior:contain;transition:max-height .24s ease,opacity .18s ease,visibility 0s linear .24s}
+  .rail-group:hover .league-rail,.rail-group:focus-within .league-rail,.rail-group.open .league-rail{max-height:70vh;overflow-y:auto;visibility:visible;opacity:1;transition-delay:0s}
+  .league-rail:focus-within,.rail-group.open .league-rail{flex:1 1 auto}
   .league-rail li a{white-space:nowrap}
   .side-nav a:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 }
