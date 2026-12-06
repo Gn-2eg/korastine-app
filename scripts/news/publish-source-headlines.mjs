@@ -25,6 +25,7 @@ async function parseArticle(html,url){const m=meta(html),rows=structured(html),a
  const transferEvidence=[description,ownBody||firstParagraphs].filter(Boolean).join(" ");
  const transfer=transferFromArticle(headline,transferEvidence,a);
  if(isTransferTopic(headline)&&!transfer){console.log("TRANSFER_REVIEW_REQUIRED",headline.slice(0,130));return null;}
+ if(!transfer)return null; // Ordinary news is published only by the editorial quality pipeline.
  if(!transfer&&!decodeURIComponent(new URL(url).pathname).startsWith("/كرة-قدم/")&&!/كرة القدم|الدوري|دوري أبطال|كأس العالم|كرة قدم/.test(section+" "+headline))return null;
  if(m["og:url"]&&identity(m["og:url"])!==identity(url))return null;
  const times=[a.datePublished,m["article:published_time"],m["datePublished"]].filter(s=>typeof s==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/.test(s)).map(Date.parse);
@@ -44,7 +45,7 @@ assert.equal(previous.schema,schema);assert.ok(Number.isInteger(previous.total_p
 const rejectedHistorical=new Set(["ww-3e2a6b154804149be2f63442","ww-066a9306cb5ae41ea36bdaff"]);
 const items=[],ids=new Set(),urls=new Set(),headlines=new Set();let removed=0;
 for(let page=1;page<=previous.total_pages;page++){const data=page===1?previous:JSON.parse(await fs.readFile("news/feed/page-"+page+".json","utf8"));assert.equal(data.schema,schema);for(const it of data.items){if(rejectedHistorical.has(it.id)){removed++;continue;}assert.match(it.id,/^[a-zA-Z0-9_-]{4,64}$/);assert.ok(!ids.has(it.id));const key=identity(it.discovered_url||it.source?.url);if(key)urls.add(key);ids.add(it.id);headlines.add(clean(it.headline));items.push(it)}}
-const home=await read(origin+"/",true);
+let home;try{home=await read(origin+"/",true)}catch(e){console.log("TRANSFER_SOURCE_UNAVAILABLE",e.message);process.exit(0)}
 const knownRecent=[
  "https://www.winwin.com/الأخبار/ريال-مدريد-يحسم-موقفه-من-مغادرة-إندريك-في-الميركاتو-الشتوي",
  "https://www.winwin.com/الأخبار/برشلونة-يرفض-رحيل-لاعبه-إلى-باريس-سان-جيرمان",
@@ -58,7 +59,7 @@ const articles={};
 for(const url of links){if(stopped||added>=6)break;await new Promise(r=>setTimeout(r,1500));try{const r=await read(url),it=await parseArticle(r.html,r.url);if(!it||ids.has(it.id)||urls.has(identity(it.discovered_url||it.source.url))||headlines.has(it.headline))continue;
  const { _body, ...item }=it;ids.add(item.id);urls.add(identity(item.discovered_url||item.source.url));headlines.add(item.headline);items.push(item);articles[item.id]={schema,...item,body:_body||[{type:"paragraph",text:"متابعة لأحدث مستجدات كرة القدم."}]};added++;if(item.kind==="transfer")transfers++;
  }catch(e){console.log("AUTO_NEWS_SKIP",e.message.slice(0,120))}}
-if(stopped)throw Error("Source declined access; preserve published feed");
+if(stopped){console.log("TRANSFER_SOURCE_REFUSED: preserve published feed");process.exit(0)}
 items.sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||a.id.localeCompare(b.id));
 const kept=items.slice(0,100);const total_pages=Math.ceil(kept.length/20);assert.ok(total_pages>=1);
 for(const [id,a] of Object.entries(articles)){if(!kept.some(x=>x.id===id))continue;await fs.writeFile("news/articles/"+id+".json",JSON.stringify(a,null,2)+"\n")}

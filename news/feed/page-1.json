@@ -1,15 +1,16 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-05T22:21:34.747Z",
+  "generated_at": "2026-12-06T00:46:24.987Z",
   "page": 1,
   "page_size": 20,
-  "total_pages": 2,
+  "total_pages": 1,
   "items": [
     {
+      "schema": "korastine.news.v1",
       "id": "ww-52ee88c3dcae441e135404c5",
       "kind": "news",
-      "headline": "هدية أرسنال تعيد إبراهيم دياز إلى حسابات مدرب ريال مدريد",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "headline": "إبراهيم دياز يترقب فرصة جديدة مع ريال مدريد أمام أتلتيك بيلباو",
+      "summary": "تشير تقارير إلى احتمال حصول الدولي المغربي على دقائق إضافية مع استعداد ريال مدريد لمواجهة أرسنال أوروبيًا.",
       "competition": null,
       "teams": [
         {
@@ -33,85 +34,70 @@
         "credit": "Saggittarius A · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
         "original": "https://commons.wikimedia.org/wiki/File:Diaz_Milan_2022.jpg",
         "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      }
-    },
-    {
-      "id": "ww-d5f987f000ebc3bbb3a2e689",
-      "kind": "news",
-      "headline": "الهلال يقتنص نقطة ثمينة من المغرب الفاسي في أبطال أفريقيا",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/الهلال-يقتنص-نقطة-ثمينة-من-المغرب-الفاسي-في-أبطال-أفريقيا"
       },
-      "published_at": "2026-12-05T21:46:12.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-d5f987f000ebc3bbb3a2e689-photo-480.webp",
-        "hero": "news/images/ww-d5f987f000ebc3bbb3a2e689-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "المغرب الفاسي أمام أولمبيك آسفي في يناير 2024 — صورة أرشيفية",
-        "credit": "KSKB1935 · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Stade_El_Massira_1.jpg",
-        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
+      "category": "الدوري الإسباني",
+      "subject": "إبراهيم دياز"
     },
     {
-      "id": "ww-f23968a1ae144031dfa19aa1",
+      "schema": "korastine.news.v1",
+      "id": "fg-543371",
       "kind": "news",
-      "headline": "عصام الحضري: أنا أفضل من ياسين بونو وشوبير يقترب منه!",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "headline": "الزمالك يتصدر مجموعته في دوري أبطال أفريقيا بعد الجولة الثانية",
+      "summary": "رفع الزمالك رصيده إلى ست نقاط عقب الفوز على مولودية الجزائر، في حين تعادل الإفريقي والمولودية في رصيد النقاط.",
+      "category": "دوري أبطال أفريقيا",
+      "subject": "الزمالك",
       "competition": null,
-      "teams": [],
+      "teams": [
+        {
+          "id": "zamalek",
+          "name": "الزمالك",
+          "name_en": "Zamalek"
+        }
+      ],
       "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/عصام-الحضري-أنا-أفضل-من-ياسين-بونو-وشوبير-يقترب-منه"
+        "name": "FilGoal",
+        "url": "https://www.filgoal.com/articles/543371"
       },
-      "published_at": "2026-12-05T21:42:56.000Z",
+      "published_at": "2026-12-05T19:27:00Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-f23968a1ae144031dfa19aa1-photo-480.webp",
-        "hero": "news/images/ww-f23968a1ae144031dfa19aa1-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "عصام الحضري في كأس العالم 2018 — صورة أرشيفية",
-        "credit": "Анна Нэсси · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Essam_El-Hadary_in_World_Cup_2018.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/3.0/"
-      }
+      "image": null,
+      "sources": [
+        {
+          "name": "FilGoal",
+          "url": "https://www.filgoal.com/articles/543361"
+        }
+      ]
     },
     {
-      "id": "ww-1ea4f624d5a3555fd979a1c4",
+      "schema": "korastine.news.v1",
+      "id": "yk-576567",
       "kind": "news",
-      "headline": "خاص | حسام حسن يفجر مفاجأة مدوية بشأن التصويت في جوائز الكاف",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
+      "headline": "راحة للاعبي الزمالك عقب العودة من الجزائر",
+      "summary": "قرر معتمد جمال منح الفريق يوم راحة الأحد بعد رحلة الجزائر والفوز على مولودية الجزائر.",
+      "category": "الدوري المصري",
+      "subject": "معتمد جمال",
       "competition": null,
-      "teams": [],
+      "teams": [
+        {
+          "id": "zamalek",
+          "name": "الزمالك",
+          "name_en": "Zamalek"
+        }
+      ],
       "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/خاص-حسام-حسن-يفجر-مفاجأة-مدوية-بشأن-التصويت-في-جوائز-الكاف"
+        "name": "Yallakora",
+        "url": "https://www.yallakora.com/news/576567/"
       },
-      "published_at": "2026-12-05T21:29:54.000Z",
+      "published_at": "2026-12-05T18:31:00Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-1ea4f624d5a3555fd979a1c4-photo-480.webp",
-        "hero": "news/images/ww-1ea4f624d5a3555fd979a1c4-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "حسام حسن عام 2018 — صورة أرشيفية",
-        "credit": "Al AHLY TV · CC BY/3.0 · https://creativecommons.org/licenses/by/3.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Hossam_Hassan.png",
-        "license": "https://creativecommons.org/licenses/by/3.0/"
-      }
+      "image": null
     },
     {
+      "schema": "korastine.news.v1",
       "id": "ww-2b01d82ea08af36a6175cc8a",
       "kind": "news",
-      "headline": "شاهد | انقض على فريسته.. بلومي يعود للتسجيل في البريميرليغ",
-      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
+      "headline": "محمد بلومي يسجل في فوز هال سيتي على بورنموث",
+      "summary": "استعاد اللاعب الجزائري طريق الشباك في الجولة الرابعة عشرة من الدوري الإنجليزي، وعاد فريقه بفوز خارج أرضه.",
       "competition": null,
       "teams": [],
       "source": {
@@ -129,61 +115,22 @@
         "credit": "Timmy96 · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
         "original": "https://commons.wikimedia.org/wiki/File:Mohamed_Belloumi_2026.jpg",
         "license": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
-    },
-    {
-      "id": "ww-35b47ba55dd07e7f2a41ddbe",
-      "kind": "news",
-      "headline": "3 سيناريوهات ترسم طريق تأهل الاتحاد السعودي قبل مباراة الوصل",
-      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/3-سيناريوهات-ترسم-طريق-تأهل-الاتحاد-السعودي-قبل-مباراة-الوصل"
       },
-      "published_at": "2026-12-05T17:04:25.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-35b47ba55dd07e7f2a41ddbe-photo-480.webp",
-        "hero": "news/images/ww-35b47ba55dd07e7f2a41ddbe-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "صورة أرشيفية من ملعب الاتحاد في جدة، فبراير 2018",
-        "credit": "Alen Marošević · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Ittihad_stadium,_Saudi_Arabia,_Jeddah.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      }
+      "category": "الدوري الإنجليزي",
+      "subject": "محمد بلومي",
+      "sources": [
+        {
+          "name": "FilGoal",
+          "url": "https://www.filgoal.com/articles/543357"
+        }
+      ]
     },
     {
-      "id": "ww-34567a9564c4d6444765f444",
-      "kind": "news",
-      "headline": "نسخة من أسباير.. الجزائر تستفيد من مشروع جديد بدعم الفيفا",
-      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/نسخة-من-أسباير-الجزائر-تستفيد-من-مشروع-جديد-بدعم-الفيفا"
-      },
-      "published_at": "2026-12-05T16:51:26.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-34567a9564c4d6444765f444-photo-480.webp",
-        "hero": "news/images/ww-34567a9564c4d6444765f444-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "أكاديمية أسباير في قطر عام 2020 — صورة أرشيفية للمشروع المرجعي",
-        "credit": "km2bp @ Mapillary.com · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Aspire_Academy_and_Al_Aziziyah_Boutique_Hotel_in_Baaya.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      }
-    },
-    {
+      "schema": "korastine.news.v1",
       "id": "chelsea-liverpool-postmatch-20261205",
       "kind": "news",
-      "headline": "تشابي ألونسو يتحدث بعد فوز تشيلسي بثلاثية على ليفربول",
-      "summary": "تشيلسي حسم مواجهة الجولة الرابعة عشرة بثلاثة أهداف دون رد، وتحدث مدربه عن اللقاء بعد صافرة النهاية.",
+      "headline": "تشيلسي يحسم مواجهة ليفربول بثلاثية في ستامفورد بريدج",
+      "summary": "سجل كايسيدو وإيميغا وإستيفاو أهداف تشيلسي في مباراة شهدت طرد برادلي باركولا من ليفربول.",
       "competition": {
         "id": "eng.1",
         "name": "الدوري الإنجليزي الممتاز"
@@ -206,70 +153,22 @@
       },
       "published_at": "2026-12-05T16:37:12.000Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/chelsea-liverpool-postmatch-20261205-photo-480.webp",
-        "hero": "news/images/chelsea-liverpool-postmatch-20261205-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "تشابي ألونسو في تدريبات سابقة عام 2021 — صورة أرشيفية",
-        "credit": "Giovanni Batista Rodriguez · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Xabi_Alonso_Real_Sociedad_B.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/2.0/"
-      }
+      "image": null,
+      "category": "الدوري الإنجليزي",
+      "subject": "تشيلسي وليفربول",
+      "sources": [
+        {
+          "name": "Chelsea FC",
+          "url": "https://www.chelseafc.com/en/news/article/match-report-chelsea-3-0-liverpool"
+        }
+      ]
     },
     {
-      "id": "ww-837c5826f0640309599e16a1",
-      "kind": "news",
-      "headline": "أنيس حاج موسى يكتسب مكانة جديدة مع فينورد في الدوري الهولندي",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/أنيس-حاج-موسى-يكتسب-مكانة-جديدة-مع-فينورد-في-الدوري-الهولندي"
-      },
-      "published_at": "2026-12-05T16:36:41.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-837c5826f0640309599e16a1-photo-480.webp",
-        "hero": "news/images/ww-837c5826f0640309599e16a1-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "أنيس حاج موسى في مباراة سابقة عام 2024 — صورة أرشيفية",
-        "credit": "Hainotdeptrai · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:MCI_VS_FER_2024_(Anis_Hadj_Moussa).jpg",
-        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
-    },
-    {
-      "id": "ww-033e2837c644263067cd87ee",
-      "kind": "news",
-      "headline": "القرعة تحسم المنافسة في انتخابات الاتحاد الأردني لكرة القدم",
-      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/القرعة-تحسم-المنافسة-في-انتخابات-الاتحاد-الأردني-لكرة-القدم"
-      },
-      "published_at": "2026-12-05T16:30:46.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-033e2837c644263067cd87ee-photo-480.webp",
-        "hero": "news/images/ww-033e2837c644263067cd87ee-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "ملعب عمان الدولي خلال مباراة الأردن والكويت في سبتمبر 2024 — صورة أرشيفية",
-        "credit": "GhaziTwaissi · CC0 · https://creativecommons.org/publicdomain/zero/1.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Inside_the_Amman_International_Stadium.jpg",
-        "license": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
-    },
-    {
+      "schema": "korastine.news.v1",
       "id": "ww-d382c01a5d3e39f6df430b56",
       "kind": "news",
-      "headline": "لاعب توتنهام السابق يهاجم عمر مرموش: ليس نجما ومستواه كارثي!",
-      "summary": "عنوان من المصدر؛ التفاصيل الكاملة متاحة عبر رابط الخبر.",
+      "headline": "جيمي أوهارا ينتقد أداء عمر مرموش بعد تعادل توتنهام وفولهام",
+      "summary": "تباينت آراء المحللين حول الدولي المصري بعد تعادل توتنهام 1-1 مع فولهام في الدوري الإنجليزي.",
       "competition": null,
       "teams": [],
       "source": {
@@ -287,9 +186,12 @@
         "credit": "Biso · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized",
         "original": "https://commons.wikimedia.org/wiki/File:Omar_Marmoush_in_2023.jpg",
         "license": "https://creativecommons.org/licenses/by/4.0/"
-      }
+      },
+      "category": "الدوري الإنجليزي",
+      "subject": "عمر مرموش"
     },
     {
+      "schema": "korastine.news.v1",
       "id": "europe-saturday-fixtures-20261205",
       "kind": "news",
       "headline": "تشيلسي وليفربول يتصدران برنامج السبت في الدوري الإنجليزي",
@@ -325,9 +227,11 @@
         "credit": "@cfcunofficial (Chelsea Debs) London · CC BY-SA/2.0 · https://creativecommons.org/licenses/by-sa/2.0/ · resized",
         "original": "https://commons.wikimedia.org/wiki/File:Chelsea_1_Liverpool_0_(41947684632).jpg",
         "license": "https://creativecommons.org/licenses/by-sa/2.0/"
-      }
+      },
+      "category": "الدوري الإنجليزي الممتاز"
     },
     {
+      "schema": "korastine.news.v1",
       "id": "ww-e193101b18d7cfd4c5d5f104",
       "kind": "transfer",
       "headline": "متابعة مستقبل إندريك في سوق الانتقالات",
@@ -368,13 +272,15 @@
         },
         "to_team": null,
         "type": "undisclosed"
-      }
+      },
+      "category": "الانتقالات"
     },
     {
+      "schema": "korastine.news.v1",
       "id": "zamalek-mca-coach-20261205",
       "kind": "news",
-      "headline": "معتمد جمال يشيد بجهد لاعبي الزمالك بعد الفوز في الجزائر",
-      "summary": "مدرب الزمالك يتحدث عن أهمية الانتصار على مولودية الجزائر في دوري أبطال أفريقيا.",
+      "headline": "معتمد جمال يشيد بلاعبي الزمالك بعد الانتصار على المولودية",
+      "summary": "أشاد مدرب الزمالك بتعامل لاعبيه مع الإصابات والإجهاد خلال الفوز خارج الأرض في دوري أبطال أفريقيا.",
       "competition": {
         "id": "caf.champions",
         "name": "دوري أبطال أفريقيا"
@@ -397,18 +303,18 @@
       },
       "published_at": "2026-12-04T22:20:43.000Z",
       "is_breaking": false,
-      "image": {
-        "thumb": "news/images/zamalek-mca-coach-20261205-photo-480.webp",
-        "hero": "news/images/zamalek-mca-coach-20261205-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "جماهير الزمالك أمام شباب بلوزداد في أبريل 2026 — صورة أرشيفية",
-        "credit": "Hassan Hamdy wahidy · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Zamalek_SC_fans_Tifo_against_CR_Belouizdad,_Cairo_Stadium,_Confederation_Cup_01.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      }
+      "image": null,
+      "category": "دوري أبطال أفريقيا",
+      "subject": "معتمد جمال",
+      "sources": [
+        {
+          "name": "FilGoal",
+          "url": "https://www.filgoal.com/articles/543371"
+        }
+      ]
     },
     {
+      "schema": "korastine.news.v1",
       "id": "ww-c3af84f67bd567945112116f",
       "kind": "transfer",
       "headline": "متابعة مستقبل أمين شياخة في سوق الانتقالات",
@@ -430,9 +336,11 @@
         "from_team": null,
         "to_team": null,
         "type": "undisclosed"
-      }
+      },
+      "category": "الانتقالات"
     },
     {
+      "schema": "korastine.news.v1",
       "id": "zamalek-said-role-20261205",
       "kind": "news",
       "headline": "تحليل الدور الجديد لعبد الله السعيد في وسط الزمالك",
@@ -463,9 +371,11 @@
         "credit": "Кирилл Венедиктов · CC BY-SA/3.0 · https://creativecommons.org/licenses/by-sa/3.0/ · resized",
         "original": "https://commons.wikimedia.org/wiki/File:Abdallah_Said.jpg",
         "license": "https://creativecommons.org/licenses/by-sa/3.0/"
-      }
+      },
+      "category": "دوري أبطال أفريقيا"
     },
     {
+      "schema": "korastine.news.v1",
       "id": "stuttgart-el-khannouss-role-20261205",
       "kind": "news",
       "headline": "مدرب شتوتغارت يشيد بقدرات بلال الخنوس في صناعة اللعب",
@@ -496,48 +406,11 @@
         "credit": "Abdelali Bentarki · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized",
         "original": "https://commons.wikimedia.org/wiki/File:Bilal_El_Khannouss_against_Paraguay.jpg",
         "license": "https://creativecommons.org/licenses/by/4.0/"
-      }
-    },
-    {
-      "id": "ww-2e8e3e505f7a0f0330c09c31",
-      "kind": "news",
-      "headline": "كأس العالم للناشئين | ديربي بين السنغال ومالي في ربع النهائي",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/كأس-العالم-للناشئين-ديربي-بين-السنغال-ومالي-في-ربع-النهائي"
       },
-      "published_at": "2026-12-04T19:12:32.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-480.webp",
-        "hero": "news/images/ww-2e8e3e505f7a0f0330c09c31-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "منتخب السنغال الأول في يونيو 2026 — صورة أرشيفية وليست للناشئين",
-        "credit": "Bryan Berlin / WikiPortraits · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Senegal_team_France_v_Senegal_16_June_2026-304.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      }
+      "category": "الدوري الألماني"
     },
     {
-      "id": "ww-b4ba8b06ab3b52d587132f23",
-      "kind": "news",
-      "headline": "السر في آخر 30 مترًا.. مدرب المغرب يتحسر على توديع المونديال",
-      "summary": "متابعة لأحدث مستجدات كرة القدم.",
-      "competition": null,
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/السر-في-آخر-30-مترًا-مدرب-المغرب-يتحسر-على-توديع-المونديال"
-      },
-      "published_at": "2026-12-03T22:49:59.000Z",
-      "is_breaking": false,
-      "image": null
-    },
-    {
+      "schema": "korastine.news.v1",
       "id": "upamecano-transfer-reports-20261204",
       "kind": "transfer",
       "headline": "تقارير تربط أوباميكانو باهتمام ريال مدريد وبرشلونة وليفربول",
@@ -595,7 +468,8 @@
         "credit": "Bryan Berlin · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
         "original": "https://commons.wikimedia.org/wiki/File:Dayot_Upamecano_France_v_Sweden_6.30.26-119.jpg",
         "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      }
+      },
+      "category": "الانتقالات"
     }
   ]
 }

@@ -17,4 +17,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install Pillow==11.3.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/news/editorial-quality.mjs --check
       - run: python scripts/news/qa-archive-only.py
