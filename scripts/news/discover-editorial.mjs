@@ -24,6 +24,18 @@ function canonical(src,link){try{const u=new URL(link,src.url);if(u.origin!==(sr
 const blocked=new Set();
 async function get(src,url,feed=false){if(blocked.has(src.name))throw Error("source stopped");const r=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(10000),headers:{"User-Agent":"KORASTINE public news discovery/1.0"}});if([401,403,429].includes(r.status))blocked.add(src.name);if(!r.ok||!(feed?/xml|rss|text\/plain|text\/html/i.test(r.headers.get("content-type")||""):r.headers.get("content-type")?.includes("text/html")))throw Error("HTTP "+r.status);const b=await r.text();if(Buffer.byteLength(b)>6e6)throw Error("oversized page");return b}
 function structured(html){const out=[];const walk=x=>{if(Array.isArray(x)){x.forEach(walk);return}if(!x||typeof x!=="object")return;if([x["@type"]].flat().some(t=>["NewsArticle","Article","ReportageNewsArticle"].includes(t)))out.push(x);if(x["@graph"])walk(x["@graph"])};for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi))try{walk(JSON.parse(m[1]))}catch{}return out}
+function metaArticle(html){
+ const meta={};
+ for(const m of html.matchAll(/<meta\b[^>]*>/gi)){
+  const a=Object.fromEntries([...m[0].matchAll(/([\w:-]+)\s*=\s*(["'])([\s\S]*?)\2/g)].map(x=>[x[1].toLowerCase(),clean(x[3])]));
+  const key=a.property||a.name||a.itemprop;if(key&&a.content)meta[key.toLowerCase()]=a.content;
+ }
+ const date=meta["article:published_time"]||meta["datepublished"]||meta["og:published_time"]||meta["pubdate"];
+ const timestamp=/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(date||"")?date:null;
+ const title=meta["og:title"]||meta["headline"];
+ if(!timestamp||!title)return null;
+ return {headline:title,datePublished:timestamp,description:meta["og:description"]||meta["description"]||"",url:meta["og:url"]};
+}
 const fixtures=[];
 for(let i=0;i<3;i++){const d=new Date(now-i*day).toISOString().slice(0,10).replaceAll("-","");try{const j=JSON.parse(await fs.readFile("scoreboards/"+d+".json","utf8"));for(const [comp,b] of Object.entries(j.boards||{})){if(!comps[comp])continue;for(const e of b.events||[]){const t=e.status?.type,c=e.competitions?.[0],h=c?.competitors?.find(x=>x.homeAway==="home"),a=c?.competitors?.find(x=>x.homeAway==="away");if(t?.completed!==true||t.name!=="STATUS_FULL_TIME"||e.ksRetained||!h||!a||!/^\d+$/.test(String(h.score))||!/^\d+$/.test(String(a.score)))continue;const home=names(h.team),away=names(a.team);if(!home||!away)continue;fixtures.push({id:String(e.id),comp,date:Date.parse(e.date),home,away,hs:Number(h.score),as:Number(a.score),venue:c.venue?.fullName})}}}catch{}}
 const first=JSON.parse(await fs.readFile("news/feed/page-1.json","utf8")),items=[];
@@ -43,7 +55,8 @@ for(const src of sources){const report={source:src.name,links:0,checked:0,publis
   const candidates=links.filter(u=>{const s=decodeURIComponent(u)+" "+labels.get(u);return /match-report|فوز|يهزم|يفوز|تعادل|نتيجة|انتهت|ينتصر|يتغلب|wins|beats|beat|draw|defeat|\d\)?\s*[-–:]\s*\(?\d/i.test(s)&&fixtures.some(f=>!alreadyCovered(f)&&has(s,f.home.aliases)&&has(s,f.away.aliases))}).slice(0,4);
   for(const u of candidates){if(blocked.has(src.name)||added>=5)break;await new Promise(r=>setTimeout(r,1200));report.checked++;
    try{
-    const html=await get(src,u);const a=structured(html).find(x=>x.headline&&x.datePublished);if(!a){report.errors.push("missing article metadata");continue;}
+    const html=await get(src,u);const a=structured(html).find(x=>x.headline&&x.datePublished)||metaArticle(html);if(!a){report.errors.push("missing exact publication date or title");continue;}
+    if(a.url&&canonical(src,typeof a.url==="string"?a.url:"")!==u){report.errors.push("article canonical URL differs");continue;}
     if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(a.datePublished))continue;
     const published=Date.parse(a.datePublished),h=clean(a.headline),evidence=clean([a.headline,a.description].join(" "));
     if(!Number.isFinite(published)||published>now||published<now-2*day||/preview|prediction|live updates|توقع|موعد|قبل المباراة|انتقال|صفقة/i.test(h))continue;
