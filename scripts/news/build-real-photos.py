@@ -4,7 +4,6 @@ from PIL import Image,ImageOps,ImageFilter
 root=pathlib.Path("news");out=root/"images";out.mkdir(exist_ok=True)
 # Each exact file was reviewed on Commons for the subject and the license.
 SPECS=[
- ("chelsea-liverpool-postmatch-20261205","Xabi_Alonso_Real_Sociedad_B.jpg","https://upload.wikimedia.org/wikipedia/commons/d/df/Xabi_Alonso_Real_Sociedad_B.jpg","Giovanni Batista Rodriguez","by-sa/2.0","تشابي ألونسو في تدريبات سابقة عام 2021 — صورة أرشيفية",None),
  ("ww-d382c01a5d3e39f6df430b56","Omar_Marmoush_in_2023.jpg","https://upload.wikimedia.org/wikipedia/commons/4/41/Omar_Marmoush_in_2023.jpg","Biso","by/4.0","عمر مرموش عام 2023 — صورة أرشيفية","4d22f910b36475b346080e41cfb53ce9af61bb33"),
  ("zamalek-said-role-20261205","Abdallah_Said.jpg","https://upload.wikimedia.org/wikipedia/commons/d/da/Abdallah_Said.jpg","Кирилл Венедиктов","by-sa/3.0","عبد الله السعيد مع منتخب مصر عام 2018 — صورة أرشيفية","532bfeee40de29760f8957a0b7b8c21d08f50f96"),
  ("stuttgart-el-khannouss-role-20261205","Bilal_El_Khannouss_against_Paraguay.jpg","https://upload.wikimedia.org/wikipedia/commons/8/82/Bilal_El_Khannouss_against_Paraguay.jpg","Abdelali Bentarki","by/4.0","بلال الخنوس مع منتخب المغرب في مارس 2026 — صورة أرشيفية","7c65d387472e613977e1124447317b80f3bd34ca")
@@ -17,10 +16,11 @@ def commons_original(title):
     h=hashlib.md5(title.encode("utf-8")).hexdigest()
     return "https://upload.wikimedia.org/wikipedia/commons/"+h[0]+"/"+h[:2]+"/"+urllib.parse.quote(title,safe="(),._-")
 EXTRA=[
+("chelsea-liverpool-postmatch-20261205","Cfc_v_liv5wik.jpg","Brian Minkoff London-Pixels","by-sa/4.0","مواجهة تشيلسي وليفربول في كأس الاتحاد الإنجليزي عام 2020 — صورة أرشيفية","5329911e479132d039976fcf3a4fc2ffb4cb30e3"),
 ("ww-1ea4f624d5a3555fd979a1c4","Hossam_Hassan.png","Al AHLY TV","by/3.0","حسام حسن عام 2018 — صورة أرشيفية",None),
 ("upamecano-transfer-reports-20261204","Dayot_Upamecano_France_v_Sweden_6.30.26-119.jpg","Bryan Berlin","by-sa/4.0","دايو أوباميكانو مع فرنسا في 30 يونيو 2026 — صورة أرشيفية",None),
 ("europe-saturday-fixtures-20261205","Chelsea_1_Liverpool_0_(41947684632).jpg","@cfcunofficial (Chelsea Debs) London","by-sa/2.0","مواجهة تشيلسي وليفربول في 6 مايو 2018 — صورة أرشيفية","fb71594bf88aead9ee0da5024ef4b8418bf9dceb"),
-("zamalek-mca-coach-20261205","Zamalek_SC_fans_Tifo_against_CR_Belouizdad,_Cairo_Stadium,_Confederation_Cup_01.jpg","Hassan Hamdy wahidy","by-sa/4.0","جماهير الزمالك أمام شباب بلوزداد في أبريل 2026 — صورة أرشيفية",None)
+
 ]
 EXTRA.extend([
 ("ww-52ee88c3dcae441e135404c5","Diaz_Milan_2022.jpg","Saggittarius A","by-sa/4.0","إبراهيم دياز مع ميلان في فبراير 2022 — صورة أرشيفية",None),
@@ -55,7 +55,7 @@ SUBJECTS={
  "بلال الخنوس":"stuttgart-el-khannouss-role-20261205",
  "عبد الله السعيد":"zamalek-said-role-20261205",
  "أنيس حاج موسى":"ww-837c5826f0640309599e16a1",
- "تشابي ألونسو":"chelsea-liverpool-postmatch-20261205"
+
 }
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -99,7 +99,7 @@ for aid,title,url,author,license,caption,expected in SPECS:
     p,d,item=hits[0];thumb=out/f"{aid}-photo-480.webp";hero=out/f"{aid}-photo-960.webp"
     license_url="https://creativecommons.org/publicdomain/zero/1.0/" if license=="cc0" else "https://creativecommons.org/licenses/"+license+"/"
     try:
-        if not (thumb.exists() and hero.exists() and aid in credits):
+        if not (thumb.exists() and hero.exists() and aid in credits and credits[aid].get("original")=="https://commons.wikimedia.org/wiki/File:"+title and (not expected or credits[aid].get("sha1")==expected)):
             raw=download(url,expected)
             with Image.open(io.BytesIO(raw)) as src:
                 assert src.width>=200 and src.height>=(160 if title=="Hossam_Hassan.png" else 200) and src.width*src.height<=30000000
