@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {packet,validateDraft,rewrite} from "./auto-writer.mjs";
+const a={id:"test-news",kind:"news",event_key:"qa:123",headline:"الأهلي يتفوق على الزمالك في مباراة اختبارية",summary:"انتهت المباراة الاختبارية بين الأهلي والزمالك بفوز الأهلي بنتيجة 2-0.",published_at:new Date(Date.now()-60000).toISOString(),source:{name:"QA",url:"https://example.com/test"},category:"اختبار",teams:[{id:"1",name:"الأهلي"},{id:"2",name:"الزمالك"}],body:[{type:"paragraph",text:"التقى الأهلي مع الزمالك في مباراة اختبارية على ملعب تجريبي. انتهت المواجهة بنتيجة 2-0 لصالح الأهلي."},{type:"paragraph",text:"سجل الأهلي هدفين ولم يسجل الزمالك أهدافا في هذه المباراة الاختبارية التي أقيمت على الملعب التجريبي."}]};
+const d={headline:"فوز الأهلي على الزمالك بهدفين في لقاء اختباري",summary:"حسم الأهلي مواجهة الزمالك التجريبية بهدفين نظيفين على الملعب التجريبي.",paragraphs:["خرج الأهلي منتصرا من اللقاء الاختباري الذي جمعه بالزمالك على الملعب التجريبي. واستقر رصيد الأهداف عند 2-0 في نهاية المواجهة.","أنهى الزمالك اللقاء من دون تسجيل، مقابل هدفين للأهلي. وهذه النتيجة تخص المباراة التجريبية وحدها التي جمعت الفريقين على الملعب المذكور."]};
+assert.ok(packet(a));assert.ok(validateDraft(a,packet(a),d));
+assert.equal(validateDraft(a,packet(a),{...d,summary:d.summary+" في الدقيقة 77"}),null);
+assert.equal(validateDraft(a,packet(a),{...d,paragraphs:[d.paragraphs[0]]}),null);
+assert.equal(validateDraft(a,packet(a),{...d,headline:"قال المدرب إن الأهلي حقق الفوز"}),null);
+let calls=0;
+const good=await rewrite(a,async()=>++calls===1?d:{approved:true});
+assert.equal(calls,2);assert.equal(good.id,a.id);assert.deepEqual(good.source,a.source);assert.equal(good.published_at,a.published_at);assert.equal(good.auto_writer.verified,"rule-and-model");
+calls=0;assert.equal(await rewrite(a,async()=>++calls===1?d:{approved:false}),null);
+assert.equal(await rewrite(good,async()=>{throw Error("must not rewrite twice")}),null);
+assert.equal(packet({...a,kind:"transfer"}),null);
+assert.equal(packet({...a,event_key:undefined}),null);
+assert.equal(a.headline,"الأهلي يتفوق على الزمالك في مباراة اختبارية");
+console.log("AUTO_WRITER_QA_PASS");
