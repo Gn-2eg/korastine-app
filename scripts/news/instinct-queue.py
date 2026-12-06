@@ -58,7 +58,7 @@ def eligible(root,aid):
     p=root/"image-queue.json"
     if not p.exists():return True
     q=next((q for q in read(p)["requests"] if q["id"]==aid),None)
-    return q is None or q["status"] in {"fallback","expired"}
+    return q is None or q["status"]=="fallback"
 def git_blob(ref,path,limit):
     if not REF.fullmatch(ref):raise ValueError("bad ref")
     spec=f"{ref}:{path}"
@@ -83,15 +83,17 @@ def valid_overlays(a,m):
         else:return False
         counts[(typ,ident)]=counts.get((typ,ident),0)+1
         if counts[(typ,ident)]>cap:return False
-        # Exact asset must be tracked by main and authorized in its registry.
+        # Verify declared asset bytes against trusted checkout.
         path=o.get("asset_path","");h=o.get("asset_sha256","")
         if not isinstance(path,str) or not re.fullmatch(r"[A-Za-z0-9_./-]+\.(?:png|webp|svg)",path) or ".." in pathlib.PurePosixPath(path).parts or path.startswith("/") or not HEX.fullmatch(h):return False
-        reg=pathlib.Path("scripts/news/verified-crest-assets.json")
-        if not reg.exists():return False
-        entry=read(reg).get("assets",{}).get(typ+":"+ident,{})
-        if entry.get("path")!=path or entry.get("sha256")!=h:return False
+        # Asset must come from the trusted checked-out repository, not the delivery branch.
         f=pathlib.Path(path)
-        if not f.is_file() or f.is_symlink() or ai["sha"](f)!=h:return False
+        if not f.is_file() or f.is_symlink() or not f.resolve().is_relative_to(pathlib.Path.cwd().resolve()) or ai["sha"](f)!=h:return False
+        try:
+            subprocess.check_call(["git","ls-files","--error-unmatch","--",path],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        except subprocess.CalledProcessError:return False
+        # Visual review checks whether the rendered branding fits the named teams.
+        # File hash alone does not prove that an asset is the official crest.
     return True
 def ingest(root,blob,review,now=None,limit=2):
     qdata=refresh(root,now)
@@ -102,7 +104,7 @@ def ingest(root,blob,review,now=None,limit=2):
         changed=False
         for item in page["items"]:
             q=qmap.get(item["id"])
-            if not q or q["status"]=="fallback" or checked>=limit:continue
+            if not q or q["status"] in {"fallback","expired"} or checked>=limit:continue
             aid=q["id"];ap=root/"articles"/(aid+".json");a=read(ap)
             order=replacement(root,a,orders)
             if ((a.get("image") or item.get("image")) and not order) or digest(a)!=q["fingerprint"]:continue
@@ -125,6 +127,7 @@ def ingest(root,blob,review,now=None,limit=2):
                 checked+=1
                 # Reject malformed image before review; render only to memory.
                 outputs=[(root/"images"/f"{aid}-ai-{w}.webp",ai["render"](raw,(w,hg),lim)) for w,hg,lim in [(480,270,60000),(960,540,160000)]]
+                if order and sha(outputs[1][1])==order["previous_hero_sha256"]:continue
                 if not review(a,raw):
                     q["status"]="rejected";q["reviewed_sha256"]=h
                     continue
