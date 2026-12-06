@@ -17,8 +17,6 @@ export function articleQuality(a){
 }
 // Exact reviewed mappings. Never accept crowd, venue or senior squad photographs as a substitute for the named person or youth squad.
 const photos={
- "chelsea-liverpool-postmatch-20261205":["تشيلسي","Cfc_v_liv5wik.jpg"],
- "ww-52ee88c3dcae441e135404c5":["إبراهيم دياز","Diaz_Milan_2022.jpg"],
  "ww-f23968a1ae144031dfa19aa1":["عصام الحضري","Essam_El-Hadary_in_World_Cup_2018.jpg"],
  "ww-1ea4f624d5a3555fd979a1c4":["حسام حسن","Hossam_Hassan.png"],
  "ww-2b01d82ea08af36a6175cc8a":["بلومي","Mohamed_Belloumi_2026.jpg"],
@@ -29,10 +27,10 @@ const photos={
  "stuttgart-el-khannouss-role-20261205":["بلال الخنوس","Bilal_El_Khannouss_against_Paraguay.jpg"],
  "upamecano-transfer-reports-20261204":["أوباميكانو","Dayot_Upamecano_France_v_Sweden_6.30.26-119.jpg"],
  "ww-d5f987f000ebc3bbb3a2e689":["المغرب الفاسي","Stade_El_Massira_1.jpg"],
- "europe-saturday-fixtures-20261205":["تشيلسي","Chelsea_1_Liverpool_0_(41947684632).jpg"]
 };
 export function photoQuality(a,credits){
  const im=a.image;if(!im)return false;
+ if(["Diaz_Milan_2022.jpg","Cfc_v_liv5wik.jpg","Chelsea_1_Liverpool_0_(41947684632).jpg"].some(x=>(im.original||"").includes(x)))return false;
  if(im.type==="ai_illustration"){
   const c=credits[a.id],h=crypto.createHash("sha256").update(a.headline+"\n"+a.summary).digest("hex");
   return c?.type==="ai_illustration"&&["@cf/black-forest-labs/flux-1-schnell","instinct"].includes(c.model)&&c.review==="visual-model-pass"&&c.article_sha256===h&&/^[a-f0-9]{64}$/.test(c.thumb_sha256||"")&&/^[a-f0-9]{64}$/.test(c.hero_sha256||"")&&im.caption==="صورة توضيحية مولدة بالذكاء الاصطناعي"&&im.credit==="KORASTINE AI"&&!im.original&&!im.license&&im.thumb==="news/images/"+a.id+"-ai-480.webp"&&im.hero==="news/images/"+a.id+"-ai-960.webp";
