@@ -31,7 +31,9 @@ const photos={
 };
 export function photoQuality(a,credits){
  const im=a.image;if(!im)return false;
- const p=photos[a.id],c=credits[a.id];
+ let p=photos[a.id]; const c=credits[a.id];
+ if(!p&&a.subject&&c){const candidates=Object.values(photos).filter(x=>normalize(x[0])===normalize(a.subject)&&normalize(a.headline+" "+a.summary).includes(normalize(x[0])));if(candidates.length===1)p=candidates[0]}
+
  if(!p||!c||!normalize(a.headline+" "+a.summary).includes(normalize(p[0])))return false;
  let original;try{original=decodeURIComponent(c.original).split("File:")[1]}catch{return false}
  return original===p[1]&&im.original===c.original&&im.license===c.license&&im.credit?.includes(c.author)&&im.thumb==="news/images/"+a.id+"-photo-480.webp"&&im.hero==="news/images/"+a.id+"-photo-960.webp"&&/أرشيفية/.test(im.caption||"");
@@ -61,7 +63,7 @@ async function main(){
   if(!articleQuality(a)||keys.has(normalize(a.headline))||urls.has(a.source.url.replace(/\/$/,"")))continue;
   const {body,...item}=a;out.push(item);await write("news/articles/"+a.id+".json",a);fixed.push(a.id);
  }
- if(check){assert.equal(held.length,0,JSON.stringify(held));assert.equal(badImages.length,0,JSON.stringify(badImages));}
+ if(check){assert.equal(held.length,0,JSON.stringify(held));assert.equal(badImages.length,0,JSON.stringify(badImages));assert.equal(out.length,all.length);for(const i of all){const a=await read("news/articles/"+i.id+".json");assert.equal(i.headline,a.headline);assert.equal(i.summary,a.summary);assert.deepEqual(i.image,a.image)}}
  else{
   out.sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||a.id.localeCompare(b.id));const total=Math.ceil(out.length/20);assert.ok(total>0&&total<=5);
   for(let p=1;p<=total;p++){const f="news/feed/page-"+p+".json",items=out.slice((p-1)*20,p*20),old=await read(f).catch(()=>null);const same=old&&old.total_pages===total&&JSON.stringify(old.items)===JSON.stringify(items);await write(f,{schema,generated_at:same?old.generated_at:new Date(now).toISOString(),page:p,page_size:20,total_pages:total,items})}
