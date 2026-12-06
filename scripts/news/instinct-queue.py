@@ -14,25 +14,42 @@ def pages(root):
     for n in range(1,first["total_pages"]+1):
         p=root/f"feed/page-{n}.json"
         yield p,read(p)
+def owner_orders(root):
+    # Trusted main-only file. Never read authorization from the submission ref.
+    p=root/"image-replacement-orders.json"
+    if not p.exists():return {}
+    d=read(p)
+    if d.get("schema")!="korastine.image-replacements.v1":raise ValueError("invalid owner orders")
+    return {x["id"]:x for x in d["orders"] if ID.fullmatch(x.get("id","")) and HEX.fullmatch(x.get("fingerprint","")) and HEX.fullmatch(x.get("previous_hero_sha256","")) and re.fullmatch(r"[A-Za-z0-9_-]{8,64}",x.get("order_id",""))}
+def replacement(root,a,orders):
+    o=orders.get(a["id"]);im=a.get("image") or {}
+    if not o or im.get("type")!="ai_illustration" or o["fingerprint"]!=digest(a):return None
+    p=root/"images"/f"{a['id']}-ai-960.webp"
+    if not p.is_file() or ai["sha"](p)!=o["previous_hero_sha256"]:return None
+    return o
 def refresh(root,now=None):
     now=int(time.time()) if now is None else now
     p=root/"image-queue.json"
     old=read(p).get("requests",[]) if p.exists() else []
     prior={q["id"]:q for q in old}
-    requests=[]
+    requests=[];orders=owner_orders(root)
     for _,page in pages(root):
         for item in page["items"]:
             aid=item["id"]
             if not ID.fullmatch(aid):continue
             a=read(root/"articles"/(aid+".json"))
-            if item.get("image") or a.get("image"):continue
+            order=replacement(root,a,orders)
+            if (item.get("image") or a.get("image")) and not order:continue
             if a.get("headline")!=item.get("headline") or a.get("summary")!=item.get("summary") or len(a.get("body",[]))<2:continue
             key=digest(a)
             q=prior.get(aid,{})
-            if q.get("fingerprint")!=key:
+            order_id=order["order_id"] if order else None
+            if q.get("fingerprint")!=key or q.get("replacement_order")!=order_id:
                 q={"id":aid,"fingerprint":key,"created_at":now,"fallback_after":now+WAIT,"status":"pending"}
+            if order_id:q["replacement_order"]=order_id
             q.update({"headline":a["headline"],"summary":a["summary"],"published_at":a["published_at"],"category":a.get("category"),"teams":a.get("teams",[]),"source":a.get("source"),"article_path":f"news/articles/{aid}.json"})
-            if now>=q["fallback_after"]:q["status"]="fallback"
+            if now>=q["fallback_after"] and not order_id:q["status"]="fallback"
+            elif order_id and now>=q["fallback_after"]:q["status"]="expired"
             requests.append(q)
     result={"schema":"korastine.image-queue.v1","requests":requests}
     if not p.exists() or read(p)!=result:write(p,result)
@@ -41,7 +58,7 @@ def eligible(root,aid):
     p=root/"image-queue.json"
     if not p.exists():return True
     q=next((q for q in read(p)["requests"] if q["id"]==aid),None)
-    return q is None or q["status"]=="fallback"
+    return q is None or q["status"] in {"fallback","expired"}
 def git_blob(ref,path,limit):
     if not REF.fullmatch(ref):raise ValueError("bad ref")
     spec=f"{ref}:{path}"
@@ -50,23 +67,51 @@ def git_blob(ref,path,limit):
         if n<=0 or n>limit:return None
         return subprocess.check_output(["git","show",spec],stderr=subprocess.DEVNULL,timeout=10)
     except (subprocess.SubprocessError,ValueError):return None
+def valid_overlays(a,m):
+    # Check declared assets against trusted checkout, not files from Instinct.
+    overlays=m.get("overlays",[])
+    if not isinstance(overlays,list) or len(overlays)>3:return False
+    if not overlays:return True # Legacy/logo-free submissions still use visual review.
+    teams={str(t.get("id")) for t in a.get("teams",[]) if isinstance(t,dict)}
+    competition=str((a.get("competition") or {}).get("id",""))
+    counts={}
+    for o in overlays:
+        if not isinstance(o,dict):return False
+        typ=o.get("type");ident=str(o.get("team_id" if typ=="team_crest" else "competition_id",""))
+        if typ=="team_crest" and ident in teams:cap=2
+        elif typ=="competition_crest" and competition and ident==competition:cap=1
+        else:return False
+        counts[(typ,ident)]=counts.get((typ,ident),0)+1
+        if counts[(typ,ident)]>cap:return False
+        # Exact asset must be tracked by main and authorized in its registry.
+        path=o.get("asset_path","");h=o.get("asset_sha256","")
+        if not isinstance(path,str) or not re.fullmatch(r"[A-Za-z0-9_./-]+\.(?:png|webp|svg)",path) or ".." in pathlib.PurePosixPath(path).parts or path.startswith("/") or not HEX.fullmatch(h):return False
+        reg=pathlib.Path("scripts/news/verified-crest-assets.json")
+        if not reg.exists():return False
+        entry=read(reg).get("assets",{}).get(typ+":"+ident,{})
+        if entry.get("path")!=path or entry.get("sha256")!=h:return False
+        f=pathlib.Path(path)
+        if not f.is_file() or f.is_symlink() or ai["sha"](f)!=h:return False
+    return True
 def ingest(root,blob,review,now=None,limit=2):
     qdata=refresh(root,now)
     qmap={q["id"]:q for q in qdata["requests"]}
     cp=root/"images/photo-credits.json";credits=read(cp)
-    checked=added=0
+    checked=added=0;orders=owner_orders(root)
     for p,page in pages(root):
         changed=False
         for item in page["items"]:
             q=qmap.get(item["id"])
             if not q or q["status"]=="fallback" or checked>=limit:continue
             aid=q["id"];ap=root/"articles"/(aid+".json");a=read(ap)
-            if a.get("image") or item.get("image") or digest(a)!=q["fingerprint"]:continue
+            order=replacement(root,a,orders)
+            if ((a.get("image") or item.get("image")) and not order) or digest(a)!=q["fingerprint"]:continue
             try:
                 b=blob(f"instinct/submissions/{aid}.json",16000)
                 if not b:continue
                 m=json.loads(b)
                 if not isinstance(m,dict) or m.get("id")!=aid or m.get("fingerprint")!=q["fingerprint"]:continue
+                if m.get("replacement_order")!=q.get("replacement_order"):continue
                 if m.get("status")=="failed":
                     q["status"]="failed"
                     continue
@@ -75,6 +120,8 @@ def ingest(root,blob,review,now=None,limit=2):
                 if not isinstance(h,str) or not HEX.fullmatch(h) or q.get("reviewed_sha256")==h:continue
                 raw=blob(f"instinct/submissions/{aid}.webp",4000000)
                 if not raw or sha(raw)!=h:continue
+                if order and credits.get(aid,{}).get("submission_sha256")==h:continue
+                if not valid_overlays(a,m):continue
                 checked+=1
                 # Reject malformed image before review; render only to memory.
                 outputs=[(root/"images"/f"{aid}-ai-{w}.webp",ai["render"](raw,(w,hg),lim)) for w,hg,lim in [(480,270,60000),(960,540,160000)]]
@@ -85,6 +132,8 @@ def ingest(root,blob,review,now=None,limit=2):
                 for f,v in outputs:f.write_bytes(v)
                 c={"type":"ai_illustration","author":"KORASTINE AI","model":MODEL,"review":"visual-model-pass","article_sha256":ai["fingerprint"](a),"thumb_sha256":ai["sha"](outputs[0][0]),"hero_sha256":ai["sha"](outputs[1][0]),"submission_sha256":h}
                 if not ai["image_valid"](root,a,im,c):raise ValueError("invalid image")
+                if order:c["replacement_order"]=order["order_id"]
+                c["overlays"]=m.get("overlays",[])
                 a["image"]=item["image"]=im;credits[aid]=c;write(ap,a);changed=True;added+=1
                 q["status"]="complete"
             except (ValueError,TypeError,KeyError,OSError) as e:
