@@ -1,5 +1,7 @@
 import json,pathlib,re
 from PIL import Image
+import runpy
+ai_valid=runpy.run_path(str(pathlib.Path(__file__).with_name('ai-illustrations.py')))['image_valid']
 root=pathlib.Path("news")
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def write(p,v):
@@ -21,7 +23,9 @@ for n in range(1,first["total_pages"]+1):
                     p=pathlib.Path(im[k]);assert str(p)==f"news/images/{aid}-photo-{w}.webp"
                     with Image.open(p) as img:assert img.format=="WEBP" and img.size==(w,h) and p.stat().st_size<=limit
             except Exception:ok=False
-        if ok:
+        if im and im.get('type')=='ai_illustration' and ai_valid(root,article,im,c):
+            photos+=1
+        elif ok:
             im={**im,"original":c["original"],"license":c["license"]};photos+=1
         else:
             im=None;missing+=1
