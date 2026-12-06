@@ -6,6 +6,7 @@ MODEL="instinct"
 WAIT=7200
 ID=re.compile(r"[A-Za-z0-9_-]{4,64}")
 HEX=re.compile(r"[a-f0-9]{64}")
+REF=re.compile(r"[a-f0-9]{40}")
 def sha(b):return hashlib.sha256(b).hexdigest()
 def digest(a):return sha(json.dumps({k:a.get(k) for k in ("id","headline","summary","body","source","teams","published_at","event_key","kind")},sort_keys=True,ensure_ascii=False,separators=(",",":")).encode())
 def pages(root):
@@ -42,7 +43,7 @@ def eligible(root,aid):
     q=next((q for q in read(p)["requests"] if q["id"]==aid),None)
     return q is None or q["status"]=="fallback"
 def git_blob(ref,path,limit):
-    if not HEX.fullmatch(ref):raise ValueError("bad ref")
+    if not REF.fullmatch(ref):raise ValueError("bad ref")
     spec=f"{ref}:{path}"
     try:
         n=int(subprocess.check_output(["git","cat-file","-s",spec],stderr=subprocess.DEVNULL,timeout=10))
@@ -98,7 +99,7 @@ def main():
     root=pathlib.Path("news")
     if len(sys.argv)>1 and sys.argv[1]=="import":
         ref=os.environ.get("INSTINCT_SUBMISSION_REF","");key=os.environ.get("GEMINI_API_KEY")
-        if not HEX.fullmatch(ref) or not key:
+        if not REF.fullmatch(ref) or not key:
             print("INSTINCT_IMPORT_SKIPPED")
             refresh(root);return
         ingest(root,lambda p,l:git_blob(ref,p,l),lambda a,b:ai["visual_review"](a,b,key))
