@@ -1,0 +1,47 @@
+name: Crest cache and source inventory
+on:
+  push:
+    branches: ['qa/crest-cache-and-inventory-2026-12-06']
+    paths: ['.github/workflows/qa-crest-cache-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check sw.js
+          node scripts/qa-missing-crest-links.mjs
+          node scripts/qa-approved-logos.mjs
+          node scripts/qa-favorite-logos.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=fs.readFileSync('index.html','utf8'),b=fs.readFileSync('sw.js','utf8');
+          assert.equal(a.match(/live\.js\?v=(\d+)/)[1], '197');
+          assert.ok(b.includes('./live.js?v=197'));
+          assert.ok(b.includes('crest-links-v197'));
+          console.log('CREST_CACHE_VERSION_PASS');
+          JS
+  candidates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-crest-source-discovery.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crest-candidate-review
+          path: crest-candidates/
