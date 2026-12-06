@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
-import {metaTags, THEME_BOOT} from "./security-policies.mjs";
+import {metaTags, THEME_BOOT_SRC} from "./security-policies.mjs";
 import {createHash} from "node:crypto";
 process.env.TZ="Africa/Cairo";
 const origin="https://korastine.de5.net";
@@ -108,7 +108,7 @@ const pages=new Map();
 const jsonld=o=>'<script type="application/ld+json">'+JSON.stringify(o).replace(/</g,"\\u003c")+'</script>';
 const og=(route,title,desc)=>'<meta property="og:type" content="website"><meta property="og:site_name" content="KORASTINE SPORTS | كورهسطين"><meta property="og:locale" content="ar_EG"><meta property="og:url" content="'+origin+route+'"><meta property="og:title" content="'+esc(title)+' | كورهسطين"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:image" content="'+origin+'/app-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="شعار كورهسطين"><meta name="twitter:card" content="summary">';
 const evStatus=m=>m.status==="ft"||m.status==="awarded"?"https://schema.org/EventCompleted":m.status==="cancelled"||m.status==="abandoned"?"https://schema.org/EventCancelled":m.status==="pp"||m.status==="suspended"?"https://schema.org/EventPostponed":"https://schema.org/EventScheduled";
-function render(route,title,desc,body,extraHead,adSlot){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<script>'+THEME_BOOT+'</script><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'">'+(extraHead||"")+'<style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header><h1><bdi>'+esc(title)+'</bdi></h1>'+body+(adSlot?'<div class="ks-ad-slot" data-ks-ad-slot="match" hidden></div>':'')+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main>'+(adSlot?'<script src="/ads-config.js?v=1" defer></'+'script><script src="/ks-ads.js?v=1" defer></'+'script>':'')+'</body></html>');}
+function render(route,title,desc,body,extraHead,adSlot){assert.ok(!pages.has(route),"duplicate URL "+route);pages.set(route,'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+metaTags("generated")+'<script src="'+THEME_BOOT_SRC+'"></script><title>'+esc(title)+' | كورهسطين</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+origin+route+'">'+(extraHead||"")+'<style>'+style+'</style></head><body><main><header><a href="/"><img src="/assets-crest-logo.png" alt="" width="176" height="119" decoding="async">كورهسطين KORASTINE</a></header><h1><bdi>'+esc(title)+'</bdi></h1>'+body+(adSlot?'<div class="ks-ad-slot" data-ks-ad-slot="match" hidden></div>':'')+'<footer><p><a href="/">فتح تطبيق كورهسطين للنتائج المباشرة</a></p><small>هذه صفحة من بيانات المباريات المحفوظة، وليست بثًا لحظيًا. قد تتغير المواعيد أو النتائج. آخر إنشاء للصفحة: '+esc(builtAt)+' بتوقيت القاهرة.</small></footer></main>'+(adSlot?'<script src="/ads-config.js?v=1" defer></'+'script><script src="/ks-ads.js?v=1" defer></'+'script>':'')+'</body></html>');}
 const today=new Date();today.setHours(12,0,0,0);
 const days=[];
 let count=0,partial=0,skipped=0,duplicates=0;
@@ -156,7 +156,7 @@ render("/scores/","جدول نتائج ومواعيد مباريات كرة ال
 for(const [route,html] of pages){
  for(const m of html.matchAll(/href="(\/[^"]*)"/g)) assert.ok(m[1]==="/"||pages.has(m[1]),"broken internal link "+m[1]);
  assert.ok(html.includes('<link rel="canonical" href="'+origin+route+'">'));
- const scriptFree=html.replace(/<script type="application\/ld\+json">.*?<\/script>/gs,"").replace(/<script src="\/(ads-config|ks-ads)\.js\?v=1" defer><\/script>/g,"").replace("<script>"+THEME_BOOT+"</script>","");
+ const scriptFree=html.replace(/<script type="application\/ld\+json">.*?<\/script>/gs,"").replace(/<script src="\/(ads-config|ks-ads)\.js\?v=1" defer><\/script>/g,"").replace('<script src="'+THEME_BOOT_SRC+'"></script>',"");
  assert.ok(!/<script\b/i.test(scriptFree),"unexpected script");
  const dest=path.join(root,route.slice(1),"index.html");
  await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);
