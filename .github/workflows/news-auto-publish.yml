@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,9 +30,21 @@ jobs:
       - run: node scripts/news/publish-source-headlines.mjs
       - run: node scripts/news/discover-editorial.mjs
       - run: node scripts/news/editorial-quality.mjs
+      - name: Rewrite verified new match reports using the optional AI editor
+        run: node scripts/news/auto-writer.mjs
+        env:
+          KS_AUTO_WRITER: ${{ vars.KS_AUTO_WRITER }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: python scripts/news/build-real-photos.py
       - run: python scripts/news/archive-only.py
       - run: node scripts/news/editorial-quality.mjs
+      - name: Generate labelled illustrations only for missing photos
+        run: python scripts/news/ai-illustrations.py
+        env:
+          KS_AI_IMAGES: ${{ vars.KS_AI_IMAGES }}
+          CF_AI_ACCOUNT_ID: ${{ vars.CF_AI_ACCOUNT_ID }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: node scripts/news/editorial-quality.mjs --check
       - name: Verify local photo contract and coverage
         run: python scripts/news/qa-archive-only.py
@@ -79,7 +91,7 @@ jobs:
           import assert from 'node:assert/strict';
           import {execFileSync} from 'node:child_process';
           const changed=execFileSync('git',['diff','--cached','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
-          assert.ok(changed.every(p=>/^news\/(?:feed\/page-[1-5]\.json|articles\/[a-zA-Z0-9_-]{4,64}\.json|images\/[a-zA-Z0-9_-]+-(?:graphic|photo)-(?:480|960)\.webp|images\/photo-credits\.json)$/.test(p)));
+          assert.ok(changed.every(p=>/^news\/(?:feed\/page-[1-5]\.json|articles\/[a-zA-Z0-9_-]{4,64}\.json|images\/[a-zA-Z0-9_-]+-(?:photo|ai)-(?:480|960)\.webp|images\/photo-credits\.json)$/.test(p)));
           const first=JSON.parse(fs.readFileSync('news/feed/page-1.json','utf8')),seen=new Set();
           for(let p=1;p<=first.total_pages;p++){const f=JSON.parse(fs.readFileSync('news/feed/page-'+p+'.json','utf8'));assert.equal(f.schema,'korastine.news.v1');assert.equal(f.page,p);assert.ok(f.items.length<=20&&f.total_pages<=5);for(const i of f.items){assert.ok(!seen.has(i.id)&&/^[a-zA-Z0-9_-]{4,64}$/.test(i.id));seen.add(i.id);assert.ok(i.headline.length<=200&&!/[<>]/.test(i.headline));assert.ok(Date.parse(i.published_at)<=Date.now());const a=JSON.parse(fs.readFileSync('news/articles/'+i.id+'.json','utf8'));assert.equal(a.id,i.id);assert.equal(a.headline,i.headline);if(i.image){for(const k of ['thumb','hero']){assert.match(i.image[k],/^news\/images\/[a-zA-Z0-9_-]+\.webp$/);assert.ok(fs.existsSync(i.image[k]))}}}}
           console.log('NEWS_PUBLICATION_VALIDATED',seen.size);
