@@ -1,10 +1,42 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-07T01:30:46.074Z",
+  "generated_at": "2026-12-07T10:35:55.298Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "ww-671e35392e42ca18f9e12490",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل فينيسيوس جونيور في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل فينيسيوس جونيور. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [
+        {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/ريال-مدريد-يقرر-التخلص-من-فينيسيوس-جونيور-ويحدد-سعرًا-لبيعه"
+      },
+      "published_at": "2026-12-07T08:39:37.000Z",
+      "is_breaking": false,
+      "image": null,
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "فينيسيوس جونيور"
+        },
+        "from_team": null,
+        "to_team": null,
+        "type": "undisclosed"
+      },
+      "category": "الانتقالات"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "ww-00f3d5fe6e4b1d71266052f8",

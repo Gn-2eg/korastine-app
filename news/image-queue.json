@@ -2,11 +2,34 @@
   "schema": "korastine.image-queue.v1",
   "requests": [
     {
+      "id": "ww-671e35392e42ca18f9e12490",
+      "fingerprint": "4db0cfb8ab1ab93a82c800ed62f2d8d15024997e37ae635c63974ee8b54e961f",
+      "created_at": 1796639764,
+      "fallback_after": 1796646964,
+      "status": "pending",
+      "headline": "متابعة مستقبل فينيسيوس جونيور في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل فينيسيوس جونيور. لا يوجد تأكيد لإتمام انتقال.",
+      "published_at": "2026-12-07T08:39:37.000Z",
+      "category": "الانتقالات",
+      "teams": [
+        {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/ريال-مدريد-يقرر-التخلص-من-فينيسيوس-جونيور-ويحدد-سعرًا-لبيعه"
+      },
+      "article_path": "news/articles/ww-671e35392e42ca18f9e12490.json"
+    },
+    {
       "id": "ww-00f3d5fe6e4b1d71266052f8",
       "fingerprint": "ac73b02a105e85bc6551f0bb06d1f5c0e49112174835bace91aaf3fc788048df",
       "created_at": 1796607055,
       "fallback_after": 1796614255,
-      "status": "pending",
+      "status": "fallback",
       "headline": "متابعة مستقبل محمد صلاح في سوق الانتقالات",
       "summary": "تطورات متداولة بشأن مستقبل محمد صلاح. لا يوجد تأكيد لإتمام انتقال.",
       "published_at": "2026-12-06T20:15:44.000Z",
