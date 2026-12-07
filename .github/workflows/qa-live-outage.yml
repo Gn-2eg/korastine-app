@@ -54,3 +54,43 @@ jobs:
               except Exception as e:print("LIVE_BROWSER_FAILURE",str(e)[:1000])
               browser.close()
           PY
+
+  cause:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install chromium
+      - name: Compare direct provider access, CORS and CSP
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,json
+          from playwright.sync_api import sync_playwright
+          from datetime import datetime,timezone
+          origin="https://korastine.de5.net"
+          urls=[origin+"/",origin+"/scoreboards-slim/20261207.json",origin+"/scoreboards/20261207.json","https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261207","https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207"]
+          for u in urls:
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(u,headers={"Origin":origin,"User-Agent":"Mozilla/5.0"}),timeout=12) as r:
+                      raw=r.read(2000000)
+                      print("DIRECT",u,r.status,json.dumps({k:v for k,v in r.headers.items() if k.lower() in ["content-security-policy","access-control-allow-origin","access-control-allow-credentials","age","cache-control","last-modified","date","cf-cache-status"]}))
+                      if ".json" in u:
+                          d=json.loads(raw);print("SNAPSHOT_META",json.dumps({k:v for k,v in d.items() if k not in ["boards","matches","events"]},ensure_ascii=False)[:1800])
+              except urllib.error.HTTPError as e:print("DIRECT_HTTP_ERROR",u,e.code,e.read(200).decode(errors="replace"))
+              except Exception as e:print("DIRECT_FAIL",u,str(e)[:300])
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page(timezone_id="Africa/Cairo",service_workers="block")
+              page.on("console",lambda m:print("CONSOLE",m.type,m.text[:650]) if m.type=="error" else None)
+              page.add_init_script("window.addEventListener('securitypolicyviolation',e=>console.error('CSP_VIOLATION '+e.violatedDirective+' '+e.blockedURI))")
+              page.on("response",lambda r:print("PROVIDER_RESPONSE",r.status,r.url[:200]) if "site.api.espn.com" in r.url else None)
+              page.goto(origin+"/#/scores",wait_until="domcontentloaded",timeout=25000)
+              for u in urls[1:]:
+                  print("BROWSER_FETCH",u,page.evaluate("""async u=>{try{const r=await fetch(u,{cache:'no-cache',signal:AbortSignal.timeout(12000)});return {status:r.status,ok:r.ok,type:r.type}}catch(e){return {error:String(e)}}}""",u))
+              page.wait_for_timeout(3000)
+              print("FINAL_STATUS",page.locator("body").inner_text()[:400])
+              b.close()
+          PY
