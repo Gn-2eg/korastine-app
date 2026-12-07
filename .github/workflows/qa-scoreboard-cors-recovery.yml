@@ -1,4 +1,4 @@
-name: Scoreboard CORS recovery acceptance
+name: Scoreboard CORS recovery acceptance (numeric ID fix)
 on:
   push:
     branches: ['qa/scoreboard-cors-recovery-2026-12-07']
