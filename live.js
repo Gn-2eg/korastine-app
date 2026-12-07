@@ -47,7 +47,7 @@ function KSBoard(league,day){
        var oldById=new Map((b&&b.events||[]).map(function(e){return [String(e.id),e]}));
        var events=v.events.map(function(e){
          var ts=Date.parse(e&&e.date),id=String(e&&e.id),teams=e&&e.competitions&&e.competitions[0]&&e.competitions[0].competitors;
-         if(!e||!/^\\d{1,20}$/.test(id)||seen.has(id)||!Number.isFinite(ts)||!Array.isArray(teams)||teams.length!==2||!teams.every(function(t){return t.team&&t.team.id&&typeof t.team.displayName==="string"&&t.team.displayName.trim()})||!teams.some(function(t){return t.homeAway==="home"})||!teams.some(function(t){return t.homeAway==="away"})||!e.status||!e.status.type)throw Error("Invalid proxy fixture");
+         if(!e||!/^\d{1,20}$/.test(id)||seen.has(id)||!Number.isFinite(ts)||!Array.isArray(teams)||teams.length!==2||!teams.every(function(t){return t.team&&t.team.id&&typeof t.team.displayName==="string"&&t.team.displayName.trim()})||!teams.some(function(t){return t.homeAway==="home"})||!teams.some(function(t){return t.homeAway==="away"})||!e.status||!e.status.type)throw Error("Invalid proxy fixture");
          seen.add(id);
          var previous=oldById.get(id);
          // Preserve independently verified metadata, only for an identical event;
