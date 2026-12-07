@@ -1,0 +1,56 @@
+name: Public site outage diagnosis
+on:
+  push:
+    branches: ['qa/live-outage-2026-12-07']
+    paths: ['.github/workflows/qa-live-outage.yml']
+permissions:
+  contents: read
+jobs:
+  network:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Public DNS and HTTPS probes
+        run: |
+          set +e
+          for host in korastine.de5.net de5.net gn-2eg.github.io; do
+            echo "DNS $host"
+            for resolver in 1.1.1.1 8.8.8.8; do
+              dig @"$resolver" "$host" A +time=3 +tries=1 +noall +comments +answer +authority
+            done
+            getent ahostsv4 "$host" | head -4
+          done
+          for url in https://korastine.de5.net/ https://korastine.de5.net/app.js?v=251 https://korastine.de5.net/live.js?v=196 https://korastine.de5.net/app.css?v=200 https://gn-2eg.github.io/korastine-app/; do
+            echo "PROBE $url"
+            curl -sS --max-time 18 -D /tmp/headers -o /tmp/body -w 'HTTP=%{http_code} IP=%{remote_ip} TLS=%{ssl_verify_result} bytes=%{size_download}\n' "$url"
+            code=$?
+            echo "CURL_EXIT=$code"
+            if [ "$code" = 0 ]; then grep -iE '^(HTTP/|server:|location:|content-type:|cf-cache-status:|age:)' /tmp/headers; head -c 250 /tmp/body; echo; fi
+          done
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install chromium
+      - name: Check actual public application startup
+        run: |
+          python - <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={"width":390,"height":844})
+              errors=[]; failed=[]
+              page.on("pageerror",lambda e:errors.append(str(e)[:350]))
+              page.on("requestfailed",lambda r:failed.append({"url":r.url.split("?")[0][:200],"error":r.failure}))
+              try:
+                  resp=page.goto("https://korastine.de5.net/#/scores",wait_until="domcontentloaded",timeout=25000)
+                  page.wait_for_timeout(7000)
+                  print("LIVE_BROWSER",json.dumps({"status":resp.status if resp else None,"title":page.title(),"body":page.locator("body").inner_text()[:1800],"featured":page.locator("#featured").count(),"rows":page.locator(".match-row").count(),"errors":errors[:15],"failed":failed[:25]},ensure_ascii=False))
+              except Exception as e:print("LIVE_BROWSER_FAILURE",str(e)[:1000])
+              browser.close()
+          PY
