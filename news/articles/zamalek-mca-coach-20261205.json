@@ -26,7 +26,13 @@
   },
   "published_at": "2026-12-04T22:20:43.000Z",
   "is_breaking": false,
-  "image": null,
+  "image": {
+    "type": "ai_illustration",
+    "thumb": "news/images/zamalek-mca-coach-20261205-ai-480.webp",
+    "hero": "news/images/zamalek-mca-coach-20261205-ai-960.webp",
+    "caption": "صورة تعبيرية",
+    "credit": "KORASTINE AI"
+  },
   "body": [
     {
       "type": "paragraph",

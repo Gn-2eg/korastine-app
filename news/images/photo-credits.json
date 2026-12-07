@@ -63,11 +63,13 @@
     "sha1": "fb71594bf88aead9ee0da5024ef4b8418bf9dceb"
   },
   "zamalek-mca-coach-20261205": {
-    "author": "Hassan Hamdy wahidy",
-    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "original": "https://commons.wikimedia.org/wiki/File:Zamalek_SC_fans_Tifo_against_CR_Belouizdad,_Cairo_Stadium,_Confederation_Cup_01.jpg",
-    "modification": "Resized, letterboxed and converted to WebP",
-    "sha1": "c87c0fa53b4911a2209f3d0df05fd4de35cfdcdd"
+    "type": "ai_illustration",
+    "author": "KORASTINE AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "review": "visual-model-pass",
+    "article_sha256": "ede164bba1adc9f47f832da1c06d181b6adece77d451d7406acb083b07b54a8e",
+    "thumb_sha256": "bd2271c1137f5b21642a084d3f5ce983a8d5acf7f3642e425c43b2415937753c",
+    "hero_sha256": "8a4bb69410e5a83aca6787fd2e124b478d350f05caf1fa0179f75ccb60e48834"
   },
   "ww-52ee88c3dcae441e135404c5": {
     "author": "Saggittarius A",

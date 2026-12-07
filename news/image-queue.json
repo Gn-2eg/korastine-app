@@ -2,32 +2,21 @@
   "schema": "korastine.image-queue.v1",
   "requests": [
     {
-      "id": "zamalek-mca-coach-20261205",
-      "fingerprint": "9eca8d56268d7fbb417d87c2454353db7241e9f3ee37ee6c985663a54b429ab7",
-      "created_at": 1796537523,
-      "fallback_after": 1796544723,
-      "status": "fallback",
-      "headline": "معتمد جمال يشيد بلاعبي الزمالك بعد الانتصار على المولودية",
-      "summary": "أشاد مدرب الزمالك بتعامل لاعبيه مع الإصابات والإجهاد خلال الفوز خارج الأرض في دوري أبطال أفريقيا.",
-      "published_at": "2026-12-04T22:20:43.000Z",
-      "category": "دوري أبطال أفريقيا",
-      "teams": [
-        {
-          "id": "zamalek",
-          "name": "الزمالك",
-          "name_en": "Zamalek"
-        },
-        {
-          "id": "mc-alger",
-          "name": "مولودية الجزائر",
-          "name_en": "MC Alger"
-        }
-      ],
+      "id": "ww-00f3d5fe6e4b1d71266052f8",
+      "fingerprint": "ac73b02a105e85bc6551f0bb06d1f5c0e49112174835bace91aaf3fc788048df",
+      "created_at": 1796607055,
+      "fallback_after": 1796614255,
+      "status": "pending",
+      "headline": "متابعة مستقبل محمد صلاح في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل محمد صلاح. لا يوجد تأكيد لإتمام انتقال.",
+      "published_at": "2026-12-06T20:15:44.000Z",
+      "category": "الانتقالات",
+      "teams": [],
       "source": {
         "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/رسالة-خاصة-من-معتمد-جمال-بعد-انتصار-الزمالك-في-الجزائر"
+        "url": "https://www.winwin.com/الأخبار/8-ثوانٍ-حرمت-محمد-صلاح-من-معادلة-إنجاز-4-أساطير"
       },
-      "article_path": "news/articles/zamalek-mca-coach-20261205.json"
+      "article_path": "news/articles/ww-00f3d5fe6e4b1d71266052f8.json"
     }
   ]
 }

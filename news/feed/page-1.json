@@ -1,10 +1,36 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-06T02:51:04.506Z",
+  "generated_at": "2026-12-07T01:30:46.074Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "ww-00f3d5fe6e4b1d71266052f8",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل محمد صلاح في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل محمد صلاح. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/8-ثوانٍ-حرمت-محمد-صلاح-من-معادلة-إنجاز-4-أساطير"
+      },
+      "published_at": "2026-12-06T20:15:44.000Z",
+      "is_breaking": false,
+      "image": null,
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "محمد صلاح"
+        },
+        "from_team": null,
+        "to_team": null,
+        "type": "undisclosed"
+      },
+      "category": "الانتقالات"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "match-news-f93f8be44f2f2d1e0665",
@@ -412,7 +438,13 @@
       },
       "published_at": "2026-12-04T22:20:43.000Z",
       "is_breaking": false,
-      "image": null,
+      "image": {
+        "type": "ai_illustration",
+        "thumb": "news/images/zamalek-mca-coach-20261205-ai-480.webp",
+        "hero": "news/images/zamalek-mca-coach-20261205-ai-960.webp",
+        "caption": "صورة تعبيرية",
+        "credit": "KORASTINE AI"
+      },
       "category": "دوري أبطال أفريقيا",
       "subject": "معتمد جمال",
       "sources": [
