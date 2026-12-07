@@ -1,0 +1,33 @@
+name: Existing scoreboard proxy capability
+on:
+  push:
+    branches: ['qa/live-outage-2026-12-07']
+    paths: ['.github/workflows/qa-proxy-capability.yml']
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,json,datetime
+          from concurrent.futures import ThreadPoolExecutor
+          day=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
+          urls=[]
+          for comp in ("eng.1","esp.1","uefa.champions","caf.champions","afc.champions"):
+              urls.append("https://korastine-scoreboard-pilot.gn-acc.workers.dev/scoreboard/"+comp+"?dates="+day)
+              urls.append("https://korastine-data-api-preview.gn-acc.workers.dev/v3/scoreboard/"+comp+"?day="+day)
+          def probe(u):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(u,headers={"Origin":"https://korastine.de5.net","User-Agent":"Mozilla/5.0"}),timeout=15) as r:
+                      d=json.load(r)
+                      e=(d.get("events") or [{}])[0];m=(d.get("matches") or [{}])[0]
+                      t=(e.get("competitions") or [{}])[0].get("competitors") or [{}]
+                      print("PROXY_PROBE",json.dumps({"url":u,"status":r.status,"cors":r.headers.get("Access-Control-Allow-Origin"),"keys":list(d),"metadata":{k:d.get(k) for k in ("ksFetchedAt","ksStale","ksCacheMs","competition","day","fetchedAt","stale","version")},"events":len(d.get("events",[])),"eventKeys":list(e),"team":t[0].get("team"),"matches":len(d.get("matches",[])),"matchKeys":list(m)},ensure_ascii=False))
+              except Exception as e:print("PROXY_FAIL",u,str(e))
+          with ThreadPoolExecutor(max_workers=3) as ex:list(ex.map(probe,urls))
+          PY
