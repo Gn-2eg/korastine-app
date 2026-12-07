@@ -36,12 +36,36 @@ function KSBoardCoverageFresh(day,at,now){
 function KSBoard(league,day){
  var snapshot=KSReadBoard(day),today=new Date().toISOString().slice(0,10).replace(/-/g,""),past=day<today;
  function fromSnapshot(v){var b=v&&v.boards&&v.boards[league];if(!b||!Array.isArray(b.events)||!Number.isFinite(b.at)||b.at>Date.now()+120000)return null;return b}
- function direct(){return u("https://site.api.espn.com/apis/site/v2/sports/soccer/"+league+"/scoreboard?dates="+day,5000).then(function(v){if(!v||!Array.isArray(v.events))throw Error("Invalid ESPN response");return Object.assign({},v,{ksBoardAt:Date.now()})})}
+ function direct(b){
+   // Existing authorized first-party scoreboard service; full names/logos/venue preserved.
+   // Never mark a stale upstream response as newly observed.
+   return c("full-proxy:"+league+":"+day,60000,function(){
+     return u("https://korastine-scoreboard-pilot.gn-acc.workers.dev/scoreboard/"+encodeURIComponent(league)+"?dates="+encodeURIComponent(day),6500,{cache:"no-store"}).then(function(v){
+       var now=Date.now(),seen=new Set();
+       if(!v||v.ksStale!==false||!Number.isFinite(v.ksFetchedAt)||v.ksFetchedAt>now+2000||now-v.ksFetchedAt>180000||![4000,10000,20000,60000,180000].includes(v.ksCacheMs)||!Array.isArray(v.events))throw Error("Invalid or stale full proxy board");
+       if(b&&v.ksFetchedAt<b.at)throw Error("Older proxy board");
+       var oldById=new Map((b&&b.events||[]).map(function(e){return [String(e.id),e]}));
+       var events=v.events.map(function(e){
+         var ts=Date.parse(e&&e.date),id=String(e&&e.id),teams=e&&e.competitions&&e.competitions[0]&&e.competitions[0].competitors;
+         if(!e||!/^\\d{1,20}$/.test(id)||seen.has(id)||!Number.isFinite(ts)||!Array.isArray(teams)||teams.length!==2||!teams.every(function(t){return t.team&&t.team.id&&typeof t.team.displayName==="string"&&t.team.displayName.trim()})||!teams.some(function(t){return t.homeAway==="home"})||!teams.some(function(t){return t.homeAway==="away"})||!e.status||!e.status.type)throw Error("Invalid proxy fixture");
+         seen.add(id);
+         var previous=oldById.get(id);
+         // Preserve independently verified metadata, only for an identical event;
+         // the existing KSVerifiedBoardChannel guard rechecks score and team identity.
+         if(previous&&previous.date===e.date&&previous.ksComplement)return Object.assign({},e,{ksComplement:previous.ksComplement});
+         return e;
+       });
+       // Do not delete an independently verified fixture merely because a feed omits it.
+       (b&&b.events||[]).forEach(function(e){if(!seen.has(String(e.id)))events.push(Object.assign({},e,{ksRetained:true,ksObservedAt:Number(e.ksObservedAt||b.at)||0}))});
+       return Object.assign({},v,{events:events,ksBoardAt:v.ksFetchedAt,ksStale:false});
+     });
+   });
+ }
  return snapshot.then(function(v){var b=fromSnapshot(v),now=Date.now(),pending=b&&b.events.some(function(e){var state=e.status?.type?.state;return (state==="pre"&&Date.parse(e.date)<now-3*3600000||state==="in"&&Date.parse(e.date)<now-4*3600000)});var coverage=b&&KSBoardCoverageFresh(day,b.at,now);
  // A fresh, complete daily board does not need a request for every inactive league.
  // Active / overdue matches still receive a direct observation; fast live refresh is unchanged.
  var active=b&&b.events.some(function(e){var st=e.status?.type?.state,kick=Date.parse(e.date);return st==="in"||st==="pre"&&Number.isFinite(kick)&&kick<=now+300000&&kick>=now-10800000&&!/CANCEL|POSTPON|ABANDON|FORFEIT/i.test(e.status?.type?.name||"")});
- if(b&&((coverage&&!pending&&(day!==today||!active))||now-b.at<120000))return Object.assign({},b,{ksStale:!coverage});return direct().catch(function(err){if(b){var old=Object.assign({},b,{ksStale:!KSBoardCoverageFresh(day,b.at,now)});if(past&&pending)old.events=b.events.map(function(e){var state=e.status?.type?.state;if(!(state==="pre"&&Date.parse(e.date)<now-3*3600000||state==="in"&&Date.parse(e.date)<now-4*3600000))return e;return Object.assign({},e,{status:{type:{state:"pre",name:"STATUS_UNVERIFIED",shortDetail:""}},competitions:(e.competitions||[]).map(function(c){return Object.assign({},c,{details:[],competitors:(c.competitors||[]).map(function(t){return Object.assign({},t,{score:null,shootoutScore:null})})})})})});return old}throw err})})
+ if(b&&((coverage&&!pending&&(day!==today||!active))||now-b.at<120000))return Object.assign({},b,{ksStale:!coverage});return direct(b).catch(function(err){if(b){var old=Object.assign({},b,{ksStale:!KSBoardCoverageFresh(day,b.at,now)});if(past&&pending)old.events=b.events.map(function(e){var state=e.status?.type?.state;if(!(state==="pre"&&Date.parse(e.date)<now-3*3600000||state==="in"&&Date.parse(e.date)<now-4*3600000))return e;return Object.assign({},e,{status:{type:{state:"pre",name:"STATUS_UNVERIFIED",shortDetail:""}},competitions:(e.competitions||[]).map(function(c){return Object.assign({},c,{details:[],competitors:(c.competitors||[]).map(function(t){return Object.assign({},t,{score:null,shootoutScore:null})})})})})});return old}throw err})})
 }
 function KSVerifiedBoardChannel(e,h,a){
  var c=e.ksComplement;if(!c||c.source!=="winwin"||String(e.id)!==c.id||e.date!==c.date||e.status?.type?.state!=="post"||e.status?.type?.completed!==true||String(h.team?.id)!==c.homeId||String(a.team?.id)!==c.awayId||KSScore(h.score)!==c.hs||KSScore(a.score)!==c.as)return null;
