@@ -1,0 +1,49 @@
+name: Winwin match center field coverage
+on:
+  push:
+    branches: ['qa/winwin-match-center-2026-12-07']
+    paths: ['.github/workflows/qa-winwin-match-center.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify real public match center schema and sections
+        run: |
+          node --input-type=module <<'JS'
+          import {parseWinwinState} from './scripts/winwin-enrichment.mjs';
+          import {publicMatchSummary,describeSection} from './scripts/winwin-public-details.mjs';
+          const origin='https://www.winwin.com';
+          const paths=['/كرة-قدم/مباراة/مودرن-سبورت-ضد-القناه-2026-11-08','/كرة-قدم/مباراة/الوحدة-الإماراتي-ضد-العين-2026-11-08','/كرة-قدم/مباراة/الحزم-ضد-التعاون-2026-09-08'];
+          let accepted=0;
+          for(const path of paths){
+            try{
+              const r=await fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(15000)});
+              if([401,403,429].includes(r.status)){console.log('SOURCE_REFUSED',r.status);break;}
+              if(!r.ok)throw Error('HTTP '+r.status);
+              const html=await r.text();if(Buffer.byteLength(html)>4000000)throw Error('oversized page');
+              const state=parseWinwinState(html);
+              const found=Object.entries(state).filter(([k,v])=>k.includes('component-data-match-summary-section')&&v?.match?.id&&String(v.match.id)===String(v.matchId));
+              if(found.length!==1)throw Error('no unique public match summary');
+              const v=found[0][1], data=publicMatchSummary(state,v.matchId);
+              if(!data)throw Error('invalid summary');
+              const report={id:data.id,identity:{league:v.match.league?.name,home:v.match.team1?.name,away:v.match.team2?.name,date:v.match.date,kickoff:v.match.kickoffTime,status:v.match.status,hs:v.match.team1Score,as:v.match.team2Score},sections:Object.fromEntries(Object.entries(data.sections).map(([k,x])=>[k,describeSection(x)]))};
+              console.log('MATCH_CENTER_COVERAGE',JSON.stringify(report));
+              for(const [k,x] of Object.entries(data.sections)){
+                if(x!=null){let first=Array.isArray(x)?x.slice(0,2):x; console.log('SECTION_SAMPLE',k,JSON.stringify(first).slice(0,2200))}
+              }
+              accepted++;
+            }catch(e){console.log('MATCH_CENTER_SKIP',String(e.message).slice(0,200))}
+            await new Promise(r=>setTimeout(r,1500));
+          }
+          console.log('REAL_MATCH_CENTER_PAGES',accepted);
+          if(!accepted)process.exitCode=1;
+          JS
