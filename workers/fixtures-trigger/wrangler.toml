@@ -1,0 +1,19 @@
+# Deploy with: npx wrangler deploy   (from this directory)
+# Cron runs in UTC. Five fields. The Worker decides on every run whether a dispatch is needed.
+name = "korastine-fixtures-trigger"
+main = "src/index.mjs"
+compatibility_date = "2026-12-08"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+REPO = "Gn-2eg/korastine-app"
+REF = "main"
+WORKFLOW_FILE = "fixtures.yml"
+STALE_MINUTES = "12"
+DISPATCH_COOLDOWN_MINUTES = "10"
+MAX_AGE_MINUTES = "60"
+
+[observability]
+enabled = true
