@@ -3,6 +3,10 @@ import {pathToFileURL} from "node:url";
 export const LEAGUES=["uefa.champions","eng.1","ksa.1","ksa.kings.cup","esp.1","ita.1","ger.1","fra.1","tur.1","uefa.europa","uefa.europa.conf","caf.champions","caf.confed","afc.champions","fifa.world","fifa.worldq.caf","fifa.worldq.uefa","fifa.worldq.afc","fifa.worldq.conmebol","caf.nations","uefa.euro","conmebol.america","afc.asian.cup","uefa.nations","fifa.friendly","eng.fa","eng.league_cup","esp.copa_del_rey","ita.coppa_italia","usa.1"];
 export const REGIONAL=["egy","egylc","egycup","egysuper","tur.1","uae","usa.1"];
 const MIN=60000,HOUR=60*MIN,DAY=24*HOUR;
+// Refresh cadences the planner promises. The freshness gate derives its tolerance
+// from these so a threshold can never drift away from what the planner actually does.
+export const NEAR_REFRESH_MS=45*MIN,NEAR_LIVE_REFRESH_MS=20*MIN,FUTURE_REFRESH_MS=5*HOUR,GATE_SLACK_MS=15*MIN;
+export const plannerMaxAgeMs=offset=>offset>2?FUTURE_REFRESH_MS:NEAR_REFRESH_MS;
 const valid=(b,rows,now)=>b&&Array.isArray(b[rows])&&Number.isFinite(b.at)&&b.at>0&&b.at<=now+120000;
 const interrupted=e=>/POSTPON|SUSPEND/i.test(e?.status?.type?.name||"");
 const pending=e=>["pre","in"].includes(e?.status?.type?.state)&&!/CANCEL|POSTPON|ABANDON|FORFEIT/i.test(e?.status?.type?.name||"");
@@ -21,8 +25,8 @@ export function planFreshness({now,readBoard,regional,leagues=LEAGUES,regions=RE
    // Today's and still-open historical boards need more lead time; future boards
    // have a six-hour consumer limit, so preserve their existing refresh cadence.
    else if(offset>=-1&&offset<=0&&now-b.at>=10*MIN&&now-b.at<20*MIN&&b.events.some(e=>recentFinal(e,now)))reason="recent_final_recheck";
-   else if(offset>=-2&&offset<=2&&now-b.at>=((offset<=0&&end>now)||b.events.some(e=>pending(e)&&(e.status.type.state==="in"||Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)>now))?20:45)*MIN)reason="near_day_due";
-   else if(offset>2&&now-b.at>=5*HOUR)reason="future_due";
+   else if(offset>=-2&&offset<=2&&now-b.at>=((offset<=0&&end>now)||b.events.some(e=>pending(e)&&(e.status.type.state==="in"||Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)>now))?NEAR_LIVE_REFRESH_MS:NEAR_REFRESH_MS))reason="near_day_due";
+   else if(offset>2&&now-b.at>=FUTURE_REFRESH_MS)reason="future_due";
    else if(offset>=-7&&offset<0&&b.events.some(interrupted)&&now-b.at>=HOUR)reason="interrupted_fixture_recheck";
    else if(offset< -2&&b.at<end&&now-b.at>=HOUR)reason="historical_coverage_due";
    else if(offset< -2&&b.events.some(pending)&&now-b.at>=5*HOUR)reason="historical_pending_due";
