@@ -115,9 +115,15 @@ try {
   check("and says why there is no result comparison", (await page.locator(".cmp-note").first().innerText()).includes("مفيش نتائج منتهية"));
 
   await page.goto(origin + "/#/more", {waitUntil: "networkidle"});
-  await page.waitForSelector("#moreRoot .fx-row");
-  const moreRows = await page.locator("#moreRoot .fx-row").evaluateAll(n => n.map(x => ({text: x.textContent.trim(), href: x.getAttribute("href")})));
-  check("the More tab links the comparison", moreRows.some(r => r.text.includes("مقارنة الفرق")), JSON.stringify(moreRows));
+  await page.waitForSelector("#view-more .ks-about-link");
+  const moreRows = await page.locator("#view-more a, #view-more button").evaluateAll(n => n.map(x => ({text: x.textContent.trim(), href: x.getAttribute("href")})));
+  const cmpLinks = await page.locator('#view-more a[href="#/compare"]').count();
+  check("the More tab links the comparison once", cmpLinks === 1, JSON.stringify(moreRows));
+  const cmpRow = await page.locator('#view-more a[href="#/compare"]').evaluate(el => ({cls: el.className, icon: !!el.querySelector("svg use"), chevron: (el.lastElementChild ? el.lastElementChild.textContent : "").trim()}));
+  check("the comparison row carries an icon and a chevron", cmpRow.cls.includes("ks-about-link") && cmpRow.icon && cmpRow.chevron === "\u2039", JSON.stringify(cmpRow));
+  const leaguesCls = (await page.locator("#view-more .ks-more-leagues").getAttribute("class") || "").replace("ks-more-leagues", "").trim();
+  const cmpCls = (await page.locator('#view-more a[href="#/compare"]').getAttribute("class") || "").replace("ks-more-compare", "").trim();
+  check("the comparison row uses the leagues row card classes", cmpCls === leaguesCls, leaguesCls + " vs " + cmpCls);
   check("the More tab no longer links the removed team index", !moreRows.some(r => r.href === "/team/"), JSON.stringify(moreRows));
   check("no page errors", errors.length === 0, errors.join(" | "));
 } finally {

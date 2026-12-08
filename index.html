@@ -102,6 +102,8 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 #view-more .ks-about-link span:last-child{font-size:22px;line-height:1;color:var(--muted)}
 #view-more .ks-more-leagues span:first-child{display:flex;align-items:center;gap:10px}
 #view-more .ks-more-leagues .ico{width:20px;height:20px;color:var(--muted)}
+#view-more .ks-more-compare span:first-child{display:flex;align-items:center;gap:10px}
+#view-more .ks-more-compare .ico{width:20px;height:20px;color:var(--muted)}
 #view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(53,224,85,.45)}
 html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(14,154,86,.45)}
 #view-compare .cmp-pickrow{display:flex;align-items:center;gap:8px;margin:0 0 12px}
@@ -237,6 +239,7 @@ html[data-theme="light"] .cmp-pill--l{color:#d02b2b;background:rgba(208,43,43,.1
     <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
       <div class="section-head"><h2 id="moreTitle">المزيد</h2></div>
       <a class="ks-about-link ks-more-leagues" href="#/leagues" data-nav="leagues"><span><svg class="ico"><use href="#i-trophy"/></svg>البطولات</span><span aria-hidden="true">‹</span></a>
+      <a class="ks-about-link ks-more-compare" href="#/compare" data-nav="compare"><span><svg class="ico"><use href="#i-chart"/></svg>مقارنة الفرق</span><span aria-hidden="true">‹</span></a>
       <div id="moreRoot"></div>
       <section id="ksInstall" aria-label="تثبيت التطبيق" hidden></section>
       <section id="ksNotifySettings" aria-label="الإشعارات والصوت"></section>
@@ -274,7 +277,7 @@ html[data-theme="light"] .cmp-pill--l{color:#d02b2b;background:rgba(208,43,43,.1
 <script src="live.js?v=196"></script>
 <script src="news.js?v=12"></script>
 <script src="ks-prefs.js?v=2"></script>
-<script src="app.js?v=252"></script>
+<script src="app.js?v=253"></script>
 <script type="module" src="login/favorites.js"></script>
 <script src="ui-init.js?v=1"></script>
 <script src="tab-loader.js?v=1"></script>
