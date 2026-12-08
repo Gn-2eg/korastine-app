@@ -1,0 +1,27 @@
+name: Shell precache version gate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'sw.js'
+      - 'index.html'
+      - 'app.js'
+      - 'live.js'
+      - 'mc.js'
+      - 'scripts/qa-shell-precache.mjs'
+      - '.github/workflows/qa-shell-precache.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/qa-shell-precache.mjs
