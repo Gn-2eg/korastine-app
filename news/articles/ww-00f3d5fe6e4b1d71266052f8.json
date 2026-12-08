@@ -12,7 +12,13 @@
   },
   "published_at": "2026-12-06T20:15:44.000Z",
   "is_breaking": false,
-  "image": null,
+  "image": {
+    "type": "ai_illustration",
+    "thumb": "news/images/ww-00f3d5fe6e4b1d71266052f8-ai-480.webp",
+    "hero": "news/images/ww-00f3d5fe6e4b1d71266052f8-ai-960.webp",
+    "caption": "صورة تعبيرية",
+    "credit": "KORASTINE AI"
+  },
   "transfer": {
     "status": "rumour",
     "player": {
