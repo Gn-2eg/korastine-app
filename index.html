@@ -104,6 +104,50 @@ html[data-theme="light"] .page-foot.ks-credit{--ks-credit-gold:#805b18}
 #view-more .ks-more-leagues .ico{width:20px;height:20px;color:var(--muted)}
 #view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(53,224,85,.45)}
 html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border-color:rgba(14,154,86,.45)}
+#view-compare .cmp-pickrow{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.cmp-pick{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--text);text-align:start;font:inherit;cursor:pointer}
+.cmp-pick--empty{border-style:dashed}
+.cmp-pick--on{border-color:rgba(53,224,85,.55)}
+.cmp-crest{flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+.cmp-crest img{width:26px;height:26px;object-fit:contain;display:block}
+.cmp-picktext{min-width:0;display:block}
+.cmp-pickname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.cmp-pickcomp{display:block;font-size:11px;font-weight:700;color:var(--muted);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-x{flex:0 0 auto;font-size:12px;font-weight:900;color:var(--muted)}
+.cmp-search{margin:0 0 12px}
+.cmp-input{width:100%;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:14px}
+.cmp-results{margin:8px 0 0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.cmp-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--text);text-align:start;font:inherit;cursor:pointer}
+.cmp-rowcrest{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center}
+.cmp-rowcrest img{width:24px;height:24px;object-fit:contain;display:block}
+.cmp-rowtext{min-width:0;display:block}
+.cmp-rownm{display:block;font-size:13.5px;font-weight:800;line-height:1.4}
+.cmp-rowcomp{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.cmp-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0;padding:0 12px}
+.cmp-colname{font-family:var(--display);font-size:13px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.cmp-colname:first-child{text-align:start}
+.cmp-colname:last-child{text-align:end}
+.cmp-stats{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.cmp-stat{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:9px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.cmp-num{font-family:var(--display);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.cmp-stat .cmp-num:first-child{text-align:start}
+.cmp-stat .cmp-num:last-child{text-align:end}
+.cmp-label{font-size:11.5px;font-weight:800;color:var(--muted);text-align:center}
+.cmp-stat--diff{background:var(--surface2)}
+.cmp-forms{display:grid;gap:6px;margin:10px 0 0}
+.cmp-formrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.cmp-formteam{min-width:0;font-size:12.5px;font-weight:800;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.cmp-form{display:flex;gap:4px;flex-wrap:nowrap;flex:0 0 auto}
+.cmp-pill{font-style:normal;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:900}
+.cmp-pill--w{color:#35e07d;background:rgba(53,224,125,.14)}
+.cmp-pill--d{color:#f3c455;background:rgba(243,196,85,.14)}
+.cmp-pill--l{color:#ff5d5d;background:rgba(255,93,93,.14)}
+html[data-theme="light"] .cmp-pill--w{color:#0e9a56;background:rgba(14,154,86,.12)}
+html[data-theme="light"] .cmp-pill--d{color:#a9770f;background:rgba(169,119,15,.12)}
+html[data-theme="light"] .cmp-pill--l{color:#d02b2b;background:rgba(208,43,43,.12)}
+.cmp-note{margin:10px 0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.7}
+.cmp-caption{margin:12px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.7}
+@media(max-width:380px){.cmp-num{font-size:15px}.cmp-colname{font-size:12px}.cmp-pill{padding:2px 6px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -187,6 +231,9 @@ html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border
     <section class="view" id="view-leagues" hidden aria-labelledby="leaguesTitle">
       <div class="section-head"><h2 id="leaguesTitle">البطولات</h2></div><div id="leaguesRoot"></div>
     </section>
+    <section class="view" id="view-compare" hidden aria-labelledby="cmpTitle">
+      <div class="section-head"><h2 id="cmpTitle">مقارنة الفرق</h2></div><div id="cmpRoot"></div>
+    </section>
     <section class="view" id="view-more" hidden aria-labelledby="moreTitle">
       <div class="section-head"><h2 id="moreTitle">المزيد</h2></div>
       <a class="ks-about-link ks-more-leagues" href="#/leagues" data-nav="leagues"><span><svg class="ico"><use href="#i-trophy"/></svg>البطولات</span><span aria-hidden="true">‹</span></a>
@@ -227,7 +274,7 @@ html[data-theme="light"] #view-more .ks-more-leagues[aria-current="page"]{border
 <script src="live.js?v=196"></script>
 <script src="news.js?v=12"></script>
 <script src="ks-prefs.js?v=2"></script>
-<script src="app.js?v=251"></script>
+<script src="app.js?v=252"></script>
 <script type="module" src="login/favorites.js"></script>
 <script src="ui-init.js?v=1"></script>
 <script src="tab-loader.js?v=1"></script>

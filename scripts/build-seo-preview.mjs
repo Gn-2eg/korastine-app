@@ -388,6 +388,28 @@ const teamManifest={v:2,at:dateKey(new Date()),
 await fs.mkdir(root,{recursive:true});
 await fs.writeFile(path.join(root,"team-index.json"),JSON.stringify(teamManifest));
 
+/* The comparison tool reads one row per team: recorded, finished, wins, draws, losses,
+ * goals for, goals against and the last five results. It is built from the same rows the
+ * team pages count, so a team can never compare differently from its own page, and a team
+ * whose page was not generated is not in the file at all. */
+const teamCompare={v:1,at:dateKey(new Date()),teams:{}};
+for(const t of teamList){
+  const rows=[...t.rows.values()];
+  const done=rows.filter(({m})=>m.status==="ft"&&Number.isInteger(m.hs)&&Number.isInteger(m.as)&&m.hs>=0&&m.as>=0);
+  let wins=0,draws=0,losses=0,gf=0,ga=0;
+  for(const {m,side} of done){
+    const f=side==="home"?m.hs:m.as,a=side==="home"?m.as:m.hs;
+    gf+=f;ga+=a;
+    if(f>a)wins++;else if(f===a)draws++;else losses++;
+  }
+  assert.equal(wins+draws+losses,done.length,"comparison must count every finished match");
+  assert.ok(done.length<=rows.length,"finished matches cannot exceed recorded matches");
+  assert.ok(gf>=0&&ga>=0,"goals cannot be negative");
+  teamCompare.teams[t.comp+"-"+t.id]=[rows.length,done.length,wins,draws,losses,gf,ga,teamForm(t).join("")];
+}
+assert.equal(Object.keys(teamCompare.teams).length,teamList.length,"every generated team needs a comparison row");
+await fs.writeFile(path.join(root,"team-compare.json"),JSON.stringify(teamCompare));
+
 for(const [route,html] of pages){
  for(const m of html.matchAll(/href="(\/[^"]*)"/g)) assert.ok(m[1]==="/"||pages.has(m[1]),"broken internal link "+m[1]);
  assert.ok(html.includes('<link rel="canonical" href="'+origin+route+'">'));
@@ -450,5 +472,6 @@ if(publish){
  // The sitemap lists the current verified window only.
  await fs.copyFile(path.join(root,"sitemap.xml"),"sitemap.xml");
  await fs.copyFile(path.join(root,"team-index.json"),"team-index.json");
+ await fs.copyFile(path.join(root,"team-compare.json"),"team-compare.json");
 }
 console.log("SEO_PREVIEW_PASS",JSON.stringify({days:days.length,matches:count,pages:pages.size,sitemapUrls:pages.size+2,partialDays:partial,skippedWithoutId:skipped,duplicateIds:duplicates,legacyAliases:legacyPages.size,teams:teamPages.size,publish,output:root}));
