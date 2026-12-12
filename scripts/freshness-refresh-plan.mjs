@@ -24,6 +24,10 @@ export function planFreshness({now,readBoard,regional,leagues=LEAGUES,regions=RE
    // Start refreshing before the consumer's 45-minute coverage deadline.
    // Today's and still-open historical boards need more lead time; future boards
    // have a six-hour consumer limit, so preserve their existing refresh cadence.
+   // A day closes at 06:00Z the following morning. The consumer treats a closed day as
+   // covered only by a board stamped at or after that close, so refresh a just-closed
+   // day once after its close instead of waiting for the historical cadence.
+   else if(offset===-1&&end<=now&&b.at<end)reason="post_close_coverage";
    else if(offset>=-1&&offset<=0&&now-b.at>=10*MIN&&now-b.at<20*MIN&&b.events.some(e=>recentFinal(e,now)))reason="recent_final_recheck";
    else if(offset>=-2&&offset<=2&&now-b.at>=((offset<=0&&end>now)||b.events.some(e=>pending(e)&&(e.status.type.state==="in"||Number.isFinite(Date.parse(e.date))&&Date.parse(e.date)>now))?NEAR_LIVE_REFRESH_MS:NEAR_REFRESH_MS))reason="near_day_due";
    else if(offset>2&&now-b.at>=FUTURE_REFRESH_MS)reason="future_due";
