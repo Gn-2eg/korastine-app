@@ -54,7 +54,7 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
 select public.korastine_save_account_pick('international:eng.1:456','home',2,1);
 reset role;
-create temp table qa_exact_before as select xp from public.profiles where id='00000000-0000-4000-8000-000000000001';
+select set_config('qa.exact_xp_before',(select xp::text from public.profiles where id='00000000-0000-4000-8000-000000000001'),false);
 update public.korastine_prediction_fixtures set kickoff=now()-interval '2 hours',lock_at=now()-interval '2 hours',observed_at=now()-interval '20 minutes' where fixture_key='international:eng.1:456';
 update public.korastine_account_predictions set created_at=now()-interval '3 hours',updated_at=now()-interval '3 hours' where fixture_key='international:eng.1:456';
 set role service_role;
@@ -64,7 +64,7 @@ select public.korastine_import_prediction_fixtures(jsonb_build_array(jsonb_build
 do $$ begin
  if public.korastine_settle_account_picks()<>1 then raise exception 'exact score settlement did not settle exactly one pick';end if;
  if (select points from public.korastine_account_predictions where fixture_key='international:eng.1:456' and user_id='00000000-0000-4000-8000-000000000001')<>3 then raise exception 'exact score earned % points, expected 3',(select points from public.korastine_account_predictions where fixture_key='international:eng.1:456' and user_id='00000000-0000-4000-8000-000000000001');end if;
- if (select xp from public.profiles where id='00000000-0000-4000-8000-000000000001')-(select xp from qa_exact_before)<>3 then raise exception 'leaderboard total moved by % XP, expected exactly 3',(select xp from public.profiles where id='00000000-0000-4000-8000-000000000001')-(select xp from qa_exact_before);end if;
+ if (select xp from public.profiles where id='00000000-0000-4000-8000-000000000001')-current_setting('qa.exact_xp_before')::int<>3 then raise exception 'leaderboard total moved by % XP, expected exactly 3',(select xp from public.profiles where id='00000000-0000-4000-8000-000000000001')-current_setting('qa.exact_xp_before')::int;end if;
 end $$;
 reset role;
 select 'EXACT_SCORE_3XP_ASSERTION_PASS';
