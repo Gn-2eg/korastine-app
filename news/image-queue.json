@@ -3,12 +3,12 @@
   "requests": [
     {
       "id": "match-news-5117dc1a538a66cc5da9",
-      "fingerprint": "1bda1829c5713d740a78f255094bf5954bcc4da92b5698819dbb5f38133dc684",
-      "created_at": 1797185583,
-      "fallback_after": 1797192783,
-      "status": "fallback",
-      "headline": "مانشستر سيتي يتعادل مع تشيلسي في الدوري الإنجليزي الممتاز",
-      "summary": "انتهت مواجهة مانشستر سيتي وتشيلسي بنتيجة 3-3 في الدوري الإنجليزي الممتاز.",
+      "fingerprint": "4e31a4494af6def514259db0748ec373f0ef9c2fe182c5ceb50dd687bb96325e",
+      "created_at": 1797312273,
+      "fallback_after": 1797319473,
+      "status": "pending",
+      "headline": "تعادل مثير بين مانشستر سيتي وتشيلسي في الدوري الإنجليزي الممتاز",
+      "summary": "انتهت مواجهة مانشستر سيتي وتشيلسي بالتعادل بنتيجة 3-3 في الدوري الإنجليزي الممتاز على ملعب Etihad Stadium.",
       "published_at": "2026-12-12T21:37:00.000Z",
       "category": "الدوري الإنجليزي الممتاز",
       "teams": [

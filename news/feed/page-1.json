@@ -9,8 +9,8 @@
       "schema": "korastine.news.v1",
       "id": "match-news-5117dc1a538a66cc5da9",
       "kind": "news",
-      "headline": "مانشستر سيتي يتعادل مع تشيلسي في الدوري الإنجليزي الممتاز",
-      "summary": "انتهت مواجهة مانشستر سيتي وتشيلسي بنتيجة 3-3 في الدوري الإنجليزي الممتاز.",
+      "headline": "تعادل مثير بين مانشستر سيتي وتشيلسي في الدوري الإنجليزي الممتاز",
+      "summary": "انتهت مواجهة مانشستر سيتي وتشيلسي بالتعادل بنتيجة 3-3 في الدوري الإنجليزي الممتاز على ملعب Etihad Stadium.",
       "category": "الدوري الإنجليزي الممتاز",
       "competition": {
         "id": "eng.1",
@@ -35,7 +35,13 @@
       "published_at": "2026-12-12T21:37:00.000Z",
       "is_breaking": false,
       "image": null,
-      "event_key": "eng.1:401878742"
+      "event_key": "eng.1:401878742",
+      "auto_writer": {
+        "model": "gemini-3.5-flash-lite",
+        "evidence_sha256": "af0db556c0c731c6dea1dc032ae6fbfb013de19ff3544f238b173df12440fee5",
+        "verified": "rule-and-model",
+        "written_at": "2026-12-15T05:24:24.256Z"
+      }
     },
     {
       "schema": "korastine.news.v1",
