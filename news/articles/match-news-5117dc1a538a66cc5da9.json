@@ -27,7 +27,13 @@
   },
   "published_at": "2026-12-12T21:37:00.000Z",
   "is_breaking": false,
-  "image": null,
+  "image": {
+    "type": "ai_illustration",
+    "thumb": "news/images/match-news-5117dc1a538a66cc5da9-ai-480.webp",
+    "hero": "news/images/match-news-5117dc1a538a66cc5da9-ai-960.webp",
+    "caption": "صورة تعبيرية",
+    "credit": "KORASTINE AI"
+  },
   "event_key": "eng.1:401878742",
   "body": [
     {

@@ -1,33 +1,4 @@
 {
   "schema": "korastine.image-queue.v1",
-  "requests": [
-    {
-      "id": "match-news-5117dc1a538a66cc5da9",
-      "fingerprint": "4e31a4494af6def514259db0748ec373f0ef9c2fe182c5ceb50dd687bb96325e",
-      "created_at": 1797312273,
-      "fallback_after": 1797319473,
-      "status": "fallback",
-      "headline": "تعادل مثير بين مانشستر سيتي وتشيلسي في الدوري الإنجليزي الممتاز",
-      "summary": "انتهت مواجهة مانشستر سيتي وتشيلسي بالتعادل بنتيجة 3-3 في الدوري الإنجليزي الممتاز على ملعب Etihad Stadium.",
-      "published_at": "2026-12-12T21:37:00.000Z",
-      "category": "الدوري الإنجليزي الممتاز",
-      "teams": [
-        {
-          "id": "382",
-          "name": "مانشستر سيتي",
-          "name_en": "Manchester City"
-        },
-        {
-          "id": "363",
-          "name": "تشيلسي",
-          "name_en": "Chelsea"
-        }
-      ],
-      "source": {
-        "name": "ESPN",
-        "url": "https://www.espn.com/soccer/story/_/id/50763442/man-city-chelsea-var-premier-league-maresca-alonso-anderson"
-      },
-      "article_path": "news/articles/match-news-5117dc1a538a66cc5da9.json"
-    }
-  ]
+  "requests": []
 }
