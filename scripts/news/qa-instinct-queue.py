@@ -41,4 +41,33 @@ with tempfile.TemporaryDirectory() as d:
     assert c["model"]=="instinct" and m["ai"]["image_valid"](root,a,a["image"],c)
     assert read(root/"articles/real-test.json")==b
     assert m["refresh"](root,9200)["requests"]==[]
+    # Published image cannot be replaced by a submission alone.
+    hero=root/"images/queue-test-ai-960.webp"
+    previous=m["ai"]["sha"](hero)
+    buf=io.BytesIO();Image.new("RGB",(800,600),(180,100,40)).save(buf,"WEBP");raw=buf.getvalue()
+    meta["sha256"]=m["sha"](raw);meta["replacement_order"]="owner-order-001"
+    assert m["ingest"](root,blob,lambda *x:True,9300)==0
+    assert m["ai"]["sha"](hero)==previous
+    order={"id":a["id"],"fingerprint":m["digest"](a),"previous_hero_sha256":previous,"order_id":"owner-order-001"}
+    write(root/"image-replacement-orders.json",{"schema":"korastine.image-replacements.v1","orders":[order]})
+    q=m["refresh"](root,9400)["requests"][0]
+    assert q["replacement_order"]=="owner-order-001" and q["fingerprint"]==meta["fingerprint"]
+    meta["replacement_order"]="wrong-order"
+    assert m["ingest"](root,blob,lambda *x:True,9500)==0
+    assert m["ai"]["sha"](hero)==previous
+    meta["replacement_order"]="owner-order-001"
+    assert m["ingest"](root,blob,lambda *x:False,9600)==0
+    assert m["ai"]["sha"](hero)==previous
+    buf=io.BytesIO();Image.new("RGB",(800,600),(80,150,210)).save(buf,"WEBP");raw=buf.getvalue()
+    meta["sha256"]=m["sha"](raw)
+    assert m["ingest"](root,blob,lambda *x:True,9700)==1
+    assert m["ai"]["sha"](hero)!=previous
+    assert m["refresh"](root,9800)["requests"]==[]
+    assert m["ingest"](root,blob,lambda *x:True,9800)==0
+    assert read(root/"images/photo-credits.json")["queue-test"]["replacement_order"]=="owner-order-001"
+    assert not m["valid_overlays"](a,{"overlays":[{"type":"team_crest","team_id":"unknown"}]})
+    assert not m["valid_overlays"](a,{"overlays":[{}]*4})
+    # Old real photo stays untouched.
+    assert read(root/"articles/real-test.json")==b
 print("INSTINCT_QUEUE_QA_PASS")
+print("OWNER_REPLACEMENT_QA_PASS")
