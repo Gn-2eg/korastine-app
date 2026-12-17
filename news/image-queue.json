@@ -1,4 +1,28 @@
 {
   "schema": "korastine.image-queue.v1",
-  "requests": []
+  "requests": [
+    {
+      "id": "ww-1eb83fa820e9cfdb10131982",
+      "fingerprint": "4ba45bfbbe59615fd57c56fd7e3cc298a97cebbd967e858ed4f9f572e9aa9eb7",
+      "created_at": 1797472821,
+      "fallback_after": 1797480021,
+      "status": "pending",
+      "headline": "متابعة مستقبل كريم أديمي والانتقال المحتمل إلى برشلونة",
+      "summary": "تطورات متداولة بشأن مستقبل كريم أديمي واحتمال الانتقال إلى برشلونة. لا يوجد تأكيد لإتمام انتقال.",
+      "published_at": "2026-12-16T22:03:40.000Z",
+      "category": "الانتقالات",
+      "teams": [
+        {
+          "id": "83",
+          "name": "برشلونة",
+          "name_en": "Barcelona"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/برشلونة-يوضح-موقفه-من-موهبة-المغرب-وشرط-لا-ماسيا-يعقد-الصفقة"
+      },
+      "article_path": "news/articles/ww-1eb83fa820e9cfdb10131982.json"
+    }
+  ]
 }
