@@ -1,10 +1,46 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-17T02:00:11.795Z",
+  "generated_at": "2026-12-18T20:17:56.588Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 1,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "ww-82da417b4050677f81d0e5b1",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل كريم أديمي والانتقال المحتمل إلى ريال مدريد",
+      "summary": "تطورات متداولة بشأن مستقبل كريم أديمي واحتمال الانتقال إلى ريال مدريد. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [
+        {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/سر-تأخر-انتقال-موهبة-مانشستر-يونايتد-إلى-ريال-مدريد"
+      },
+      "published_at": "2026-12-18T17:50:46.000Z",
+      "is_breaking": false,
+      "image": null,
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "كريم أديمي"
+        },
+        "from_team": null,
+        "to_team": {
+          "id": "86",
+          "name": "ريال مدريد",
+          "name_en": "Real Madrid"
+        },
+        "type": "undisclosed"
+      },
+      "category": "الانتقالات"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "ww-1eb83fa820e9cfdb10131982",
