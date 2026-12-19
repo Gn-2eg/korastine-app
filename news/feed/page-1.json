@@ -1,10 +1,36 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-18T20:17:56.588Z",
+  "generated_at": "2026-12-19T14:46:02.681Z",
   "page": 1,
   "page_size": 20,
-  "total_pages": 1,
+  "total_pages": 2,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "ww-73abd0ac99f96aa9bb16bfc1",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل عمر مرموش في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل عمر مرموش. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/توتنهام-يتحرك-لضم-عمر-مرموش-بشكل-نهائي-وشرط-لإتمام-الصفقة"
+      },
+      "published_at": "2026-12-19T12:38:52.000Z",
+      "is_breaking": false,
+      "image": null,
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "عمر مرموش"
+        },
+        "from_team": null,
+        "to_team": null,
+        "type": "undisclosed"
+      },
+      "category": "الانتقالات"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "ww-82da417b4050677f81d0e5b1",
@@ -727,68 +753,6 @@
         "license": "https://creativecommons.org/licenses/by/4.0/"
       },
       "category": "الدوري الألماني"
-    },
-    {
-      "schema": "korastine.news.v1",
-      "id": "upamecano-transfer-reports-20261204",
-      "kind": "transfer",
-      "headline": "تقارير تربط أوباميكانو باهتمام ريال مدريد وبرشلونة وليفربول",
-      "summary": "تقرير إعلامي يتحدث عن اهتمام أندية أوروبية بمدافع بايرن ميونخ دون إعلان رسمي عن انتقال.",
-      "competition": {
-        "id": "ger.1",
-        "name": "الدوري الألماني"
-      },
-      "teams": [
-        {
-          "id": "132",
-          "name": "بايرن ميونخ",
-          "name_en": "Bayern Munich"
-        },
-        {
-          "id": "86",
-          "name": "ريال مدريد",
-          "name_en": "Real Madrid"
-        },
-        {
-          "id": "83",
-          "name": "برشلونة",
-          "name_en": "Barcelona"
-        },
-        {
-          "id": "364",
-          "name": "ليفربول",
-          "name_en": "Liverpool"
-        }
-      ],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/ريال-مدريد-ينافس-برشلونة-وليفربول-على-ضم-نجم-بايرن-ميونخ"
-      },
-      "transfer": {
-        "status": "rumour",
-        "player": {
-          "name": "دايو أوباميكانو"
-        },
-        "from_team": {
-          "id": "132",
-          "name": "بايرن ميونخ"
-        },
-        "to_team": null,
-        "type": "undisclosed"
-      },
-      "published_at": "2026-12-03T22:19:16.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/upamecano-transfer-reports-20261204-photo-480.webp",
-        "hero": "news/images/upamecano-transfer-reports-20261204-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "دايو أوباميكانو مع فرنسا في 30 يونيو 2026 — صورة أرشيفية",
-        "credit": "Bryan Berlin · CC BY-SA/4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Dayot_Upamecano_France_v_Sweden_6.30.26-119.jpg",
-        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
-      },
-      "category": "الانتقالات"
     }
   ]
 }

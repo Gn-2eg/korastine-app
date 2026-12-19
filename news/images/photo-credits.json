@@ -258,5 +258,12 @@
     "article_sha256": "63db2465d6a8b844521d6e6ea3a0f736ffc500cb6d92df54d833ddf7bc48b7eb",
     "thumb_sha256": "569e0ada39889d28853e8dbfde6067554372ab5e6a94c6390ded57f924b47216",
     "hero_sha256": "30010e48714b2b07baef267b33affa1dfcb7b4b00f36ed603d232f4e3bcd3eb2"
+  },
+  "ww-73abd0ac99f96aa9bb16bfc1": {
+    "author": "Biso",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "https://commons.wikimedia.org/wiki/File:Omar_Marmoush_in_2023.jpg",
+    "modification": "Resized, letterboxed and converted to WebP",
+    "sha1": "4d22f910b36475b346080e41cfb53ce9af61bb33"
   }
 }
