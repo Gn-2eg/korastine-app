@@ -1,0 +1,73 @@
+name: Install pinned development design skill
+on:
+  push:
+    branches: ['qa/ui-ux-pro-max-2026-12-07']
+    paths: ['.github/workflows/qa-ui-ux-pro-max.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: nextlevelbuilder/ui-ux-pro-max-skill
+          ref: 10228aa6ab781b803a3f3fe9e47c19344376d728
+          path: upstream-skill
+          persist-credentials: false
+      - name: Assemble development-only skill
+        run: |
+          set -eu
+          dest="$RUNNER_TEMP/skill"
+          mkdir -p "$dest"
+          cp upstream-skill/.claude/skills/ui-ux-pro-max/SKILL.md "$dest/"
+          cp upstream-skill/LICENSE "$dest/LICENSE"
+          cp -r upstream-skill/src/ui-ux-pro-max/scripts "$dest/scripts"
+          cp -r upstream-skill/src/ui-ux-pro-max/data "$dest/data"
+          cp -rL upstream-skill/.claude/skills/ui-ux-pro-max/references "$dest/references"
+          printf '%s\n' 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill' '10228aa6ab781b803a3f3fe9e47c19344376d728' > "$dest/UPSTREAM.txt"
+          test -s "$dest/scripts/search.py"
+          test -s "$dest/data/ui-reasoning.csv"
+          test -s "$dest/references/quick-reference.md"
+          test -z "$(find "$dest" -type l -print)"
+          find "$dest" -type f | wc -l
+          python - "$dest" <<'PY'
+          import ast,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          for p in root.rglob("*.py"):ast.parse(p.read_text())
+          print("PINNED_SKILL_STRUCTURE_PASS")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pinned-ui-ux-pro-max
+          path: ${{ runner.temp }}/skill
+          retention-days: 2
+  vendor:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-ui-ux-pro-max
+          path: .agents/skills/ui-ux-pro-max
+      - name: Commit only design skill on QA branch
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/qa/ui-ux-pro-max-2026-12-07
+          test -s .agents/skills/ui-ux-pro-max/SKILL.md
+          test -s .agents/skills/ui-ux-pro-max/LICENSE
+          git add -- .agents/skills/ui-ux-pro-max
+          git diff --cached --name-only | grep -v '^.agents/skills/ui-ux-pro-max/' && exit 1 || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet || git commit -m 'Vendor pinned MIT UI/UX Pro Max skill for development agents'
+          git push origin HEAD:refs/heads/qa/ui-ux-pro-max-2026-12-07
+          echo 'SKILL_VENDOR_COMMIT' "$(git rev-parse HEAD)"
