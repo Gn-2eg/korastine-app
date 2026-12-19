@@ -249,5 +249,14 @@
     "article_sha256": "128c787ae480978ffa994509ac458f47036c908e4fea036f0d38d67672475a89",
     "thumb_sha256": "74bc29dfbaeba35ff24cb773d2b1c8858436206331783e12b021976a2ae939aa",
     "hero_sha256": "86a04cbd1c3163abdda67767ae8f8f30efcd827ba8bd9c93058eac112a045692"
+  },
+  "ww-82da417b4050677f81d0e5b1": {
+    "type": "ai_illustration",
+    "author": "KORASTINE AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "review": "visual-model-pass",
+    "article_sha256": "63db2465d6a8b844521d6e6ea3a0f736ffc500cb6d92df54d833ddf7bc48b7eb",
+    "thumb_sha256": "569e0ada39889d28853e8dbfde6067554372ab5e6a94c6390ded57f924b47216",
+    "hero_sha256": "30010e48714b2b07baef267b33affa1dfcb7b4b00f36ed603d232f4e3bcd3eb2"
   }
 }
