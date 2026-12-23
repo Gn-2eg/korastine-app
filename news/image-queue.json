@@ -1,22 +1,4 @@
 {
   "schema": "korastine.image-queue.v1",
-  "requests": [
-    {
-      "id": "ww-73abd0ac99f96aa9bb16bfc1",
-      "fingerprint": "87874a4f9d51d3803abf1cf39191a7a4c467a7218fac6275fdab073c559c122a",
-      "created_at": 1797964612,
-      "fallback_after": 1797971812,
-      "status": "fallback",
-      "headline": "متابعة مستقبل عمر مرموش في سوق الانتقالات",
-      "summary": "تطورات متداولة بشأن مستقبل عمر مرموش. لا يوجد تأكيد لإتمام انتقال.",
-      "published_at": "2026-12-19T12:38:52.000Z",
-      "category": "الانتقالات",
-      "teams": [],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/توتنهام-يتحرك-لضم-عمر-مرموش-بشكل-نهائي-وشرط-لإتمام-الصفقة"
-      },
-      "article_path": "news/articles/ww-73abd0ac99f96aa9bb16bfc1.json"
-    }
-  ]
+  "requests": []
 }
