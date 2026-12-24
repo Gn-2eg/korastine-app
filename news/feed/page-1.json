@@ -1,6 +1,6 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-24T03:32:15.082Z",
+  "generated_at": "2026-12-24T10:59:19.496Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 2,
@@ -19,7 +19,13 @@
       },
       "published_at": "2026-12-19T12:38:52.000Z",
       "is_breaking": false,
-      "image": null,
+      "image": {
+        "type": "ai_illustration",
+        "thumb": "news/images/ww-73abd0ac99f96aa9bb16bfc1-ai-480.webp",
+        "hero": "news/images/ww-73abd0ac99f96aa9bb16bfc1-ai-960.webp",
+        "caption": "صورة تعبيرية",
+        "credit": "KORASTINE AI"
+      },
       "transfer": {
         "status": "rumour",
         "player": {
