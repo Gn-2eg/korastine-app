@@ -1,5 +1,5 @@
 {
-  "teams": 748,
+  "teams": 752,
   "covered": 746,
   "unresolved": [
     {
@@ -9,6 +9,22 @@
     {
       "id": "usa.1:131554",
       "name": "TBD Away"
+    },
+    {
+      "id": "afc.asian.cup:5927",
+      "name": "Group C Winner"
+    },
+    {
+      "id": "afc.asian.cup:16304",
+      "name": "3rd Place Group A"
+    },
+    {
+      "id": "afc.asian.cup:5931",
+      "name": "Group E Winner"
+    },
+    {
+      "id": "afc.asian.cup:5928",
+      "name": "Group D 2nd Place"
     }
   ],
   "failed": [
