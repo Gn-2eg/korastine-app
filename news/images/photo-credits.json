@@ -260,12 +260,10 @@
     "hero_sha256": "30010e48714b2b07baef267b33affa1dfcb7b4b00f36ed603d232f4e3bcd3eb2"
   },
   "ww-73abd0ac99f96aa9bb16bfc1": {
-    "type": "ai_illustration",
-    "author": "KORASTINE AI",
-    "model": "@cf/black-forest-labs/flux-1-schnell",
-    "review": "visual-model-pass",
-    "article_sha256": "65142cf82c4d277936283c270b5485f570bcec2f46126e9d7e256dc8c6c3cd34",
-    "thumb_sha256": "10a7c45d83b9c2507acea195669d3e34743574112b323b799b832c55bb35e9fc",
-    "hero_sha256": "4144c6303036bede5785af0860ce52ce9e83a85ba6d2e8026577c3d43c4787e7"
+    "author": "Biso",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "https://commons.wikimedia.org/wiki/File:Omar_Marmoush_in_2023.jpg",
+    "modification": "Resized, letterboxed and converted to WebP",
+    "sha1": "4d22f910b36475b346080e41cfb53ce9af61bb33"
   }
 }
