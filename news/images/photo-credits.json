@@ -260,12 +260,19 @@
     "hero_sha256": "30010e48714b2b07baef267b33affa1dfcb7b4b00f36ed603d232f4e3bcd3eb2"
   },
   "ww-73abd0ac99f96aa9bb16bfc1": {
+    "author": "Biso",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "https://commons.wikimedia.org/wiki/File:Omar_Marmoush_in_2023.jpg",
+    "modification": "Resized, letterboxed and converted to WebP",
+    "sha1": "4d22f910b36475b346080e41cfb53ce9af61bb33"
+  },
+  "ww-2516a9915ae1573ace464a76": {
     "type": "ai_illustration",
     "author": "KORASTINE AI",
     "model": "@cf/black-forest-labs/flux-1-schnell",
     "review": "visual-model-pass",
-    "article_sha256": "65142cf82c4d277936283c270b5485f570bcec2f46126e9d7e256dc8c6c3cd34",
-    "thumb_sha256": "01c37bf8178713f9cd0b387b28d1e4756410b87c2925ae9b33d1b7d9def13284",
-    "hero_sha256": "e16eb57f784c72770924830be93d61d10e47b36d3ff3f63f65a254536fdefd43"
+    "article_sha256": "441a99bd3effcb1a9215d330d52877a62bc7201e943ae1cab8c0795ebd07b4e5",
+    "thumb_sha256": "4552aee38c3fe47a01817006d3a1daf07c4ec9a272e667b45c5f8156159356b0",
+    "hero_sha256": "864e64bd3e076bbe2fef8f6d2abe5c50f09658a96558c0454f2896efbfc417c2"
   }
 }
