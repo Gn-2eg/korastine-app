@@ -1,10 +1,45 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-19T14:45:25.631Z",
+  "generated_at": "2026-12-26T09:09:26.417Z",
   "page": 2,
   "page_size": 20,
   "total_pages": 2,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "stuttgart-el-khannouss-role-20261205",
+      "kind": "news",
+      "headline": "مدرب شتوتغارت يشيد بقدرات بلال الخنوس في صناعة اللعب",
+      "summary": "سيباستيان هونيس يرى أن اللعب خلف المهاجم يناسب الدولي المغربي، مع تقديره لمرونته التكتيكية.",
+      "competition": {
+        "id": "ger.1",
+        "name": "الدوري الألماني"
+      },
+      "teams": [
+        {
+          "id": "134",
+          "name": "شتوتغارت",
+          "name_en": "VfB Stuttgart"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/السر-في-الرقم-10-بلال-الخنوس-يحظى-بإشادة-خاصة-في-شتوتغارت"
+      },
+      "published_at": "2026-12-04T22:13:12.000Z",
+      "is_breaking": false,
+      "image": {
+        "thumb": "news/images/stuttgart-el-khannouss-role-20261205-photo-480.webp",
+        "hero": "news/images/stuttgart-el-khannouss-role-20261205-photo-960.webp",
+        "width": 480,
+        "height": 270,
+        "caption": "بلال الخنوس مع منتخب المغرب في مارس 2026 — صورة أرشيفية",
+        "credit": "Abdelali Bentarki · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized",
+        "original": "https://commons.wikimedia.org/wiki/File:Bilal_El_Khannouss_against_Paraguay.jpg",
+        "license": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "category": "الدوري الألماني"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "upamecano-transfer-reports-20261204",

@@ -1,10 +1,42 @@
 {
   "schema": "korastine.news.v1",
-  "generated_at": "2026-12-26T02:28:08.603Z",
+  "generated_at": "2026-12-26T09:10:03.447Z",
   "page": 1,
   "page_size": 20,
   "total_pages": 2,
   "items": [
+    {
+      "schema": "korastine.news.v1",
+      "id": "ww-2516a9915ae1573ace464a76",
+      "kind": "transfer",
+      "headline": "متابعة مستقبل كريم أديمي في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل كريم أديمي. لا يوجد تأكيد لإتمام انتقال.",
+      "competition": null,
+      "teams": [
+        {
+          "id": "83",
+          "name": "برشلونة",
+          "name_en": "Barcelona"
+        }
+      ],
+      "source": {
+        "name": "winwin",
+        "url": "https://www.winwin.com/الأخبار/دورتموند-يكشف-سر-عدم-ندمه-على-بيع-أديمي-لبرشلونة"
+      },
+      "published_at": "2026-12-26T08:25:21.000Z",
+      "is_breaking": false,
+      "image": null,
+      "transfer": {
+        "status": "rumour",
+        "player": {
+          "name": "كريم أديمي"
+        },
+        "from_team": null,
+        "to_team": null,
+        "type": "undisclosed"
+      },
+      "category": "الانتقالات"
+    },
     {
       "schema": "korastine.news.v1",
       "id": "ww-73abd0ac99f96aa9bb16bfc1",
@@ -19,7 +51,13 @@
       },
       "published_at": "2026-12-19T12:38:52.000Z",
       "is_breaking": false,
-      "image": null,
+      "image": {
+        "type": "ai_illustration",
+        "thumb": "news/images/ww-73abd0ac99f96aa9bb16bfc1-ai-480.webp",
+        "hero": "news/images/ww-73abd0ac99f96aa9bb16bfc1-ai-960.webp",
+        "caption": "صورة تعبيرية",
+        "credit": "KORASTINE AI"
+      },
       "transfer": {
         "status": "rumour",
         "player": {
@@ -718,41 +756,6 @@
         "license": "https://creativecommons.org/licenses/by-sa/3.0/"
       },
       "category": "دوري أبطال أفريقيا"
-    },
-    {
-      "schema": "korastine.news.v1",
-      "id": "stuttgart-el-khannouss-role-20261205",
-      "kind": "news",
-      "headline": "مدرب شتوتغارت يشيد بقدرات بلال الخنوس في صناعة اللعب",
-      "summary": "سيباستيان هونيس يرى أن اللعب خلف المهاجم يناسب الدولي المغربي، مع تقديره لمرونته التكتيكية.",
-      "competition": {
-        "id": "ger.1",
-        "name": "الدوري الألماني"
-      },
-      "teams": [
-        {
-          "id": "134",
-          "name": "شتوتغارت",
-          "name_en": "VfB Stuttgart"
-        }
-      ],
-      "source": {
-        "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/السر-في-الرقم-10-بلال-الخنوس-يحظى-بإشادة-خاصة-في-شتوتغارت"
-      },
-      "published_at": "2026-12-04T22:13:12.000Z",
-      "is_breaking": false,
-      "image": {
-        "thumb": "news/images/stuttgart-el-khannouss-role-20261205-photo-480.webp",
-        "hero": "news/images/stuttgart-el-khannouss-role-20261205-photo-960.webp",
-        "width": 480,
-        "height": 270,
-        "caption": "بلال الخنوس مع منتخب المغرب في مارس 2026 — صورة أرشيفية",
-        "credit": "Abdelali Bentarki · CC BY/4.0 · https://creativecommons.org/licenses/by/4.0/ · resized",
-        "original": "https://commons.wikimedia.org/wiki/File:Bilal_El_Khannouss_against_Paraguay.jpg",
-        "license": "https://creativecommons.org/licenses/by/4.0/"
-      },
-      "category": "الدوري الألماني"
     }
   ]
 }

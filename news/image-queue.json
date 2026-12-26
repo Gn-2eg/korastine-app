@@ -2,21 +2,27 @@
   "schema": "korastine.image-queue.v1",
   "requests": [
     {
-      "id": "ww-73abd0ac99f96aa9bb16bfc1",
-      "fingerprint": "87874a4f9d51d3803abf1cf39191a7a4c467a7218fac6275fdab073c559c122a",
-      "created_at": 1798252088,
-      "fallback_after": 1798259288,
+      "id": "ww-2516a9915ae1573ace464a76",
+      "fingerprint": "1d554c9ea68db7dd2ffec4e78dff1eb4d051e549310db9129e50843df465ff8a",
+      "created_at": 1798276203,
+      "fallback_after": 1798283403,
       "status": "pending",
-      "headline": "متابعة مستقبل عمر مرموش في سوق الانتقالات",
-      "summary": "تطورات متداولة بشأن مستقبل عمر مرموش. لا يوجد تأكيد لإتمام انتقال.",
-      "published_at": "2026-12-19T12:38:52.000Z",
+      "headline": "متابعة مستقبل كريم أديمي في سوق الانتقالات",
+      "summary": "تطورات متداولة بشأن مستقبل كريم أديمي. لا يوجد تأكيد لإتمام انتقال.",
+      "published_at": "2026-12-26T08:25:21.000Z",
       "category": "الانتقالات",
-      "teams": [],
+      "teams": [
+        {
+          "id": "83",
+          "name": "برشلونة",
+          "name_en": "Barcelona"
+        }
+      ],
       "source": {
         "name": "winwin",
-        "url": "https://www.winwin.com/الأخبار/توتنهام-يتحرك-لضم-عمر-مرموش-بشكل-نهائي-وشرط-لإتمام-الصفقة"
+        "url": "https://www.winwin.com/الأخبار/دورتموند-يكشف-سر-عدم-ندمه-على-بيع-أديمي-لبرشلونة"
       },
-      "article_path": "news/articles/ww-73abd0ac99f96aa9bb16bfc1.json"
+      "article_path": "news/articles/ww-2516a9915ae1573ace464a76.json"
     }
   ]
 }
