@@ -1,6 +1,6 @@
 {
-  "teams": 754,
-  "covered": 748,
+  "teams": 759,
+  "covered": 749,
   "unresolved": [
     {
       "id": "usa.1:131556",
@@ -25,6 +25,22 @@
     {
       "id": "afc.asian.cup:5928",
       "name": "Group D 2nd Place"
+    },
+    {
+      "id": "afc.asian.cup:19282",
+      "name": "Round of 16 1 Winner"
+    },
+    {
+      "id": "afc.asian.cup:19284",
+      "name": "Round of 16 3 Winner"
+    },
+    {
+      "id": "afc.asian.cup:19283",
+      "name": "Round of 16 2 Winner"
+    },
+    {
+      "id": "afc.asian.cup:19278",
+      "name": "Round of 16 5 Winner"
     }
   ],
   "failed": [
