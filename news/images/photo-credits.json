@@ -260,13 +260,11 @@
     "hero_sha256": "30010e48714b2b07baef267b33affa1dfcb7b4b00f36ed603d232f4e3bcd3eb2"
   },
   "ww-73abd0ac99f96aa9bb16bfc1": {
-    "type": "ai_illustration",
-    "author": "KORASTINE AI",
-    "model": "@cf/black-forest-labs/flux-1-schnell",
-    "review": "visual-model-pass",
-    "article_sha256": "65142cf82c4d277936283c270b5485f570bcec2f46126e9d7e256dc8c6c3cd34",
-    "thumb_sha256": "fb56bca72d37e9490b517c358a779ecbb281e78502db6980b60740d9c8145521",
-    "hero_sha256": "4c7d289d2c23529223a1e703116e5d91746eff34cd34d599ec20030fdd801d1e"
+    "author": "Biso",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "original": "https://commons.wikimedia.org/wiki/File:Omar_Marmoush_in_2023.jpg",
+    "modification": "Resized, letterboxed and converted to WebP",
+    "sha1": "4d22f910b36475b346080e41cfb53ce9af61bb33"
   },
   "ww-2516a9915ae1573ace464a76": {
     "type": "ai_illustration",
@@ -276,5 +274,14 @@
     "article_sha256": "441a99bd3effcb1a9215d330d52877a62bc7201e943ae1cab8c0795ebd07b4e5",
     "thumb_sha256": "4552aee38c3fe47a01817006d3a1daf07c4ec9a272e667b45c5f8156159356b0",
     "hero_sha256": "864e64bd3e076bbe2fef8f6d2abe5c50f09658a96558c0454f2896efbfc417c2"
+  },
+  "ww-679e1604fa0dd4e19d5115b9": {
+    "type": "ai_illustration",
+    "author": "KORASTINE AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "review": "visual-model-pass",
+    "article_sha256": "35928cb45401350595d5afdf62f9c8ce1a5c846383ea45ab58c0eba8fb5459b2",
+    "thumb_sha256": "90e840f03e6246964ab710a1b02bf3a6615102e5da425b38e9c15d9236a6264c",
+    "hero_sha256": "dacf7f779732db521e10e1b836e7d200deb8af2d75b419cf71bc51d42061fb2d"
   }
 }
