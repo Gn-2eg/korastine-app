@@ -1,7 +1,15 @@
 {
-  "teams": 760,
-  "covered": 750,
+  "teams": 761,
+  "covered": 748,
   "unresolved": [
+    {
+      "id": "esp.copa_del_rey:243",
+      "name": "Sevilla"
+    },
+    {
+      "id": "ger.1:133",
+      "name": "Schalke 04"
+    },
     {
       "id": "usa.1:131556",
       "name": "TBD Home"
@@ -41,6 +49,10 @@
     {
       "id": "afc.asian.cup:19278",
       "name": "Round of 16 5 Winner"
+    },
+    {
+      "id": "ita.coppa_italia:131556",
+      "name": "TBD Home"
     }
   ],
   "failed": [
